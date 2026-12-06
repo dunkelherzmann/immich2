@@ -187,7 +187,7 @@ them; the messages are *new* unless a key is given.
 |---|---|---|
 | Server unreachable during the scan | Error toast "Can't reach the server at <address>. Check the connection and try again." | The button reads **Retry** [`retry`]; the last result stays saved. |
 | Logged out / session expired | Upstream's own: the app returns to its login page, as anywhere else in the app. | — |
-| Only "selected photos" allowed | Orange box: "Immich² needs access to all photos and videos to compare this phone with the server. With access to selected photos only, it would list photos that are already here." | Nothing starts; the button is **Grant permission** [`grant_permission`] (Android asks to allow all). |
+| Only "selected photos" allowed | Orange box: "Immich² needs access to all photos and videos to compare this phone with the server. With access to selected photos only, it would list photos that are already here." | Nothing starts; the button is **Grant permission** [`grant_permission`] (Android asks to allow all). Opening the page with access cut since the last scan shows this box instead of the old result. |
 | No photo access at all | Upstream's own behaviour (it asks after login). | — |
 | Files the phone lists but can't open (SD card removed, cloud-only files) | Orange box: "12 photos on this phone couldn't be read (an SD card or cloud storage), so the list may show some that are already here." | The result and Preview stay available. |
 | Scan cancelled while fingerprinting | Orange box: "4 photos on this phone aren't fingerprinted yet, so the list may show some that are already here. Scan again to finish them." | **Scan** again finishes them. |

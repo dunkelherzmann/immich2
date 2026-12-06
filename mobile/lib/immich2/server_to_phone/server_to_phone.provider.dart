@@ -131,8 +131,15 @@ class ServerToPhoneNotifier extends AutoDisposeNotifier<ServerToPhoneState> {
       if (_disposed) {
         return;
       }
-      state = state.copyWith(loaded: true, includeArchived: includeArchived);
-      if (scannedAt != null) {
+      // With access cut to selected photos since the last scan, upstream's local sync no longer sees the rest of the
+      // gallery, so the old result read again would list photos that are on the phone: ask for access instead.
+      final status = await ref.read(galleryPermissionNotifier.notifier).getGalleryPermissionStatus();
+      if (_disposed) {
+        return;
+      }
+      final limited = status == DevicePermissionStatus.limited;
+      state = state.copyWith(loaded: true, includeArchived: includeArchived, needsFullAccess: limited);
+      if (scannedAt != null && !limited) {
         final unhashed = await ref.read(immich2MissingAssetsRepositoryProvider).countUnhashedLocal();
         await _loadResult(scannedAt: scannedAt, unreadable: 0, unhashed: unhashed);
       }

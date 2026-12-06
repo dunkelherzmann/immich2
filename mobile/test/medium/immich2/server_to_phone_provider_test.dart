@@ -90,7 +90,10 @@ void main() {
         driftProvider.overrideWithValue(ctx.db),
         backgroundSyncProvider.overrideWithValue(sync),
         immich2HashAllServiceProvider.overrideWithValue(hashAll),
-        galleryPermissionNotifier.overrideWith((_) => permission),
+        // A fresh notifier per container (a disposed container disposes it), with the status the test set.
+        galleryPermissionNotifier.overrideWith(
+          (_) => permission = _FakeGalleryPermission(permission.status, afterRequest: permission.afterRequest),
+        ),
         currentUserProvider.overrideWith((_) => CurrentUserProvider(users)),
       ],
     );
@@ -195,6 +198,25 @@ void main() {
     await notifier.grantPermission();
     expect(read().needsFullAccess, isFalse);
     expect(permission.requests, 1);
+  });
+
+  test('with access cut to selected photos since the last scan, the old result is not shown again', () async {
+    var notifier = await open();
+    await own(checksum: 'a');
+    await scanAndFinish(notifier);
+    expect(read().missing, hasLength(1));
+
+    permission = _FakeGalleryPermission(DevicePermissionStatus.limited);
+    container.dispose();
+    container = makeContainer();
+    notifier = await open();
+    for (var i = 0; i < 50 && !read().needsFullAccess; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    expect(read().needsFullAccess, isTrue);
+    expect(read().hasResult, isFalse);
+    expect(permission.requests, 0);
   });
 
   test('unreadable phone photos are reported after the scan', () async {

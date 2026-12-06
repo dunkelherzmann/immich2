@@ -76,7 +76,11 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
       return '';
     }
     final uri = Uri.tryParse(endpoint);
-    return uri == null || uri.host.isEmpty ? endpoint : uri.origin;
+    if (uri == null || uri.host.isEmpty) {
+      return endpoint;
+    }
+    // Plain wording: the host, and the port only when the address names one ("photos.example.com", "10.0.2.2:2284").
+    return uri.hasPort ? '${uri.host}:${uri.port}' : uri.host;
   }
 
   void _showPreview() {
@@ -133,7 +137,13 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
 
     Widget? scanSubtitle() {
       if (state.isScanning) {
-        return Text(context.t.scanning, style: context.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500));
+        return Text(
+          context.t.scanning,
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.colorScheme.onSurface.withValues(alpha: 0.6),
+            fontWeight: FontWeight.w500,
+          ),
+        );
       }
       if (!hasResult || state.needsFullAccess) {
         return null;
@@ -178,16 +188,15 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
         );
       }
       if (state.needsFullAccess) {
-        return ElevatedButton.icon(
+        return ElevatedButton(
           onPressed: notifier.grantPermission,
-          icon: const Icon(Icons.photo_library_outlined),
-          label: Text(context.t.grant_permission),
           style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 48)),
+          child: Text(context.t.grant_permission),
         );
       }
       return ElevatedButton.icon(
         onPressed: state.loaded ? _scan : null,
-        icon: const Icon(Icons.search),
+        icon: Icon(state.lastScanFailed ? Icons.refresh : Icons.search),
         label: Text(
           state.lastScanFailed
               ? context.t.retry
@@ -231,16 +240,19 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
                 content: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final note in [
-                      context.t.immich2_scan_note_first_scan,
-                      context.t.immich2_scan_note_not_included,
-                      context.t.immich2_scan_note_albums,
-                      context.t.immich2_scan_note_missing_files,
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(note, style: subtitleStyle),
-                      ),
+                    // The notes explain a scan before it runs; with a result (frame 11) the step shows only Rescan; after a failed
+                    // scan (frame 14) they show again with Retry.
+                    if (!hasResult || state.needsFullAccess || state.lastScanFailed)
+                      for (final note in [
+                        context.t.immich2_scan_note_first_scan,
+                        context.t.immich2_scan_note_not_included,
+                        context.t.immich2_scan_note_albums,
+                        context.t.immich2_scan_note_missing_files,
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Text(note, style: subtitleStyle),
+                        ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
@@ -256,7 +268,7 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
                     ],
                     const SizedBox(height: 16),
                     Center(child: scanControl()),
-                    if (hasResult && missingCount == 0 && !state.needsFullAccess) ...[
+                    if (hasResult && missingCount == 0 && !state.needsFullAccess && !state.lastScanFailed) ...[
                       const SizedBox(height: 16),
                       _OrangeBox(text: context.t.no_assets_to_show),
                     ],
