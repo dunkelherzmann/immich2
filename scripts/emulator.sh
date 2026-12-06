@@ -15,10 +15,10 @@ if [ "$IMMICH2_OS" = Darwin ]; then
   fi
   abi=arm64-v8a gpu=()
 else
-  # Emulator 37.3.10's default renderer here (lavapipe + swangle; "-gpu guest" falls back to it) dies with SIGILL:
-  # gfxstream's glInvalidateFramebuffer decoder traps on Impeller's zero-attachment call (fixed in 37.4.2). The host
-  # GPU (Intel Iris Xe through Mesa, headless) is stable and the fastest: 12 s boot and 4 s test against SwiftShader's
-  # 22 s and 16 s (3 runs each, 2026-12-06; herberts-preferences references/workers.md).
+  # Emulator 37.3.10's default renderer here (lavapipe + swangle; "-gpu guest" falls back to it) dies with SIGILL
+  # once the app draws: gfxstream's framebuffer-invalidate decoder traps on a zero attachment count (canary 37.4.2
+  # survives it). The host GPU (Intel Iris Xe through Mesa, headless) is stable and the fastest: 12-15 s boot and a
+  # 4-8 s test in 11 of 11 runs, against SwiftShader's 22 s and 16 s (2026-12-06; herberts-preferences workers.md).
   abi=x86_64 gpu=(-gpu host)
   [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "emulator: $(id -un) can't use /dev/kvm (needs the kvm group or its ACL)" >&2; exit 1; }
 fi
