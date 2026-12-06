@@ -51,7 +51,7 @@ New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upst
 | Model | `immich2/server_to_phone/missing_asset.model.dart` | A remote asset missing on the phone: id, checksum, name, type, size, taken date, album names, live-photo id |
 | Query | `immich2/server_to_phone/missing_assets.repository.dart` | §3's query over the drift tables (no network), written with drift's Dart query builder rather than a `.drift` file: upstream's `build.yaml` generates drift code only under `data/db/` and `infrastructure/repositories/`, so a `.drift` file here would need an upstream edit |
 | Hashing | `immich2/server_to_phone/hash_all.service.dart` | Hashes the local assets that have no checksum yet, in every device album (§3) |
-| Download | `immich2/server_to_phone/download.service.dart` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5) |
+| Download | `immich2/server_to_phone/download.service.dart`, `download_paths.dart`; Kotlin `app/alextran/immich/immich2/Immich2MediaStore.kt` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5); folder names and album → folder; the taken date kept in MediaStore |
 | Settings | `immich2/server_to_phone/settings.dart` | Include archived: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
 | Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3, Herbert's rule); mockup in `design/` |
 | Preview | `immich2/server_to_phone/server_to_phone_preview.page.dart` (`@RoutePage()`) | The list, like upstream's `CleanupPreview` but on upstream's `Timeline` with a fading sliver app bar; selection and the Download action from upstream's multiselect and bottom sheet; progress through upstream's download page and notification |
@@ -91,7 +91,34 @@ class HashAllProgress { final int total, processed, failed; bool get isDone; }
 class Immich2HashAllService {
   Stream<HashAllProgress> hashAll(); // fingerprints every phone photo with no checksum, any album
 }
+
+// download.service.dart
+final immich2DownloadServiceProvider = Provider<Immich2DownloadService>(...);
+enum Immich2DownloadStatus { saved, differs, failed, gone, cancelled }
+class Immich2DownloadResult {
+  final int count;    // items saved and checked: "{count} downloaded to DCIM/Immich2, in {albums} albums"
+  final int albums;   // distinct phone albums they went to; DCIM/Immich2 itself counts as one ("Immich2")
+  final Map<String, Immich2DownloadStatus> statuses; // by MissingAsset.id, every item passed in
+}
+class Immich2NotEnoughSpaceException implements Exception { final int neededBytes, freeBytes; }
+class Immich2DownloadService {
+  Future<void> checkSpace(List<MissingAsset> assets); // throws Immich2NotEnoughSpaceException, queues nothing
+  Future<Immich2DownloadResult> download(List<MissingAsset> assets);
+}
 ```
+
+- The page calls `checkSpace()` first (error toast and the selection stays on the exception), then clears the
+  selection and awaits `download()`. `download()` also first checks free space (the sum of the sizes plus the largest file's temporary copy) and throws
+  `Immich2NotEnoughSpaceException` with nothing queued (spec §3.7: the selection stays). It then queues every item and
+  completes when each has ended; by then local sync has run and the new files carry their fingerprints, so a fresh
+  `getMissing()` no longer lists the saved ones.
+- Statuses (spec §3.7): `saved` leaves the list; `differs` ("Saved, but the file differs from the server's copy") keeps
+  the file and the item stays listed; `failed` (network or server error after 3 retries, or the phone refused the file)
+  and `cancelled` (✕ on upstream's task tile) stay listed, and Download again retries them; `gone` (404, "No longer
+  on the server") leaves the list. A live photo is `saved` only when its still and its video both are.
+- An item already being downloaded is not queued twice: a second `download()` waits for the same task.
+- Downloads that finish while the app is closed are saved and checked the next time the service is created (the
+  page reads its provider), with no result: nobody waits for them.
 
 - `hashAll()` emits `processed: 0` first, then after each batch (512 files), and a last event with `isDone`.
   Cancelling the subscription stops it (the native hasher is cancelled too); what was hashed stays saved. `failed`
@@ -109,6 +136,8 @@ Upstream files touched (each a one-line hook):
 - `routing/router.dart`: register the Preview page's route with `_authGuard, _duplicateGuard`, as upstream's
   `CleanupPreviewRoute`.
 - `widgets/common/app_bar_dialog/app_bar_dialog.dart` (beside "Free up space", `:96-102`): the "Server → phone" entry.
+- `android/.../MainActivity.kt` (`registerPlugins`, so the background engine has it too): `Immich2MediaStore.setUp`,
+  the channel that keeps a copy's taken date (§4; code in `android/.../immich2/Immich2MediaStore.kt`).
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys (other languages fall back to English until translated).
 
@@ -169,27 +198,46 @@ Upstream files touched (each a one-line hook):
   `RemoteAlbumEntity.createdAt` (stable across checks), saved once. Folder names: characters MediaStore or FAT refuse
   (`/ \ : * ? " < > |` and control characters) become `_`, leading dots and trailing spaces/dots are removed, an empty
   result becomes "Album"; two albums whose cleaned names match (case-insensitively, as FAT compares) get " (2)", " (3)"
-  in `createdAt` order. The mapping album id → folder is stored, so a renamed server album keeps its folder for items
-  already downloaded and new downloads follow the new name. Assets already on the phone are never moved.
+  in `createdAt` order (then id), counted over all the user's albums so the numbering is the same on every check
+  (`download_paths.dart`). A renamed server album keeps its files where they were saved; new downloads follow the new
+  name. Assets already on the phone are never moved.
 - The **original** is downloaded (`edited=false`): its bytes match the server's checksum, which is what links it to the
   server asset and keeps it from being uploaded again. For an edited asset the screen says the original is downloaded.
-- The **taken date** is passed as `creationDate` (`fileCreatedAt`), so the gallery sorts it where it belongs, not at
-  "today" (upstream's single download does not, `download.service.dart:79-116`).
+- The **taken date** (`fileCreatedAt`) is kept, so the gallery sorts the copy where it belongs, not at "today"
+  (upstream's single download does not, `download.service.dart:79-116`). photo_manager puts it in as `creationDate`
+  (DATE_TAKEN), but MediaProvider re-scans the file when the write closes and its scanner takes an image's DATE_TAKEN
+  only from EXIF, so a photo without an EXIF date lost it on the emulator (Android 16: `datetaken` NULL); apps can't
+  write DATE_TAKEN afterwards. Where it is empty, galleries and upstream's local sync (`MessagesImplBase.kt`, the
+  earlier of modified and added) use the file's modified date, so `Immich2MediaStore.kt` sets the saved file's modified
+  date to the taken date and re-scans it (the bytes are untouched). A file with its own EXIF or video date keeps that.
 - Transport: `background_downloader` like upstream (`download.repository.dart`), with its own task group
-  `immich2_server_to_phone`; it resumes, retries, and posts the Android progress notification ("Immich²: downloading 3
-  of 120"). Like upstream's own download it has no Wi-Fi or charging rule (Herbert's rule: no settings upstream
-  lacks).
-- Live photos on Android: the still and the motion video are saved as two files (upstream's Android download keeps
-  only the still).
+  `immich2_server_to_phone`, task ids `immich2_<asset id>` (`…_motion` for a live photo's video), each in its own
+  temporary folder; it retries 3 times ("Waiting to retry") and posts upstream's notification ("Downloading media",
+  "Download finished", configured like upstream's groups in `utils/bootstrap.dart`). Its status and progress updates are
+  passed on to upstream's `DownloadService` callbacks, so upstream's download button and page (`downloadStateProvider`)
+  show and cancel them, with no edit to upstream. Like upstream's own download it has no Wi-Fi or charging rule
+  (Herbert's rule: no settings upstream lacks).
+- Live photos on Android: the still and the motion video are saved as two files in the same folder, the video
+  checked against its own (hidden) server asset's checksum (upstream's Android download keeps only the still). An
+  Android motion photo (".MP" in its name) carries its video inside the still, so only the still is downloaded, as
+  upstream does.
+- Below Android 10 MediaStore takes no relative path: files land where photo_manager puts them, as with
+  upstream's download.
 
 ## 5. After each download
 
 1. Save into MediaStore (§4), delete the temporary file.
-2. Run local sync for the new MediaStore row and hash it (upstream's `DownloadAction` does the same,
-   `download.action.dart:32-47`).
-3. **Verify**: the new local checksum must equal the server checksum. Then it appears as a merged asset (cloud + phone)
-   in the timeline, and drops off the missing list. On a mismatch the item is marked failed ("saved, but the file
-   differs from the server's") and the file is kept, not deleted.
+2. Fingerprint the saved copy with upstream's native hasher (by its new MediaStore id, so what is checked is the file
+   as the phone stores it). That hasher cancels a call still running when a new one comes in (`HASH_CANCELLED`): the
+   copies are fingerprinted one at a time, and one cancelled by upstream's own hash job is asked for again (5 times).
+   On the emulator, copies saved at the same moment otherwise came back without a fingerprint and were marked
+   "differs" though their bytes were the server's.
+3. **Verify**: that fingerprint must equal the server checksum. When every item of the download has ended, upstream's
+   local sync runs (once more if a sync already running missed the new rows) and the fingerprints are written to the
+   new local assets (upstream's `DownloadAction` syncs and hashes too, `download.action.dart:32-47`, but its hashing
+   covers only backup albums). Then it appears as a merged asset (cloud + phone)
+   in the timeline, and drops off the missing list. On a mismatch the item is marked `differs` ("Saved, but the file
+   differs from the server's copy") and the file is kept, not deleted.
 
 ## 6. Why a downloaded asset is never uploaded again (and backup stays unchanged)
 
@@ -208,12 +256,17 @@ backup treats it as new, as it would any other photo (the same as upstream's own
 
 ## 7. Tests
 
-The first two are in `mobile/test/medium/immich2/` (`missing_assets_repository_test.dart`, `hash_all_service_test.dart`).
+The unit tests are in `mobile/test/medium/immich2/` (`missing_assets_repository_test.dart`, `hash_all_service_test.dart`,
+`download_service_test.dart`); the emulator run is `scripts/immich2-device-test.sh`
+(`integration_test/immich2_server_to_phone_test.dart`).
 
 - Unit: the missing-assets query against a drift test database (checksum match, renamed file, same name/different
   checksum, trashed, archived, hidden motion part, locked, external library, partner asset, unhashed local assets).
 - Unit: backup candidates after a simulated download stay empty (the §6 guarantee), with upstream's
   `backup.repository` unchanged.
+- Unit: folder names and album → folder, the path, taken date and original URL of each download, verification
+  (match, differs, a fingerprint cancelled by another caller), failed / 404 / cancelled / refused items, live photos, not enough space, a second download of an
+  item in flight, downloads left from a closed app.
 - On the emulator against the local test server (test account, free test media): check → select → download → the
   phone gallery has the files with the right dates, the timeline shows them merged, a second check lists nothing, and a
-  backup run uploads nothing.
+  backup run uploads nothing; then every saved copy is pulled and compared byte for byte with the original.
