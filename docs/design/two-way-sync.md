@@ -49,12 +49,57 @@ New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upst
 | Part | File | Does |
 |---|---|---|
 | Model | `immich2/server_to_phone/missing_asset.model.dart` | A remote asset missing on the phone: id, checksum, name, type, size, taken date, album names, live-photo id |
-| Query | `immich2/server_to_phone/missing_assets.drift` + repository | §3's query over the drift tables (no network) |
+| Query | `immich2/server_to_phone/missing_assets.repository.dart` | §3's query over the drift tables (no network), written with drift's Dart query builder rather than a `.drift` file: upstream's `build.yaml` generates drift code only under `data/db/` and `infrastructure/repositories/`, so a `.drift` file here would need an upstream edit |
 | Hashing | `immich2/server_to_phone/hash_all.service.dart` | Hashes the local assets that have no checksum yet, in every device album (§3) |
 | Download | `immich2/server_to_phone/download.service.dart` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5) |
 | Settings | `immich2/server_to_phone/settings.dart` | Include archived: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
 | Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3, Herbert's rule); mockup in `design/` |
 | Preview | `immich2/server_to_phone/server_to_phone_preview.page.dart` (`@RoutePage()`) | The list, like upstream's `CleanupPreview` but on upstream's `Timeline` with a fading sliver app bar; selection and the Download action from upstream's multiselect and bottom sheet; progress through upstream's download page and notification |
+
+### The engine's interface (what the page builds on)
+
+Stable; a change to it is announced to whoever builds on it. All under `package:immich_mobile/immich2/server_to_phone/`.
+
+```dart
+// missing_asset.model.dart
+class MissingAssetAlbum { final String id; final String name; }
+class MissingAsset {
+  final String id, checksum, name;   // name: the server's original file name (shown only, never compared)
+  final AssetType type;              // image | video
+  final DateTime createdAt;          // taken date (the server's fileCreatedAt); the list is newest first
+  final DateTime? localDateTime;     // taken date in the photo's own time zone
+  final int? fileSize;               // bytes, from the server's EXIF; null when unknown (sum for "2.3 GB")
+  final int? durationMs;
+  final bool isEdited;               // edited on the server: the original is what gets downloaded
+  final String? livePhotoVideoId;    // motion part of a live photo, downloaded with the still
+  final String? stackId;
+  final List<MissingAssetAlbum> albums;     // its server albums, oldest first (createdAt, then id)
+  MissingAssetAlbum? get firstAlbum;        // where it is saved (§4); null → DCIM/Immich2 itself
+}
+
+// missing_assets.repository.dart
+final immich2MissingAssetsRepositoryProvider = Provider<Immich2MissingAssetsRepository>(...);
+class Immich2MissingAssetsRepository {
+  Immich2MissingAssetsRepository(Drift db);
+  Future<List<MissingAsset>> getMissing(String userId, {bool includeArchived = false}); // §3's query
+  Future<int> countUnhashedLocal();   // phone photos still without a fingerprint (spec §3.7 warnings)
+}
+
+// hash_all.service.dart
+final immich2HashAllServiceProvider = Provider<Immich2HashAllService>(...);
+class HashAllProgress { final int total, processed, failed; bool get isDone; }
+class Immich2HashAllService {
+  Stream<HashAllProgress> hashAll(); // fingerprints every phone photo with no checksum, any album
+}
+```
+
+- `hashAll()` emits `processed: 0` first, then after each batch (512 files), and a last event with `isDone`.
+  Cancelling the subscription stops it (the native hasher is cancelled too); what was hashed stays saved. `failed`
+  counts files the phone lists but can't read (they keep no checksum and are retried on the next scan). A native error
+  other than a cancel ends the stream with that error.
+- The scan is: upstream's remote and local sync, then `hashAll()`, then `getMissing(currentUser.id, includeArchived:)`
+  and `countUnhashedLocal()` (more than 0 → spec §3.7's "not fingerprinted yet / couldn't be read" box).
+- Neither touches `backupSelection` or any backup table.
 
 Upstream files touched (each a one-line hook):
 
