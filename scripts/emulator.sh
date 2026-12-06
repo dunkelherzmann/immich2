@@ -15,9 +15,9 @@ if [ "$IMMICH2_OS" = Darwin ]; then
   fi
   abi=arm64-v8a gpu=()
 else
-  # The host renderer (gfxstream) dies with SIGILL in its GLES decoder on the ZBook's Tiger Lake once a Flutter app
-  # draws (2026-12-06): Android renders inside the guest instead.
-  abi=x86_64 gpu=(-gpu guest)
+  # The default renderer here (lavapipe + swangle) dies with SIGILL in gfxstream's GLES decoder during the device
+  # test (2026-12-06; "-gpu guest" falls back to it): SwiftShader instead.
+  abi=x86_64 gpu=(-gpu swiftshader_indirect)
   [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "emulator: $(id -un) can't use /dev/kvm (needs the kvm group or its ACL)" >&2; exit 1; }
 fi
 avd=immich2-test image="system-images;android-36;google_apis;$abi"

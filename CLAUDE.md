@@ -77,8 +77,9 @@ scripts/linux.sh scripts/immich2-device-test.sh   # the same on the Linux worker
   Linux's emulator `emulator-linux` (before `linux`), through
   `~/.agents/library/herberts-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
-- Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM on
-  Linux (beside HDM's `hdm-test` and `crew-test` there, never touched).
+- Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM and
+  SwiftShader on Linux (the default renderer there crashes the emulator mid-test), beside HDM's `hdm-test` and
+  `crew-test`, never touched.
 - **Test data only:** a local test server with test accounts and free test media. Never Herbert's own Immich server,
   account or library.
 - Test servers (test accounts and test media only):
