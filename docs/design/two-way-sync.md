@@ -155,7 +155,7 @@ Upstream files touched (each a one-line hook):
    twice). This uses upstream's native hasher in batches (`HashService` with the asset ids, `kBatchHashFileLimit` 512)
    and writes through `LocalAssetRepository.updateHashes`, so the checksums are the same ones backup uses. Assets in
    no backup album are hashed but **not** added to backup: `backupSelection` is untouched. First run on a large phone
-   takes minutes; progress is shown, and later checks only hash new photos.
+   takes minutes; progress is shown, and later scans only hash new photos.
 3. **Missing = remote assets with no local asset of the same checksum**:
 
    ```sql
@@ -178,11 +178,11 @@ Upstream files touched (each a one-line hook):
      offers to finish hashing before downloading.
    - **Limited access** (Android 14's "selected photos only", `READ_MEDIA_VISUAL_USER_SELECTED` without
      `READ_MEDIA_IMAGES`/`VIDEO`): MediaStore returns only the chosen items, so local sync misses real copies and the
-     list over-reports. The check refuses to run under limited access and asks for full access (spec §3.7). Source:
+     list over-reports. The scan refuses to run under limited access and asks for full access (spec §3.7). Source:
      W1's study, `docs/study/local-library-and-matching.md` §4.
    - **Skipped files**: local sync drops MediaStore rows whose file path doesn't exist
      (`android/.../sync/MessagesImplBase.kt:166`: removed SD card, cloud-backed files), which can hide real copies.
-     The check counts those skips and shows a warning above the list (spec §3.7). Not yet tried on a device.
+     The scan counts those skips and shows a warning above the list (spec §3.7). Not yet tried on a device.
    - **Hash bytes vs upload bytes** (W1's study, `backup-flow.md` §11, inference): the hasher reads the original
      through its content URI while upload reads the file path; if they ever differ (location redaction), checksums
      won't match. The download's fingerprint check (spec §3.5, "file differs") would surface it; still to be tried on
@@ -196,10 +196,10 @@ Upstream files touched (each a one-line hook):
 - **Server albums recreated** (always, Herbert's request): an asset in a server album goes to
   `DCIM/Immich2/<album name>`; one in no album to `DCIM/Immich2`. The album comes from `RemoteAlbumAssetEntity` joined
   to `RemoteAlbumEntity` for the asset's own albums (owned or shared with the user); with several, the first by
-  `RemoteAlbumEntity.createdAt` (stable across checks), saved once. Folder names: characters MediaStore or FAT refuse
+  `RemoteAlbumEntity.createdAt` (stable across scans), saved once. Folder names: characters MediaStore or FAT refuse
   (`/ \ : * ? " < > |` and control characters) become `_`, leading dots and trailing spaces/dots are removed, an empty
   result becomes "Album"; two albums whose cleaned names match (case-insensitively, as FAT compares) get " (2)", " (3)"
-  in `createdAt` order (then id), counted over all the user's albums so the numbering is the same on every check
+  in `createdAt` order (then id), counted over all the user's albums so the numbering is the same on every scan
   (`download_paths.dart`). A renamed server album keeps its files where they were saved; new downloads follow the new
   name. Assets already on the phone are never moved.
 - The **original** is downloaded (`edited=false`): its bytes match the server's checksum, which is what links it to the
@@ -267,8 +267,8 @@ Linux worker's against its own copy of the test server (`scripts/immich2-test-se
 - Unit: backup candidates after a simulated download stay empty (the §6 guarantee), with upstream's
   `backup.repository` unchanged.
 - Unit: folder names and album → folder, the path, taken date and original URL of each download, verification
-  (match, differs, a fingerprint cancelled by another caller), failed / 404 / cancelled / refused items, live photos, not enough space, a second download of an
-  item in flight, downloads left from a closed app.
-- On the emulator against the local test server (test account, free test media): check → select → download → the
-  phone gallery has the files with the right dates, the timeline shows them merged, a second check lists nothing, and a
+  (match, differs, a fingerprint cancelled by another caller), failed / 404 / cancelled / refused items, live photos,
+  not enough space, a second download of an item in flight, downloads left from a closed app.
+- On the emulator against the local test server (test account, free test media): scan → select → download → the
+  phone gallery has the files with the right dates, the timeline shows them merged, a second scan lists nothing, and a
   backup run uploads nothing; then every saved copy is pulled and compared byte for byte with the original.

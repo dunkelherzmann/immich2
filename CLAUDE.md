@@ -79,7 +79,7 @@ scripts/linux.sh scripts/immich2-device-test.sh   # the same on the Linux worker
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
 - Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM and
   SwiftShader on Linux (the default renderer there crashes the emulator mid-test), beside HDM's `hdm-test` and
-  `crew-test`, never touched.
+  `crew-test`, which it never touches.
 - **Test data only:** a local test server with test accounts and free test media. Never Herbert's own Immich server,
   account or library.
 - Test servers (test accounts and test media only):
@@ -99,7 +99,7 @@ scripts/linux.sh scripts/immich2-device-test.sh   # the same on the Linux worker
 ## Lanes (while the pool works on it)
 
 - W1 (study) writes only `docs/study/`; W2 (source and server) owns the rest of this phase: `scripts/`,
-  `docs/design/`, `SPECIFICATION.md`, `enhancements.md`, `bugs.md`, this file. Features are built one per worktree
-  after Herbert approves the spec and the mockup in `design/`.
+  `docs/design/`, `SPECIFICATION.md`, `enhancements.md`, `bugs.md`, this file. Each feature is built in a worktree
+  of its own, once Herbert has approved its spec and its mockup in `design/`.
 - Trackers: every request of Herbert's at the end of `enhancements.md`, every bug at the end of `bugs.md`, never
   reordered, ticked in the change that ships it.
