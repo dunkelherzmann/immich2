@@ -9,7 +9,8 @@ The rest of the app is upstream's v3.4.2 layout, unchanged (`SPECIFICATION.md` �
 
 1. **Android status bar** (the system's).
 2. **App bar**, in upstream's look (its Backup page): ‹ back · title "Server → phone" (centred) · Check now (refresh
-   icon) · Select all (icon), all in the primary colour. The bar is tonal (M3's scrolled colour) so it stands apart
+   icon) · Select all (icon), all in the primary colour. On the first-time screen the bar has no Check now: the
+   screen's own button is the only one. The bar is tonal (M3's scrolled colour) so it stands apart
    from the list in light and dark. The two icons are greyed out while a check or a download runs. Select all is shown
    only when there is a list.
 3. **Status card** (only one shows at a time; it is absent when there is nothing to say):
@@ -43,10 +44,11 @@ The rest of the app is upstream's v3.4.2 layout, unchanged (`SPECIFICATION.md` �
 
 - **First time:** a picture, "Photos only on the server", four lines saying what Immich² does ("…with every photo on
   this phone…"), **Check now**, "The first check takes some minutes.", and "What the check leaves out".
-- **Only some photos allowed** (Android's "selected photos only"): "Immich² sees only some photos", why that stops a
-  true check, **Allow all photos** (Android asks to confirm). No list is shown: it would list many photos that are
-  already here. With no access at all, the same screen says "Immich² can't see this phone's photos" with **Open
-  settings**.
+- **Only some photos allowed** (Android's "selected photos only", frame 6c): "Immich² sees only some photos", why
+  that stops a true check, **Allow all photos** (Android asks to confirm). No list is shown: it would list many
+  photos that are already here.
+- **No photo access** (frame 6f): "Immich² can't see your photos", why it needs them, **Open settings** ("Opens
+  Android's settings for Immich²").
 - **Nothing missing:** "Everything is on this phone", "Checked today at 07:12" and the ⓘ link.
 
 **On a tile** (§3.7): a retry ring ("Failed — retrying"), a red ! ("Couldn't download: <reason>", Retry under it on
@@ -55,14 +57,14 @@ the server leave the list with a snackbar ("2 are no longer on the server: remov
 
 **ⓘ What the check leaves out** (a dialog near the top, frame 3d): *Not listed:* the server's trash, the locked
 folder, partners' and other people's shared-album photos, external libraries, archived photos unless Include archived
-is on. *Listed, though you may have them:* every photo you didn't pick under "selected photos only", photos on an SD
-card that isn't in the phone, photos another app keeps only in its cloud. Then: Immich² fingerprints every photo and
+is on. *Listed, though you may have them:* photos on an SD card that isn't in the phone, photos another app keeps
+only in its cloud. *No check at all:* with access to only some photos, Immich² asks you to allow all of them (6c). Then: Immich² fingerprints every photo and
 video on this phone, in every folder, not only the backed-up ones; names don't count. OK.
 
 **Album ▾** opens a sheet: All albums (chosen), then each server album the missing items are in, and "Not in an
 album", each with its count.
 
-**Long-press labels** (frame 3b draws four together; Android shows one at a time): Check now · Select all · ⓘ What
+**Long-press labels** (frames 3b and 4e draw several together; Android shows one at a time): Check now · Select all · ⓘ What
 the check leaves out · ☰ Menu · month circle "Select all in November" / "Deselect November" · pencil "Edited on the
 server: the original is downloaded" · ring "Downloading" / "Waiting" / "Paused" / "Saved and checked".
 
@@ -101,7 +103,8 @@ There is no Quit item: Android apps have none (back and the system's recents clo
 - **Command line / MCP:** the app has none. Every action of the feature is on this screen or in its ☰ menu.
 - **Entry points** (frames 7a, 7b, redrawn from upstream's runtime pictures): the account dialog row "Server →
   phone" after "Free up space", and the Backup page card "Server → phone" under Remainder, styled like its
-  neighbours ("134 assets", upstream's word on that page).
+  neighbours ("134 assets", upstream's word on that page), with a "View Details ›" row like Remainder's, since it
+  opens the screen.
 
 ## Open question for Herbert
 

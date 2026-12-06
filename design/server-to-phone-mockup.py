@@ -85,7 +85,8 @@ ICONS = {
     "chevdown": '<path d="M7 10l5 5 5-5"/>',
     "chevright": '<path d="M10 7l5 5-5 5"/>',
     "edit": '<path d="M4 20l1-4L16 5l3 3L8 19z"/>',
-    "settings": '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/>',
+    "settings": '<circle cx="12" cy="12" r="3"/><path d="M21.55 11.06 L21.55 12.94 L19.08 14.15 L18.53 15.49 L19.42 18.09 L18.09 19.42 L15.49 18.53 L14.15 19.08 L12.94 21.55 L11.06 21.55 L9.85 19.08 L8.51 18.53 L5.91 19.42 L4.58 18.09 L5.47 15.49 L4.92 14.15 L2.45 12.94 L2.45 11.06 L4.92 9.85 L5.47 8.51 L4.58 5.91 L5.91 4.58 L8.51 5.47 L9.85 4.92 L11.06 2.45 L12.94 2.45 L14.15 4.92 L15.49 5.47 L18.09 4.58 L19.42 5.91 L18.53 8.51 L19.08 9.85z"/>',
+    "cloudup": '<path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.2 4.5 4.5 0 0 0 7 18z"/><path d="M12 16v-5.5M9.5 13l2.5-2.5 2.5 2.5"/>',
     "clean": '<path d="M14 3l-3 7M6 21l1.5-8h9L18 21zM5 21h14"/>',
     "s2p": '<path d="M8 11h7.5a3 3 0 0 0 .4-6A4.5 4.5 0 0 0 7.4 4.6 3.3 3.3 0 0 0 8 11z"/><rect x="8.5" y="13" width="7" height="9" rx="1.5"/><path d="M12 8.5v7.2M10 13.8l2 2 2-2"/>',
     "logs": '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
@@ -352,7 +353,7 @@ def list_items(selected_nov=(0, 2, 3, 5, 6), sel_dec=True, select_mode=True):
 
 
 def state_empty(t):
-    o = [app_bar(t, "Server → phone", ("refresh",))]
+    o = [app_bar(t, "Server → phone")]   # its own Check now button is the only one here
     a = [(64, 3), (64, 4)]
     cy = 300
     o.append(f'<circle cx="{W / 2}" cy="{cy}" r="72" fill="{t["primaryContainer"]}"/>')
@@ -603,7 +604,7 @@ def state_entry_dialog(t):
          '<image href="immich-logo.svg" x="16" y="50" width="28" height="28"/>',
          # upstream's wordmark is primary-coloured (runtime/10-timeline.png); the ² sits tight against the "h"
          f'<text x="52" y="73" font-size="24" font-weight="600" fill="{t["primary"]}">immich'
-         f'<tspan font-size="15" dy="-10" dx="1">²</tspan></text>',
+         f'<tspan font-size="14" dy="-9" dx="-3">²</tspan></text>',
          icon("backupcloud", W - 92, 52, 26, t["primary"], 2),
          f'<circle cx="{W - 34}" cy="64" r="17" fill="{t["avatar"]}"/>',
          text(W - 34, 70, "T", 15, "#fff", 600, "middle")]
@@ -676,17 +677,17 @@ def state_entry_backup(t):
     o.append(backup_card(t, y + 300, "Remainder", ["Remaining photos and videos to", "back up from selection"],
                          "12", "assets", h=144, details=True))
     o.append(backup_card(t, y + 452, "Server → phone", ["Photos and videos on the server", "that aren't on this phone"],
-                         "134", "assets", h=96))
-    a = [(y + 498, 2)]
-    o.append(rect(16, y + 564, W - 32, 1, t["outlineVariant"]))
-    ey = y + 576
+                         "134", "assets", h=144, details=True))
+    a = [(y + 498, 2), (y + 570, 2)]
+    o.append(rect(16, y + 610, W - 32, 1, t["outlineVariant"]))
+    ey = y + 622
     o.append(rect(12, ey, W - 24, 80, t["surfaceContainerLow"], 18, t["primary"], 1, extra='opacity=".9"'))
     o.append(f'<circle cx="{60}" cy="{ey + 40}" r="20" fill="{t["secondaryContainer"]}"/>')
-    o.append(icon("backupcloud", 48, ey + 28, 24, t["primary"], 2))
+    o.append(icon("cloudup", 48, ey + 28, 24, t["primary"], 2))
     o.append(text(96, ey + 47, "Enable Backup", 20, t["primary"], 500))
     o.append(switch(t, W - 28 - 52, ey + 24, False))
-    o.append(icon("info", W / 2 - 66, ey + 108, 20, t["primary"], 2))
-    o.append(text(W / 2 - 38, ey + 124, "View Details", 15, t["primary"], 500))
+    o.append(icon("info", W / 2 - 66, ey + 96, 20, t["primary"], 2))
+    o.append(text(W / 2 - 38, ey + 112, "View Details", 15, t["primary"], 500))
     return o, a, "wifi"
 
 
@@ -711,13 +712,26 @@ def wrap(s, n):
 def state_labels(t):
     o, _, net = state_list(t)
     a = [(64, 31)]
-    o.append(tooltip(t, W - 76, 100, "Check now", "middle"))
+    o.append(tooltip(t, W - 66, 100, "Check now", "end"))
+    o.append(tooltip(t, W - 10, 134, "Select all", "end"))
     tx = 3 * (TW + GAP)
     o.append(tooltip(t, W - 6, 264 + TW + 6, "Edited on the server: the original is downloaded", "end", 12))
     hy = 218 + 46 + 2 * (TW + GAP) + 4
     o.append(tooltip(t, W - 46, hy + 9, "Select all in November", "end"))
     o.append(tooltip(t, W - 8, 811 - 36, "Menu", "end"))
     a += [(264 + TW + 20, 31), (hy + 23, 31), (790, 31)]
+    return o, a, net
+
+
+def state_labels_dl(t):
+    o, _, net = state_downloading(t)
+    a = [(64, 31)]
+    o.append(tooltip(t, W - 48, 226, "What the check leaves out", "end"))
+    ty = 344 + 46
+    o.append(tooltip(t, 8, ty + TW - 10, "Saved and checked", "start"))
+    o.append(tooltip(t, W - 8, ty + TW / 2 + 22, "Downloading", "end"))
+    o.append(tooltip(t, TW + GAP + 8, ty + TW + GAP + TW / 2 + 22, "Waiting", "start"))
+    a += [(240, 31), (ty + TW, 31), (ty + TW / 2 + 36, 31), (ty + TW + GAP + TW / 2 + 36, 31)]
     return o, a, net
 
 
@@ -750,9 +764,10 @@ def state_info(t):
                         ("folder", "External libraries: the server has no fingerprint for them"),
                         ("archive", "Archived photos, unless Include archived is on")]),
         ("Listed, though you may have them", [
-            ("photoaccess", "Every photo you didn't pick, when Immich² may see only selected photos"),
             ("sdcard", "Photos on an SD card that isn't in the phone"),
             ("cloudoff", "Photos another app keeps only in its cloud, not in this phone's memory")]),
+        ("No check at all", [
+            ("photoaccess", "If you allowed access to only some photos: Immich² asks you to allow all of them")]),
     ]
     for head, rows in sections:
         body.append(text(x + 24, yy, head, 14, t["onSurface"], 600))
@@ -773,7 +788,7 @@ def state_info(t):
     o.append(text(x + 24, y + 44, "What the check leaves out", 22, t["onSurface"], 400))
     o += body
     o.append(text_button(t, x + w - 24, y + hgt - 24, "OK", None, "end"))
-    a = [(y + 36, 25), (y + 120, 3), (y + 300, 24), (y + hgt - 80, 29)]
+    a = [(y + 36, 25), (y + 120, 3), (y + 380, 24), (y + hgt - 80, 29)]
     return o, a, net
 
 
@@ -815,7 +830,7 @@ def state_unfinished(t):
     o = [app_bar(t, "Server → phone", ("refresh", "selectall"))]
     a = [(64, 3)]
     o.append(warn_card(t, 104, "fingerprint", ["4 photos on this phone aren't fingerprinted",
-                                               "yet, so the list may show some that are here."],
+                                               "yet, so the list may show some that are already here."],
                        "Finish fingerprinting"))
     a += [(140, 29)]
     o.append(summary(t, 222, "138 on the server, not on this phone", "132 photos, 6 videos · 2.3 GB",
@@ -862,6 +877,18 @@ def state_limited(t):
     return o, [(64, 3), (cy, 24), (cy + 112, 24), (cy + 270, 24), (851, 14)], "wifi"
 
 
+def state_no_access(t):
+    o = [app_bar(t, "Server → phone", ("refresh",), disabled=("refresh",))]
+    body, cy, by = big_message(t, "photoaccess", "Immich² can't see your photos",
+                               ["It needs access to photos and videos to",
+                                "compare them with the server and to save",
+                                "the ones you download."], "Open settings",
+                               "Opens Android's settings for Immich².")
+    o += body
+    o.append(bottom_row(t))
+    return o, [(64, 3), (cy, 24), (cy + 112, 24), (cy + 230, 24), (851, 14)], "wifi"
+
+
 def state_nothing(t):
     o = [app_bar(t, "Server → phone", ("refresh",))]
     body, cy, by = big_message(t, "checkcircle", "Everything is on this phone",
@@ -895,7 +922,7 @@ def state_messages(t):
     tw, gap = 120, 10
     caps = [("retrying", None, ["Failed — retrying"], None),
             ("failed", None, ["Couldn't download:", "no network"], "Retry"),
-            (None, "differs", ["Saved, but differs", "from the server's copy"], None)]
+            (None, "differs", ["Saved, but the file", "differs from the", "server's copy"], None)]
     for k, (ring, badge, lines, btn) in enumerate(caps):
         tx = 16 + k * (tw + gap)
         o.append(tile(t, tx, y + 22, tw, k + 3, ring=ring, badge=badge))
@@ -923,12 +950,14 @@ STATES = [
     ("4b-waiting-wifi", "4b · Waiting for Wi-Fi", state_wifi),
     ("4c-paused", "4c · Paused", state_paused),
     ("4d-done", "4d · Done", state_done),
+    ("4e-labels-downloading", "4e · Long-press labels while downloading", state_labels_dl),
     ("5-settings", "5 · Settings sheet (from ☰)", state_settings),
     ("6a-error-unreachable", "6a · Server unreachable", state_error),
     ("6b-messages", "6b · Other messages (each alone)", state_messages),
     ("6c-limited-access", "6c · Only some photos allowed", state_limited),
     ("6d-fingerprinting-unfinished", "6d · Fingerprinting unfinished", state_unfinished),
     ("6e-nothing-missing", "6e · Nothing missing", state_nothing),
+    ("6f-no-access", "6f · No photo access", state_no_access),
     ("7a-entry-profile", "7a · Entry: account dialog", state_entry_dialog),
     ("7b-entry-backup", "7b · Entry: Backup page", state_entry_backup),
 ]
