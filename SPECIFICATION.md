@@ -11,7 +11,9 @@ change to them is the name, **Immich²** (§2). The one new feature, Server → 
 app keeps the same kind of thing, built from upstream's own widgets, and uses upstream's own strings wherever one
 exists. No ☰ or menu of Immich²'s own.
 
-Status: **spec for approval, not approved yet** (Herbert is reviewing the mockup). §1–2 describe the build today;
+Status: **approved** (Herbert, 2026-12-06: "Approve all four": the look, the new wording in `design/layout.md` §
+Strings, the 2-step stepper with a separate Preview page, and the way back through upstream's Delete from device or
+the phone's gallery). §1–2 describe the build today;
 §3 is the new feature, not built yet; its mockup and layout are in `design/` (`design/layout.md`, Designer PASS). How
 the code fits: `docs/design/two-way-sync.md`.
 
