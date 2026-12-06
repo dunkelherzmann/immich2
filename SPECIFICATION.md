@@ -13,9 +13,8 @@ exists. No ☰ or menu of Immich²'s own.
 
 Status: **approved** (Herbert, 2026-12-06: "Approve all four": the look, the new wording in `design/layout.md` §
 Strings, the 2-step stepper with a separate Preview page, and the way back through upstream's Delete from device or
-the phone's gallery). §1–2 describe the build today;
-§3 is the new feature, not built yet; its mockup and layout are in `design/` (`design/layout.md`, Designer PASS). How
-the code fits: `docs/design/two-way-sync.md`.
+the phone's gallery). §1–3 describe the app as built; §3's mockup and layout are in `design/` (`design/layout.md`,
+Designer PASS). How the code fits: `docs/design/two-way-sync.md`.
 
 ## 1. Everything the official app does
 

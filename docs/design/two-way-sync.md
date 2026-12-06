@@ -147,7 +147,7 @@ Upstream files touched (each a one-line hook):
 
 ## 3. "On the server, not on the phone": by checksum, never by name
 
-1. **Bring both sides up to date** (when the user taps *Check*): run upstream's remote sync (the same call the app
+1. **Bring both sides up to date** (when the user taps **Scan**): run upstream's remote sync (the same call the app
    makes on start) and local sync (`domain/services/local_sync.service.dart`), so the drift tables mirror the server and
    MediaStore.
 2. **Hash every local asset** that has no checksum yet, in every device album, not only the backup albums (upstream
@@ -185,8 +185,8 @@ Upstream files touched (each a one-line hook):
      The check counts those skips and shows a warning above the list (spec §3.7). Not yet tried on a device.
    - **Hash bytes vs upload bytes** (W1's study, `backup-flow.md` §11, inference): the hasher reads the original
      through its content URI while upload reads the file path; if they ever differ (location redaction), checksums
-     won't match. The download's fingerprint check (spec §3.5, "file differs") would surface it; to be tried on a
-     device when the feature is built.
+     won't match. The download's fingerprint check (spec §3.5, "file differs") would surface it; still to be tried on
+     a device.
 
 ## 4. Where downloads land
 

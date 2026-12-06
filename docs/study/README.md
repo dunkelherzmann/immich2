@@ -9,7 +9,7 @@ must add a way to list the server's photos that are not on the phone and downloa
 
 - **What was studied.** The `app-arm64-v8a-release.apk` from the GitHub release v3.4.2 (package
   `app.alextran.immich`, versionCode 3042299). Its SHA-256 equals the digest GitHub publishes for it. The study
-  also covers the source at tag commit b6b4b80, which is this repository's `main`, and the app running on an
+  also covers the source at tag commit b6b4b80, the base of this repository's `main`, and the app running on an
   Android 16 emulator against a v3.4.2 test server.
 - **The shipped app is this source.** The manifest, the Kotlin string literals and the Rust library's exported
   symbols all match the source, so the pages below can cite source lines.
@@ -57,7 +57,8 @@ The investigation records each finding with its evidence. This table shows which
 
 ## Open unknowns
 
-These questions are still open. Each needs a device test or a decision; the spec should say which.
+These are the questions the study left open; each needed a device test or a spec decision. Items 7 and 8 are
+settled in `SPECIFICATION.md`.
 
 1. **Settled at runtime:** the logged-in scenarios (badges, a download, the merge, a backup run). See "Runtime"
    below.
@@ -76,9 +77,9 @@ These questions are still open. Each needs a device test or a decision; the spec
 6. **Cost of hashing the whole library** on the first run (time and battery), and whether to hash in the background
    worker. Needed for the download feature, which must hash every folder.
 7. **Whose photos count**: should partners' photos and other owners' shared-album photos count as "server photos"
-   in the missing list? This is a spec decision.
-8. **Edited or original**: which version does Herbert want saved on the phone for a photo edited on the server? This
-   is a spec decision; only the original can match the server checksum.
+   in the missing list? Settled: only the user's own photos (spec §3.3).
+8. **Edited or original**: which version does Herbert want saved on the phone for a photo edited on the server? Settled:
+   the original (spec §3.5), the only version that can match the server checksum.
 
 ## How the evidence was gathered
 
