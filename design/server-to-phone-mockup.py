@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Rough mockup of Immich²'s "Server → phone" screen (SPECIFICATION.md §3).
+"""Mockup of Immich²'s "Server → phone" page (SPECIFICATION.md §3) in upstream Immich v3.4.2's own look.
 
-Writes one SVG per state and theme (server-to-phone-<state>-<light|dark>.svg, 412×915 dp) and an annotated
-overview per theme (server-to-phone-overview-<theme>.svg) whose numbered tags are the rows of references.md.
-Arrangement and proportions only; colours are upstream's Material 3 tokens (ColorScheme.fromSeed of #4150AF /
-#ACCBFA with primary overridden, mobile/lib/theme/color_scheme.dart). Thumbnails are abstract shapes.
+Herbert's rule: Immich² keeps upstream's UI and wording, so every part here is an upstream widget (Settings cards,
+the account dialog, Free Up Space's intro box and Stepper, CleanupPreview's timeline, the multiselect pill and
+bottom sheet, the download button and Download page, ImmichToast), measured from upstream's source and the runtime
+pictures in the study (.investigation/runtime/*.png). Writes one SVG per state and theme
+(server-to-phone-<state>-<light|dark>.svg, 412×915 dp) and an overview per theme. Thumbnails are abstract shapes.
 
     python3 design/server-to-phone-mockup.py            # writes the SVGs next to this file
     design/render-server-to-phone.sh                    # renders them to PNG (headless Edge, 2x)
@@ -148,82 +149,6 @@ def shadow_text(x, y, s, size=12, weight=500, anchor="end"):
     return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="#fff" text-anchor="{anchor}" '
             f'style="paint-order:stroke" stroke="rgba(0,0,0,.4)" stroke-width="2.6">{esc(s)}</text>')
 
-
-def tile(t, x, y, w, i, sel=None, badge=None, ring=None, edited=False):
-    """sel: None (no circle), False (empty circle: tap to select), True (selected)."""
-    out = []
-    if sel:
-        out.append(rect(x, y, w, w, t["tileSel"]))
-        out.append(thumb(x + 7, y + 7, w - 14, w - 14, i, rx=10))
-    else:
-        out.append(thumb(x, y, w, w, i))
-    ins = 7 if sel else 0   # a selected tile's image is inset: keep its badges inside the image
-    if badge == "video":
-        out.append(shadow_text(x + w - 8 - ins, y + 19 + ins, "0:42"))
-    elif badge == "video2":
-        out.append(shadow_text(x + w - 8 - ins, y + 19 + ins, "2:15"))
-    elif badge == "live":
-        out.append(icon("live", x + w - 25 - ins, y + 6 + ins, 18, "#fff", 1.9))
-    if edited:
-        out.append(f'<circle cx="{x + w - 17 - ins}" cy="{y + w - 17 - ins}" r="10" fill="rgba(0,0,0,.35)"/>')
-        out.append(icon("edit", x + w - 24 - ins, y + w - 24 - ins, 14, "#fff", 2))
-    if badge == "differs":   # saved, but the file differs from the server's copy
-        out.append(f'<circle cx="{x + w - 17}" cy="{y + w - 17}" r="11" fill="#F9A825"/>')
-        out.append(icon("warn", x + w - 25, y + w - 26, 16, "#3E2700", 2.2))
-    if sel is True:
-        out.append(f'<circle cx="{x + 17}" cy="{y + 17}" r="11" fill="{t["primary"]}" stroke="#fff" stroke-width="1.5"/>')
-        out.append(icon("check", x + 10, y + 10, 14, t["onPrimary"], 2.6))
-    elif sel is False:
-        out.append(f'<circle cx="{x + 15}" cy="{y + 15}" r="9.5" fill="rgba(0,0,0,.12)" stroke="#fff" stroke-width="1.8"/>')
-    if ring is not None:
-        cx, cy, r = x + w / 2, y + w / 2, 17
-        out.append(rect(x, y, w, w, "rgba(0,0,0,.38)"))
-        out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3.5"/>')
-        if ring == "done":
-            out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#fff" stroke-width="3.5"/>')
-            out.append(icon("check", cx - 9, cy - 9, 18, "#fff", 2.6))
-        elif ring == "paused":
-            out.append(icon("pause", cx - 8, cy - 8, 16, "#fff", 2.4))
-        elif ring == "retrying":
-            out.append(icon("retry", cx - 9, cy - 9, 18, "#fff", 2.4))
-        elif ring == "failed":
-            out.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#BA1A1A" stroke="#fff" stroke-width="2"/>')
-            out.append(text(cx, cy + 7, "!", 20, "#fff", 700, "middle"))
-        elif ring > 0:
-            a = 2 * math.pi * ring
-            ex, ey = cx + r * math.sin(a), cy - r * math.cos(a)
-            large = 1 if ring > .5 else 0
-            out.append(f'<path d="M{cx} {cy - r} A{r} {r} 0 {large} 1 {ex:.2f} {ey:.2f}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>')
-    return "".join(out)
-
-
-GAP = 3
-TW = (W - 3 * GAP) / 4
-
-
-def grid(t, y, items):
-    out = []
-    for k, it in enumerate(items):
-        r, c = divmod(k, 4)
-        out.append(tile(t, c * (TW + GAP), y + r * (TW + GAP), TW, **it))
-    rows = (len(items) + 3) // 4
-    return "".join(out), y + rows * (TW + GAP)
-
-
-def month_header(t, y, label, state):
-    """state: 'all' (every item of the month selected), 'some', 'none', None (no select button)."""
-    out = [text(16, y + 30, label, 20, t["onSurface"], 500)]
-    cx, cy = W - 28, y + 23
-    if state == "all":
-        out.append(f'<circle cx="{cx}" cy="{cy}" r="11" fill="{t["primary"]}"/>')
-        out.append(icon("check", cx - 7, cy - 7, 14, t["onPrimary"], 2.6))
-    elif state is not None:
-        out.append(icon("checkcircle", cx - 13, cy - 13, 26, t["onSurfaceVariant"], 1.7))
-    return "".join(out)
-
-
-# ------------------------------------------------------------ chrome
-
 def status_bar(t, net="wifi"):
     c = t["statusFg"]
     out = [text(20, 22, "12:30", 14, c, 500)]
@@ -237,729 +162,581 @@ def status_bar(t, net="wifi"):
     out.append(rect(W - 27, 13, 2, 4, c, 1))
     return "".join(out)
 
-
-def app_bar(t, title, actions=(), back=True, disabled=(), tonal=True):
-    """Upstream's app bar (runtime/19-backup-page.png): ‹ chevron, centred title and icons in primary.
-    On Immich²'s own screen the bar is tonal (surfaceContainer, as M3's scrolled bar) so it stands apart."""
-    out = [rect(0, 0, W, 96, t["surfaceContainer"] if tonal else t["surface"])]
-    if back:
-        out.append(icon("back", 12, 52, 26, t["primary"], 2.2))
-    out.append(text(W / 2, 72, title, 22, t["primary"], 500, "middle"))
-    x = W - 16 - 24
-    for a in reversed(actions):
-        out.append(icon(a, x, 52, 24, t["onSurface"] if a in disabled else t["primary"], 2,
-                        opacity=.38 if a in disabled else None))
-        x -= 48
-    return "".join(out)
-
-
-def bottom_row(t, left=None, download=None):
-    """The screen's bottom button row: what's chosen, Download, and ☰ in the last slot."""
-    y = 811
-    out = [rect(0, y, W, 80, t["surfaceContainer"])]
-    if left:
-        out.append(text(16, y + 45, left, 16, t["onSurface"] if download == "on" else t["onSurfaceVariant"], 500))
-    if download:
-        bx, bw = 236, 120
-        if download == "on":
-            out.append(rect(bx, y + 20, bw, 40, t["primary"], 20))
-            out.append(icon("download", bx + 16, y + 30, 20, t["onPrimary"], 2))
-            out.append(text(bx + 44, y + 45, "Download", 14, t["onPrimary"], 500))
-        else:
-            out.append(rect(bx, y + 20, bw, 40, t["onSurface"], 20, extra='opacity=".12"'))
-            out.append(icon("download", bx + 16, y + 30, 20, t["onSurface"], 2, opacity=.38))
-            out.append(text(bx + 44, y + 45, "Download", 14, t["onSurface"], 500, opacity=.38))
-    out.append(icon("menu", W - 16 - 24, y + 28, 24, t["onSurface"]))
-    return "".join(out)
-
-
 def gesture_bar(t, fill=None):
     out = [rect(0, 891, W, 24, fill or t["surfaceContainer"])]
     out.append(rect(W / 2 - 54, 902, 108, 4, t["onSurface"], 2, extra='opacity=".45"'))
     return "".join(out)
 
 
-def _label_width(label, size=14):
-    return len(label) * size * .52
+
+# Upstream Material icons used below, drawn as line icons for the mockup (the app uses Flutter's Icons.*).
+ICONS.update({
+    "arrow_back": '<path d="M20 12H4.5M10.5 5.5L4 12l6.5 6.5"/>',
+    "cloud_outlined": '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.7 4.4 4.4 0 0 0 7 18.5z"/>',
+    "cloud_download": '<path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.7 4.4 4.4 0 0 0 7 18.5z"/><path d="M12 10v5.5M9.5 13l2.5 2.5 2.5-2.5"/>',
+    "preview": '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 7.5h17"/><path d="M6.5 14.5s2-3 5.5-3 5.5 3 5.5 3-2 3-5.5 3-5.5-3-5.5-3z"/><circle cx="12" cy="14.5" r="1.2" fill="currentColor"/>',
+    "play_circle": '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>',
+    "downloading": '<path d="M12 7v8M8.5 11.5L12 15l3.5-3.5M8 19h8"/>',
+    "download_done": '<path d="M5 19.5h14M6.5 11l4 4 7.5-7.5"/>',
+    "video_file": '<path d="M6 3.5h8l4.5 4.5v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M10 11.5v5l4-2.5z"/>',
+    "wrench": '<path d="M14.5 4a5 5 0 0 0 4.9 6.3L20 10l-9.5 9.5a2 2 0 0 1-2.8-2.8L17.2 7.2"/>',
+    "image": '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18"/>',
+    "language": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+    "bell": '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20h4"/>',
+    "orange_info": '<circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none"/><path d="M12 11v5.5" stroke="#fff"/><circle cx="12" cy="8" r=".7" fill="#fff" stroke="#fff"/>',
+    "check_filled": '<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M7.8 12.3l2.9 2.9 5.5-5.6" stroke="#fff"/>',
+    "error_outline": '<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><circle cx="12" cy="16.3" r=".6" fill="currentColor"/>',
+    "build": '<path d="M14.7 6.3a4 4 0 0 0 5 5L21 10a5.5 5.5 0 0 1-7.6-6.9l-.2.1 3 3-2.1 2.1-3-3A5.5 5.5 0 0 0 9.7 11.8L3.6 17.9a1.6 1.6 0 0 0 2.3 2.3l6.1-6.1a5.5 5.5 0 0 0 6.9-1.4"/>',
+    "brush": '<path d="M10 3h4v8h-4z"/><path d="M6 11h12v3H6z"/><path d="M6.5 14l-1 7h13l-1-7"/><path d="M10 21v-3M14 21v-3"/>',
+    "interests": '<path d="M7 3.5l3.8 6.5H3.2z"/><circle cx="7" cy="16.5" r="3.5"/><rect x="13.5" y="13" width="7" height="7"/><path d="M17 10.5l-2.6-2.5a1.7 1.7 0 0 1 2.6-2.2 1.7 1.7 0 0 1 2.6 2.2z"/>',
+    "mosaic": '<rect x="4" y="4" width="7" height="16" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+    "check_circle_ok": '<circle cx="12" cy="12" r="9"/><path d="M7.8 12.3l2.9 2.9 5.5-5.6"/>',
+})
+
+FS = 0.5   # GoogleSans average glyph width, in em
 
 
-def filled_button(t, x, y, w, label, ic=None, h=40, tonal=False):
-    bg, fg = (t["secondaryContainer"], t["onSecondaryContainer"]) if tonal else (t["primary"], t["onPrimary"])
-    out = [rect(x, y, w, h, bg, h / 2)]
-    if ic:
-        tw = _label_width(label) + 28
-        sx = x + (w - tw) / 2
-        out.append(icon(ic, sx, y + (h - 20) / 2, 20, fg, 2))
-        out.append(text(sx + 28, y + h / 2 + 5, label, 14, fg, 500))
+def wrap(s, width, size):
+    """Splits s into lines that fit width dp at size (an estimate of GoogleSans' widths)."""
+    per = max(8, int(width / (size * FS)))
+    lines, cur = [], ""
+    for word in s.split():
+        if cur and len(cur) + 1 + len(word) > per:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}".strip()
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def para(x, y, s, width, size=14, fill="#000", weight=400, lh=20, opacity=None, anchor="start"):
+    """Returns (svg, bottom y) for wrapped text whose first baseline is y."""
+    out = []
+    for k, line in enumerate(wrap(s, width, size)):
+        out.append(text(x, y + k * lh, line, size, fill, weight, anchor, opacity))
+    n = len(wrap(s, width, size))
+    return "".join(out), y + (n - 1) * lh
+
+
+# ------------------------------------------------------------ upstream widgets
+
+def sub_app_bar(t, title, center=False):
+    """Upstream's AppBar on surface: back arrow and the title in primary (settings sub-pages: centerTitle false,
+    runtime/03-prelogin-settings.png; CleanupPreview and DownloadInfo: centred)."""
+    out = [rect(0, 0, W, 96, t["surface"]), icon("arrow_back", 16, 60, 24, t["primary"], 2)]
+    if center:
+        out.append(text(W / 2, 79, title, 20, t["primary"], 600, "middle"))
     else:
-        out.append(text(x + w / 2, y + h / 2 + 5, label, 14, fg, 500, "middle"))
+        out.append(text(72, 79, title, 20, t["primary"], 600))
     return "".join(out)
 
 
-def outlined_button(t, x, y, w, label, ic=None, h=40):
+def elevated(t, x, y, w, label, ic=None, h=48, bg=None, fg=None):
+    bg, fg = bg or t["primary"], fg or t["onPrimary"]
+    out = [f'<rect x="{x}" y="{y + 1}" width="{w}" height="{h}" rx="{h / 2}" fill="#000" opacity=".12"/>',
+           rect(x, y, w, h, bg, h / 2)]
+    tw = len(label) * 14 * FS + (28 if ic else 0)
+    sx = x + (w - tw) / 2
+    if ic:
+        out.append(icon(ic, sx, y + h / 2 - 10, 20, fg, 2))
+        sx += 28
+    out.append(text(sx, y + h / 2 + 5, label, 14, fg, 600))
+    return "".join(out)
+
+
+def outlined(t, x, y, w, label, ic=None, h=48):
     out = [rect(x + .5, y + .5, w - 1, h - 1, "none", h / 2, t["outline"], 1)]
+    tw = len(label) * 14 * FS + (28 if ic else 0)
+    sx = x + (w - tw) / 2
     if ic:
-        tw = _label_width(label) + 28
-        sx = x + (w - tw) / 2
-        out.append(icon(ic, sx, y + (h - 20) / 2, 20, t["primary"], 2))
-        out.append(text(sx + 28, y + h / 2 + 5, label, 14, t["primary"], 500))
+        out.append(icon(ic, sx, y + h / 2 - 10, 20, t["primary"], 2))
+        sx += 28
+    out.append(text(sx, y + h / 2 + 5, label, 14, t["primary"], 600))
+    return "".join(out)
+
+
+def switch(t, x, y, on=False):
+    """M3 switch, 52×32; x,y is its top left."""
+    if on:
+        return rect(x, y, 52, 32, t["primary"], 16) + f'<circle cx="{x + 36}" cy="{y + 16}" r="12" fill="{t["onPrimary"]}"/>'
+    return (rect(x + 1, y + 1, 50, 30, t["surfaceContainerHighest"], 15, t["outline"], 2)
+            + f'<circle cx="{x + 16}" cy="{y + 16}" r="8" fill="{t["outline"]}"/>')
+
+
+def orange_box(t, x, y, w, msg):
+    """Free Up Space's 'nothing found' box: orange at 0.1, radius 8, Icons.info in orange, bodyMedium."""
+    body, by = para(x + 48, y + 26, msg, w - 60, 14, t["onSurface"], 400, 20)
+    h = by - y + 20
+    return rect(x, y, w, h, "rgba(255,152,0,0.12)", 8) + icon("orange_info", x + 12, y + 12, 24, "#FF9800", 2) + body, y + h
+
+
+def step_circle(t, cx, cy, n, state):
+    """Stepper circle, as Free Up Space styles it: complete = primary with a check, current = onSurface 0.6,
+    disabled = onSurface 0.38."""
+    if state == "complete":
+        return (f'<circle cx="{cx}" cy="{cy}" r="12" fill="{t["primary"]}"/>'
+                + icon("check", cx - 8, cy - 8, 16, t["onPrimary"], 2.6))
+    op = .6 if state == "current" else .38
+    return (f'<circle cx="{cx}" cy="{cy}" r="12" fill="{t["onSurface"]}" opacity="{op}"/>'
+            + text(cx, cy + 4.5, str(n), 12, t["surface"], 600, "middle"))
+
+
+def step_title(t, x, y, label, state, sub=None, sub_color=None):
+    col = {"complete": t["primary"], "current": t["onSurface"]}.get(state, t["onSurface"])
+    op = .38 if state == "disabled" else None
+    out = [text(x, y, label, 18, col, 600, opacity=op)]
+    if sub:
+        out.append(text(x, y + 22, sub, 14, sub_color or t["primary"], 500))
+    return "".join(out)
+
+
+INTRO = ("Find the photos and videos on the server that aren't on this phone, and download the ones you choose "
+         "into DCIM/Immich2, in a folder for each server album. Your copies on the server stay as they are.")
+NOTES = [
+    "The first scan fingerprints every photo on this phone and can take some minutes.",
+    "Not included: trash, locked folder, partners, others' shared albums, external libraries.",
+    "A photo in several albums is saved once, in the first one.",
+    "Photos on a missing SD card or only in the cloud are listed as missing.",
+]
+
+
+def intro_box(t, y):
+    """Free Up Space's intro box: surfaceContainerLow, radius 12, primary border at 0.25, bodyMedium, 16 padding."""
+    body, by = para(32, y + 16 + 15, INTRO, W - 64, 14, t["onSurface"], 400, 20)
+    h = by - (y + 16) + 22
+    return (rect(16, y, W - 32, h, t["surfaceContainerLow"], 12, t["primary"], 1, 'stroke-opacity=".25"') + body,
+            y + h)
+
+
+def page(t, step1, step2, s1_sub=None, s1_sub_color=None, content1=None, content2=None):
+    """The Server → phone settings page: app bar, intro box, then a Stepper (Scan, Download) like Free Up Space's.
+    content1/content2: callables (y) -> (svg, bottom) for the open step."""
+    out = [sub_app_bar(t, "Server → phone")]
+    box, y = intro_box(t, 104)
+    out.append(box)
+    cx = 36
+    y1 = y + 32
+    out.append(step_circle(t, cx, y1, 1, step1))
+    out.append(step_title(t, 60, y1 + 6, "Scan", step1, s1_sub, s1_sub_color))
+    y = y1 + (36 if s1_sub else 22)
+    line_top = y1 + 18
+    if content1:
+        svg, y = content1(y + 8)
+        out.append(svg)
+    y2 = y + 32
+    out.append(rect(cx - .5, line_top, 1, y2 - 18 - line_top, t["outlineVariant"]))
+    out.append(step_circle(t, cx, y2, 2, step2))
+    out.append(step_title(t, 60, y2 + 6, "Download", step2))
+    y = y2 + 22
+    if content2:
+        svg, y = content2(y + 8)
+        out.append(svg)
+    return "".join(out)
+
+
+def notes_and_switch(t, y, archived=False):
+    out = []
+    for n in NOTES:
+        svg, by = para(60, y + 14, n, W - 60 - 24, 14, t["onSurface"], 400, 20, opacity=.84)
+        out.append(svg)
+        y = by + 12
+    # SettingsSwitchListTile (dense, padding 20, bodyLarge w500); here inside the step, aligned to its text
+    out.append(text(60, y + 30, "Include archived", 16, t["onSurface"], 500))
+    out.append(switch(t, W - 24 - 52, y + 10, archived))
+    return "".join(out), y + 52
+
+
+def content_scan(t, button="Scan", ic="search", extra=None):
+    def f(y):
+        svg, y = notes_and_switch(t, y)
+        out = [svg]
+        if extra:
+            s, y = extra(y + 12)
+            out.append(s)
+        out.append(elevated(t, 60, y + 12, W - 60 - 24, button, ic))
+        return "".join(out), y + 60
+    return f
+
+
+def spinner(t, cx, cy, r, sw=3, color=None, frac=.7):
+    color = color or t["primary"]
+    a = 2 * math.pi * frac
+    ex, ey = cx + r * math.sin(a), cy - r * math.cos(a)
+    return (f'<path d="M{cx} {cy - r} A{r} {r} 0 1 1 {ex:.2f} {ey:.2f}" fill="none" stroke="{color}" '
+            f'stroke-width="{sw}" stroke-linecap="round"/>')
+
+
+def content_scanning(t):
+    def f(y):
+        svg, y = notes_and_switch(t, y)
+        out = [svg, spinner(t, W / 2 + 18, y + 30, 14, 3)]
+        line, by = para(W / 2 + 18, y + 70, "Fingerprinting: 1,240 of 5,300", W - 84, 14,
+                        t["onSurface"], 400, 20, opacity=.84, anchor="middle")
+        out.append(line)
+        out.append(text(W / 2 + 18, by + 34, "Cancel", 14, t["primary"], 600, "middle"))
+        return "".join(out), by + 44
+    return f
+
+
+def content_download(t, warnings=()):
+    def f(y):
+        out = []
+        svg, by = para(60, y + 14, "Open the list, select the photos and videos you want and tap Download.",
+                       W - 84, 14, t["onSurface"], 400, 20, opacity=.84)
+        out.append(svg)
+        y = by + 16
+        for w in warnings:
+            box, y = orange_box(t, 60, y, W - 84, w)
+            out.append(box)
+            y += 12
+        out.append(outlined(t, 60, y, W - 84, "Preview", "preview"))
+        return "".join(out), y + 48
+    return f
+
+
+# ------------------------------------------------------------ the timeline grid (CleanupPreview's Timeline)
+
+COLS, GAP = 4, 2
+TW = (W - (COLS - 1) * GAP) / COLS
+
+
+def tl_tile(t, x, y, i, sel=None, badge=None):
+    """Upstream ThumbnailTile: cloud_outlined at bottom right (server only); selected: tile fill, image inset 6,
+    radius 15, check_circle_rounded top left."""
+    w = TW
+    out = []
+    ins = 0
+    if sel:
+        out.append(rect(x, y, w, w, t["tileSel"]))
+        ins = 6
+        out.append(thumb(x + ins, y + ins, w - 2 * ins, w - 2 * ins, i, rx=15))
     else:
-        out.append(text(x + w / 2, y + h / 2 + 5, label, 14, t["primary"], 500, "middle"))
+        out.append(thumb(x, y, w, w, i))
+    out.append(icon("cloud_outlined", x + w - 10 - 16 - ins, y + w - 6 - 16 - ins, 16, "#fff", 2.2))
+    if badge:
+        out.append(shadow_text(x + w - 10 - 16 - 3 - ins, y + 6 + 13 + ins, badge, 12, 700))
+        out.append(icon("play_circle", x + w - 10 - 16 - ins, y + 6 + ins, 16, "#fff", 2))
+    if sel is True:
+        out.append(f'<circle cx="{x + 3 + 12}" cy="{y + 3 + 12}" r="12" fill="{t["tileSel"]}"/>')
+        out.append(icon("check_filled", x + 3, y + 3, 24, t["primary"], 2.4))
     return "".join(out)
 
 
-def text_button(t, x, y, label, color=None, anchor="start"):
-    return text(x, y, label, 14, color or t["primary"], 500, anchor)
-
-
-def chips(t, y, selected="All"):
-    out, x = [], 16
-    for label in ("All", "Photos", "Videos", "Album"):
-        on = label == selected
-        w = _label_width(label) + 32 + (20 if on else 0) + (20 if label == "Album" else 0)
-        out.append(rect(x, y, w, 32, t["secondaryContainer"] if on else t["surface"], 8,
-                        None if on else t["outlineVariant"]))
-        tx = x + 16
-        if on:
-            out.append(icon("check", x + 10, y + 7, 18, t["onSecondaryContainer"], 2.2))
-            tx += 20
-        out.append(text(tx, y + 21, label, 14, t["onSecondaryContainer"] if on else t["onSurfaceVariant"], 500))
-        if label == "Album":
-            out.append(icon("chevdown", x + w - 28, y + 7, 18, t["onSurfaceVariant"], 2))
-        x += w + 8
+def day_header(t, y, label, state):
+    """Day header (labelLarge 15) with the bulk-select button at the right: check_circle_outline_rounded 26 in
+    onSurfaceSecondary, or check_circle_rounded in primary when the whole day is selected."""
+    out = [text(12, y + 41, label, 15, t["onSurface"], 500)]
+    cx, cy = W - 36, y + 35
+    if state == "all":
+        out.append(icon("check_filled", cx - 13, cy - 13, 26, t["primary"], 2.4))
+    else:
+        out.append(icon("check_circle_ok", cx - 13, cy - 13, 26, t["onSurface"], 1.8, opacity=.55))
     return "".join(out)
 
 
-def summary(t, y, line1, line2, line3):
-    out = [text(16, y + 24, line1, 16, t["onSurface"], 600),
-           text(16, y + 46, line2, 14, t["onSurfaceVariant"]),
-           text(16, y + 66, line3, 12, t["onSurfaceVariant"])]
-    out.append(icon("info", W - 40, y + 8, 24, t["onSurfaceVariant"]))
+DAYS = [("Fri, Nov 6, 2026", 4, (None, "0:42", None, None)), ("Thu, Nov 5, 2026", 3, (None, None, "2:15")),
+        ("Mon, Nov 2, 2026", 8, (None,) * 3 + ("0:08",) + (None,) * 4), ("Sat, Oct 31, 2026", 5, (None,) * 5),
+        ("Fri, Oct 30, 2026", 6, (None,) * 6)]
+
+
+def timeline(t, y0, selected=(), bottom=891, hidden=()):
+    """selected: set of (day index, item index); a day with every item selected gets the filled header button."""
+    out = [text(12, y0 + 58, "November", 24, t["onSurface"], 500)]
+    y = y0 + 70
+    i = 0
+    for d, (label, n, badges) in enumerate(DAYS):
+        if y > bottom:
+            break
+        keep = [k for k in range(n) if (d, k) not in hidden]
+        if not keep:
+            i += n
+            continue
+        if label.startswith("Sat, Oct"):
+            out.append(text(12, y + 58, "October", 24, t["onSurface"], 500))
+            y += 70
+        allsel = all((d, k) in selected for k in range(n))
+        out.append(day_header(t, y, label, "all" if allsel and n else "none"))
+        y += 69
+        for pos, k in enumerate(keep):
+            r, c = divmod(pos, COLS)
+            sel = True if (d, k) in selected else (False if selected else None)
+            out.append(tl_tile(t, c * (TW + GAP), y + r * (TW + GAP), i + k, sel,
+                               badges[k] if k < len(badges) else None))
+        i += n
+        y += ((len(keep) + COLS - 1) // COLS) * (TW + GAP)
     return "".join(out)
+
+
+def preview_page(t, count, selected=(), sheet=False, fab=None, toast=None, hidden=()):
+    out = [rect(0, 0, W, H, t["surface"]), timeline(t, 96, selected, hidden=hidden)]
+    if selected:
+        out.append(rect(0, 0, W, 96, t["surface"]))
+    else:
+        out.append(sub_app_bar(t, f"Not on this phone ({count})", center=True))
+    if selected:
+        # MultiSelectStatusButton: primary pill at top left (left 25), ✕ and the count in titleMedium
+        n = len(selected)
+        label = str(n)
+        pw = 24 + 24 + 8 + len(label) * 10 + 20
+        out.append(f'<rect x="25" y="{40 + 6}" width="{pw}" height="44" rx="22" fill="{t["primary"]}"/>')
+        out.append(icon("close", 25 + 18, 40 + 6 + 10, 24, t["onPrimary"], 2.4))
+        out.append(text(25 + 18 + 24 + 8, 40 + 6 + 29, label, 18, t["onPrimary"], 600))
+    if sheet:
+        out.append(bottom_sheet(t))
+    if fab:
+        out.append(download_fab(t, fab))
+    if toast:
+        out.append(immich_toast(t, *toast))
+    return "".join(out)
+
+
+def bottom_sheet(t):
+    """BaseBottomSheet at its minimum (0.23 of the screen): surfaceContainer card, top radius 18, drag handle,
+    the action row (ImmichColumnButton: 24 icon, 8 gap, label 14/w500) and a divider."""
+    top = round(H * (1 - .23))
+    out = [f'<path d="M0 {top + 18} A18 18 0 0 1 18 {top} H{W - 18} A18 18 0 0 1 {W} {top + 18} V{H} H0z" '
+           f'fill="{t["surfaceContainer"]}" filter="url(#sh)"/>',
+           rect(W / 2 - 16, top + 16, 32, 6, t["outlineVariant"], 3)]
+    bx, by = 16, top + 38
+    out.append(icon("download", bx + 45 - 12, by + 12, 24, t["onSurface"], 2))
+    out.append(text(bx + 45, by + 12 + 24 + 8 + 14, "Download", 14, t["onSurface"], 500, "middle"))
+    out.append(rect(16, by + 76, W - 32, 1, t["outlineVariant"]))
+    return "".join(out)
+
+
+def download_fab(t, state):
+    """DownloadStatusFloatingButton, bottom right: radius 20, 1 dp outlineVariant border, surfaceBright (light) or
+    surfaceContainer (dark), Badge.count in primary."""
+    x, y = W - 16 - 56, 891 - 16 - 56
+    bg = t["surfaceContainer"] if t["dark"] else t["surface"]
+    out = [f'<rect x="{x}" y="{y + 2}" width="56" height="56" rx="20" fill="#000" opacity=".15"/>',
+           rect(x, y, 56, 56, bg, 20, t["outlineVariant"], 1)]
+    cx, cy = x + 28, y + 28
+    if state == "running":
+        out.append(spinner(t, cx, cy, 15.5, 2, frac=.75))
+        out.append(icon("downloading", cx - 14, cy - 14, 28, t["primary"], 2.2))
+        count = "10"
+    else:
+        out.append(icon("download_done", cx - 14, cy - 14, 28, "#81C784" if t["dark"] else "#66BB6A", 2.4))
+        count = "10"
+    out.append(f'<circle cx="{x + 52}" cy="{y + 4}" r="10" fill="{t["primary"]}"/>')
+    out.append(text(x + 52, y + 8.5, count, 11, t["onPrimary"], 600, "middle"))
+    return "".join(out)
+
+
+def immich_toast(t, kind, msg):
+    """ImmichToast: 300 wide, centred, 150 dp above the bottom edge, surfaceContainer, radius 16, 1 dp outline at
+    0.5, icon + 12 + text 14/w600."""
+    col = {"success": "#4E8C7C", "error": "#F0A29C", "info": t["primary"]}[kind]
+    tcol = {"error": "#DC3055", "success": "#4E8C7C"}.get(kind, t["onSurface"])
+    ic = {"success": "check_filled", "error": "error_outline", "info": "info"}[kind]
+    lines = wrap(msg, 300 - 48 - 36, 14)
+    h = 24 + 20 * len(lines)
+    x, y = (W - 300) / 2, H - 150 - h
+    out = [f'<rect x="{x}" y="{y + 2}" width="300" height="{h}" rx="16" fill="#000" opacity=".12"/>',
+           rect(x, y, 300, h, t["surfaceContainer"], 16, t["outline"], 1, 'stroke-opacity=".5"'),
+           icon(ic, x + 24, y + h / 2 - 12, 24, col, 2)]
+    for k, ln in enumerate(lines):
+        out.append(text(x + 24 + 36, y + 12 + 15 + k * 20, ln, 14, tcol, 600))
+    return "".join(out)
+
+
+def wordmark(t, x, y, h, kind):
+    """Upstream's wordmark image (design/immich-<kind>-<theme>.png) followed by Immich2Mark, the ² at the letters'
+    top (mobile/lib/widgets/common/immich2_mark.dart)."""
+    theme = "dark" if t["dark"] else "light"
+    ratio = 3038 / 742 if kind == "logo-inline" else 2587 / 645
+    w = h * ratio
+    mark = "#ACCBFA" if t["dark"] else "#4251B0"
+    return (f'<image href="immich-{kind}-{theme}.png" x="{x}" y="{y}" width="{w:.1f}" height="{h}"/>'
+            + text(x + w + 1, y + h * .62, "²", h * .75, mark, 700))
 
 
 # ------------------------------------------------------------ states
 
-def list_items(selected_nov=(0, 2, 3, 5, 6), sel_dec=True, select_mode=True):
-    dec = []
-    for k in range(6):
-        dec.append(dict(i=k, sel=(True if sel_dec else False) if select_mode else None,
-                        badge={1: "video", 4: "live"}.get(k), edited=(k == 3)))
-    nov = []
-    for k in range(12):
-        s = (k in selected_nov) if select_mode else None
-        nov.append(dict(i=k + 6, sel=s, badge={2: "video2", 7: "live"}.get(k)))
-    return dec, nov
-
-
-def state_empty(t):
-    o = [app_bar(t, "Server → phone")]   # its own Check now button is the only one here
-    a = [(64, 3), (64, 4)]
-    cy = 300
-    o.append(f'<circle cx="{W / 2}" cy="{cy}" r="72" fill="{t["primaryContainer"]}"/>')
-    o.append(icon("s2p", W / 2 - 44, cy - 44, 88, t["onPrimaryContainer"], 1.3))
-    o.append(text(W / 2, cy + 126, "Photos only on the server", 24, t["onSurface"], 500, "middle"))
-    for k, line in enumerate(("Immich² compares the server's photos and",
-                              "videos with every photo on this phone and",
-                              "lists the ones missing here. You choose",
-                              "what to download.")):
-        o.append(text(W / 2, cy + 160 + k * 22, line, 15, t["onSurfaceVariant"], 400, "middle"))
-    o.append(filled_button(t, W / 2 - 84, cy + 258, 168, "Check now", "refresh", 48))
-    o.append(text(W / 2, cy + 330, "The first check takes some minutes.", 13, t["onSurfaceVariant"], 400, "middle"))
-    o.append(icon("info", W / 2 - 98, cy + 358, 18, t["primary"], 2))
-    o.append(text_button(t, W / 2 - 74, cy + 372, "What the check leaves out"))
-    a += [(cy, 6), (cy + 170, 21), (cy + 282, 6), (cy + 326, 29), (cy + 367, 5)]
-    o.append(bottom_row(t))
-    a += [(851, 14)]
-    return o, a, "wifi"
-
-
-def step(t, y, n, state, title, sub=None, last=False):
-    out = []
-    cx = 36
-    if state == "done":
-        out.append(f'<circle cx="{cx}" cy="{y + 12}" r="12" fill="{t["primary"]}"/>')
-        out.append(icon("check", cx - 8, y + 4, 16, t["onPrimary"], 2.6))
-    elif state == "active":
-        out.append(f'<circle cx="{cx}" cy="{y + 12}" r="12" fill="none" stroke="{t["primary"]}" stroke-width="2.5" stroke-dasharray="44 32" transform="rotate(-60 {cx} {y + 12})"/>')
-        out.append(text(cx, y + 17, str(n), 13, t["primary"], 600, "middle"))
-    else:
-        out.append(f'<circle cx="{cx}" cy="{y + 12}" r="12" fill="{t["surfaceContainerHighest"]}"/>')
-        out.append(text(cx, y + 17, str(n), 13, t["onSurfaceVariant"], 600, "middle"))
-    out.append(text(64, y + 17, title, 16, t["onSurface"], 500 if state == "active" else 400))
-    if sub:
-        out.append(text(64, y + 39, sub, 13, t["onSurfaceVariant"]))
-    if not last:
-        out.append(rect(cx - 1, y + 30, 2, 40, t["outlineVariant"]))
+def st_settings(t):
+    out = [rect(0, 0, W, 96, t["surface"]), icon("arrow_back", 16, 60, 24, t["primary"], 2),
+           text(72, 79, "Settings", 20, t["primary"], 600)]
+    cards = [("build", "Advanced", "Advanced user's settings"),
+             ("image", "Asset Viewer", "Manage your gallery viewer settings"),
+             ("cloudup", "Backup", "Manage upload settings"),
+             ("brush", "Free Up Space", "Free up device storage"),
+             ("cloud_download", "Server → phone", "Download what's only on the server"),
+             ("language", "Language", "Change the app's language"),
+             ("wifi", "Networking", "Manage the server endpoint settings"),
+             ("bell", "Notifications", "Adjust your notification preferences"),
+             ("interests", "Preferences", "Manage the app's preferences"),
+             ("mosaic", "Photo Grid", "Photo grid layout settings")]
+    y = 120
+    for ic, title, sub in cards:
+        out.append(rect(16, y, W - 32, 72, t["surfaceContainer"], 16))
+        out.append(rect(32, y + 8, 56, 56, "rgba(0,0,0,0.26)" if t["dark"] else "rgba(255,255,255,0.39)", 16))
+        out.append(icon(ic, 48, y + 24, 24, t["primary"], 2))
+        out.append(text(104, y + 32, title, 18, t["primary"], 600))
+        out.append(text(104, y + 53, sub, 14, t["onSurface"], 400))
+        y += 80
     return "".join(out)
 
 
-def state_checking(t):
-    o = [app_bar(t, "Server → phone", ("refresh",), disabled=("refresh",))]
-    a = [(64, 3)]
-    o.append(text(16, 136, "Checking the server and this phone", 20, t["onSurface"], 500))
-    y = 166
-    o.append(step(t, y, 1, "done", "Synced with the server", "41,822 photos and videos on the server"))
-    o.append(step(t, y + 76, 2, "done", "Read this phone's gallery", "5,300 photos and videos on this phone"))
-    o.append(step(t, y + 152, 3, "active", "Fingerprinting photos on this phone", "1,240 of 5,300", last=True))
-    by = y + 152 + 54
-    o.append(rect(64, by, W - 80, 4, t["secondaryContainer"], 2))
-    o.append(rect(64, by, (W - 80) * 1240 / 5300, 4, t["primary"], 2))
-    for k, line in enumerate(("It looks at every folder on this phone, not only",
-                              "the backed-up ones. The first check takes some",
-                              "minutes and uses battery; later checks only look",
-                              "at new photos.")):
-        o.append(text(64, by + 30 + k * 19, line, 13, t["onSurfaceVariant"]))
-    a += [(178, 7), (330, 7), (by + 40, 29)]
-    o.append(outlined_button(t, 64, by + 124, W - 80, "Cancel"))
-    a += [(by + 144, 7)]
-    o.append(bottom_row(t))
-    a += [(851, 14)]
-    return o, a, "wifi"
-
-
-def list_body(t, y0, sel_dec=True, select_mode=True, nov_sel=(0, 2, 3, 5, 6), rings=None):
-    dec, nov = list_items(nov_sel, sel_dec, select_mode)
-    if rings:
-        for idx, r in rings.items():
-            (dec[idx] if idx < 6 else nov[idx - 6])["ring"] = r
-    hs = ("all" if sel_dec else "none") if select_mode else None
-    out = [month_header(t, y0, "December 2026", hs)]
-    g, y = grid(t, y0 + 46, dec)
-    out.append(g)
-    out.append(month_header(t, y + 4, "November 2026", "some" if select_mode else None))
-    g, _ = grid(t, y + 50, nov)
-    out.append(g)
-    return "".join(out), y + 4
-
-
-def state_list(t):
-    o = [app_bar(t, "Server → phone", ("refresh", "selectall"))]
-    a = [(64, 3), (64, 4)]
-    o.append(summary(t, 96, "134 on the server, not on this phone", "128 photos, 6 videos · 2.3 GB",
-                     "Checked today at 07:12"))
-    a += [(118, 8), (118, 5)]
-    o.append(chips(t, 178))
-    a += [(194, 9)]
-    body, hy2 = list_body(t, 218)
-    o.append(body)
-    a += [(241, 10), (300, 12), (380, 11), (hy2 + 23, 10)]
-    o.append(bottom_row(t, "24 selected · 310 MB", "on"))
-    a += [(851, 13), (851, 14)]
-    return o, a, "wifi"
-
-
-def card_h(kind):
-    return 118 if kind == "downloading" else 136   # a note line sits between the bar and the buttons
-
-
-def progress_card(t, y, kind):
-    """kind: downloading, wifi (waiting for Wi-Fi), charging (waiting for charging), paused. Card buttons have no icons."""
-    h = card_h(kind)
-    out = [rect(12, y, W - 24, h, t["surfaceContainerHigh"], 16)]
-    head = {"downloading": ("download", t["primary"], "Downloading 3 of 24 · 41 MB of 310 MB"),
-            "wifi": ("wifioff", t["onSurfaceVariant"], "Waiting for Wi-Fi · 3 of 24 downloaded"),
-            "charging": ("charging", t["onSurfaceVariant"], "Waiting for charging · 3 of 24 downloaded"),
-            "paused": ("pause", t["onSurfaceVariant"], "Paused · 3 of 24 downloaded")}[kind]
-    out.append(icon(head[0], 28, y + 16, 22, head[1], 2))
-    out.append(text(60, y + 33, head[2], 15, t["onSurface"], 500))
-    out.append(rect(28, y + 50, W - 56, 4, t["secondaryContainer"], 2))
-    out.append(rect(28, y + 50, (W - 56) * 41 / 310, 4, t["primary"] if kind == "downloading" else t["outline"], 2))
-    note = {"wifi": "Goes on by itself on Wi-Fi.", "charging": "Goes on by itself when the phone charges.",
-            "paused": "Nothing is lost: Resume goes on where it stopped."}.get(kind)
-    if note:
-        out.append(text(28, y + 74, note, 13, t["onSurfaceVariant"]))
-    first = "Resume" if kind == "paused" else "Pause"
-    by = y + h - 44
-    if kind == "paused":
-        out.append(filled_button(t, W - 28 - 96 - 8 - 100, by, 100, first, None, 36))
-    else:
-        out.append(outlined_button(t, W - 28 - 96 - 8 - 100, by, 100, first, None, 36))
-    out.append(outlined_button(t, W - 28 - 96, by, 96, "Cancel", None, 36))
+def st_account(t):
+    """Upstream's account dialog (ImmichAppBarDialog) over the timeline; the new row sits after Free Up Space."""
+    out = [rect(0, 0, W, H, t["surface"]), timeline(t, 96), rect(0, 0, W, 96, t["surface"]),
+           wordmark(t, 20, 56, 30, "logo-inline"), rect(0, 0, W, H, t["scrim"])]
+    x, y, w = 16, 40, W - 32
+    dlg_bg = t["surfaceContainerHigh"]
+    rows = [("logs", "App Logs"), ("brush", "Free Up Space"), ("cloud_download", "Server → phone"),
+            ("settings", "Settings"), ("logout", "Sign Out")]
+    h = 56 + 246 + 8 + len(rows) * 48 + 50
+    out.append(rect(x, y, w, h, dlg_bg, 20))
+    out.append(icon("close", x + 8 + 14, y + 18, 20, t["onSurfaceVariant"], 2))
+    out.append(wordmark(t, W / 2 - 34, y + 20, 16, "text"))
+    bx, by = x + 12, y + 56
+    out.append(rect(bx, by, w - 24, 246, t["surface"], 10))
+    # profile
+    out.append(f'<circle cx="{bx + 38}" cy="{by + 38}" r="22" fill="{t["avatar"]}"/>')
+    out.append(text(bx + 38, by + 44, "T", 18, "#fff", 600, "middle"))
+    out.append(text(bx + 76, by + 34, "Test User", 18, t["primary"], 500))
+    out.append(text(bx + 76, by + 54, "test@example.com", 12, t["onSurface"], 400, opacity=.7))
+    out.append(rect(bx, by + 78, w - 24, 4, t["surfaceContainer"]))
+    out.append(text(bx + 16, by + 106, "Server Storage", 14, t["onSurface"], 500))
+    out.append(rect(bx + 16, by + 118, w - 56, 10, t["primary"], 5, extra='opacity=".2"'))
+    out.append(rect(bx + 16, by + 118, (w - 56) * .32, 10, t["primary"], 5))
+    out.append(text(bx + 16, by + 148, "52.1 GiB of 160 GiB used", 12, t["onSurface"], 400))
+    out.append(rect(bx, by + 162, w - 24, 4, t["surfaceContainer"]))
+    for k, (a, b) in enumerate([("App Version", "3.4.2"), ("Server Version", "3.4.2")]):
+        out.append(text(bx + 16, by + 192 + k * 26, a, 12, t["primary"], 500))
+        out.append(text(bx + w - 40, by + 192 + k * 26, b, 12, t["onSurface"], 400, "end"))
+    ry = by + 246 + 8
+    for ic, label in rows:
+        new = label == "Server → phone"
+        out.append(icon(ic, x + 30, ry + 14, 20, t["onSurface"], 2))
+        out.append(text(x + 30 + 40 + 16, ry + 29, label, 14, t["onSurface"], 500))
+        ry += 48
+    out.append(text(W / 2, ry + 24, "Documentation  •  GitHub  •  Licenses", 12, t["onSurface"], 400, "middle"))
     return "".join(out)
 
 
-DL_SUMMARY = ("134 on the server, not on this phone", "128 photos, 6 videos · 2.3 GB", "Checked today at 07:12")
+def st_page(t):
+    return page(t, "current", "disabled", content1=content_scan(t))
 
 
-def state_downloading(t, kind="downloading"):
-    o = [app_bar(t, "Server → phone", ("refresh", "selectall"), disabled=("refresh", "selectall"))]
-    a = [(64, 3)]
-    o.append(progress_card(t, 104, kind))
-    a += {"downloading": [(140, 15)], "wifi": [(140, 17)], "charging": [(140, 17)], "paused": [(140, 32)]}[kind]
-    d = card_h(kind) - 118
-    o.append(summary(t, 222 + d, *DL_SUMMARY))
-    a += [(246 + d, 8)]
-    o.append(chips(t, 304 + d))
-    a += [(320 + d, 9)]
-    if kind == "downloading":
-        rings = {0: "done", 1: "done", 2: "done", 3: .62, 4: 0, 5: 0, 6: 0, 8: 0, 9: 0, 11: 0, 12: 0}
-    elif kind == "paused":
-        rings = {0: "done", 1: "done", 2: "done", 3: "paused", 4: "paused", 5: "paused", 6: "paused",
-                 8: "paused", 9: "paused", 11: "paused", 12: "paused"}
-    else:   # waiting: still queued, so the empty track, not the paused mark
-        rings = {0: "done", 1: "done", 2: "done", 3: 0, 4: 0, 5: 0, 6: 0, 8: 0, 9: 0, 11: 0, 12: 0}
-    body, _ = list_body(t, 344 + d, select_mode=False, rings=rings)
-    o.append(body)
-    a += [(440 + d, 16)]
-    o.append(bottom_row(t))
-    a += [(851, 14)]
-    return o, a, "mobile" if kind == "wifi" else "wifi"
+def st_scanning(t):
+    return page(t, "current", "disabled", "Scanning", t["onSurface"], content1=content_scanning(t))
 
 
-def state_wifi(t):
-    return state_downloading(t, "wifi")
+def st_result(t):
+    return page(t, "complete", "current", "Found 134 assets (2.3 GB)", content2=content_download(t))
 
 
-def state_paused(t):
-    return state_downloading(t, "paused")
+def st_preview(t):
+    return preview_page(t, 134)
 
 
-def state_done(t):
-    o = [app_bar(t, "Server → phone", ("refresh", "selectall"))]
-    a = [(64, 3)]
-    y = 104
-    o.append(rect(12, y, W - 24, 112, t["surfaceContainerHigh"], 16))
-    o.append(icon("checkcircle", 28, y + 16, 22, t["primary"], 2))
-    o.append(text(60, y + 33, "24 downloaded to DCIM/Immich2", 15, t["onSurface"], 500))
-    o.append(text(60, y + 54, "In the phone's gallery as the album Immich2", 13, t["onSurfaceVariant"]))
-    o.append(filled_button(t, 28, y + 66, 150, "Show in gallery", None, 36, tonal=True))
-    o.append(text_button(t, W - 32, y + 89, "Remove these copies", None, "end"))
-    a += [(140, 18)]
-    o.append(summary(t, 222, "110 on the server, not on this phone", "106 photos, 4 videos · 2.0 GB",
-                     "Checked today at 07:12"))
-    o.append(chips(t, 304))
-    _, nov = list_items((), False, True)
-    nov = [it for k, it in enumerate(nov) if k not in (0, 2, 3, 5, 6)]   # the ones chosen in 3-list are gone
-    o.append(month_header(t, 344, "November 2026", "none"))
-    g, _ = grid(t, 390, nov)
-    o.append(g)
-    o.append(bottom_row(t, "Nothing selected", "off"))
-    a += [(851, 13), (851, 14)]
-    return o, a, "wifi"
+SEL = {(0, 0), (0, 1), (0, 2), (0, 3), (1, 1), (2, 0), (2, 1), (2, 4), (2, 5), (2, 6)}
 
 
-def state_error(t):
-    o = [app_bar(t, "Server → phone", ("refresh", "selectall"))]
-    a = [(64, 3)]
-    y = 104
-    o.append(rect(12, y, W - 24, 132, t["errorContainer"], 16))
-    o.append(icon("cloudoff", 28, y + 16, 22, t["onErrorContainer"], 2))
-    o.append(text(60, y + 33, "Can't reach the server at", 15, t["onErrorContainer"], 500))
-    o.append(text(60, y + 54, "photos.example.net.", 15, t["onErrorContainer"], 500))
-    o.append(text(60, y + 75, "Check the connection and try again.", 14, t["onErrorContainer"]))
-    o.append(outlined_button(t, W - 28 - 120, y + 86, 120, "Try again", None, 36)
-             .replace(t["primary"], t["onErrorContainer"]).replace(t["outline"], t["onErrorContainer"]))
-    a += [(140, 20)]
-    o.append(summary(t, 242, "134 on the server, not on this phone", "128 photos, 6 videos · 2.3 GB",
-                     "Last result: yesterday at 21:40"))
-    o.append(chips(t, 324))
-    body, _ = list_body(t, 364, sel_dec=False, nov_sel=())
-    o.append(body)
-    o.append(bottom_row(t, "Nothing selected", "off"))
-    a += [(288, 8), (851, 14)]
-    return o, a, "wifi"
+def st_selecting(t):
+    return preview_page(t, 134, SEL, sheet=True)
 
 
-def switch(t, x, y, on):
-    if on:
-        return (rect(x, y, 52, 32, t["primary"], 16) +
-                f'<circle cx="{x + 36}" cy="{y + 16}" r="12" fill="{t["onPrimary"]}"/>' +
-                icon("check", x + 29, y + 9, 14, t["primary"], 2.6))
-    return (rect(x + 1, y + 1, 50, 30, t["surfaceContainerHighest"], 15, t["outline"], 2) +
-            f'<circle cx="{x + 16}" cy="{y + 16}" r="8" fill="{t["outline"]}"/>')
+def st_downloading(t):
+    return preview_page(t, 134, fab="running")
 
 
-def state_settings(t):
-    o, _, net = state_list(t)
-    a = [(64, 3)]
-    o.append(rect(0, 0, W, H, t["scrim"]))
-    top = 400
-    o.append(f'<path d="M0 {top + 28} a28 28 0 0 1 28 -28 H{W - 28} a28 28 0 0 1 28 28 V{H} H0z" fill="{t["surfaceContainerLow"]}"/>')
-    o.append(rect(W / 2 - 16, top + 12, 32, 4, t["onSurfaceVariant"], 2, extra='opacity=".4"'))
-    o.append(text(24, top + 58, "Server → phone settings", 20, t["onSurface"], 500))
-    rows = [("wifi", "Only on Wi-Fi", "On mobile data, wait for Wi-Fi", True),
-            ("charging", "Only while charging", "Otherwise, wait for the charger", False),
-            ("folder", "Folder", "DCIM/Immich2", None),
-            ("album", "Keep server albums", "One folder per server album", False),
-            ("archive", "Include archived", "List archived photos too", False)]
-    y = top + 78
-    for ic, title, sub, on in rows:
-        o.append(icon(ic, 24, y + 20, 24, t["onSurfaceVariant"]))
-        o.append(text(64, y + 28, title, 16, t["onSurface"]))
-        o.append(text(64, y + 49, sub, 14, t["onSurfaceVariant"]))
-        if on is None:
-            o.append(icon("chevright", W - 48, y + 20, 24, t["onSurfaceVariant"]))
+def st_download_info(t):
+    out = [rect(0, 0, W, H, t["surface"]), sub_app_bar(t, "Download", center=True)]
+    rows = [("Downloading", "PXL_20261106_091512.jpg", .62, False), ("Downloading", "PXL_20261106_091840.mp4", .18, False),
+            ("Download paused", "PXL_20261106_101203.jpg", .0, False),
+            ("Waiting to retry", "PXL_20261105_174455.jpg", .35, False),
+            ("Download failed", "PXL_20261102_120019.jpg", .0, False),
+            ("Download complete", "PXL_20261102_115930.jpg", 1, True),
+            ("Download complete", "PXL_20261102_115802.jpg", 1, True)]
+    y = 100
+    for status, name, p, done in rows:
+        out.append(f'<rect x="16" y="{y + 1.5}" width="{W - 32}" height="92" rx="16" fill="#000" opacity=".08"/>')
+        out.append(rect(16, y, W - 32, 92, t["surfaceContainerLow"], 16))
+        out.append(icon("video_file", 32, y + 34, 24, t["onSurfaceVariant"], 1.8))
+        out.append(text(72, y + 30, status, 14, t["onSurface"], 500))
+        out.append(text(72, y + 50, name, 12, t["onSurface"], 500))
+        bw = W - 32 - 72 - 56 - 40
+        out.append(rect(72, y + 60, bw, 8, t["primary"], 4, extra='opacity=".2"'))
+        if p:
+            out.append(rect(72, y + 60, bw * p, 8, t["primary"], 4))
+        out.append(text(72 + bw + 8, y + 68, f"{round(p * 100)}%", 11, t["onSurface"], 500))
+        bx, byy = W - 16 - 16 - 40, y + 26
+        if done:
+            out.append(icon("download_done", bx + 8, byy + 8, 24, t["primary"], 2.2))
         else:
-            o.append(switch(t, W - 24 - 52, y + 16, on))
-        y += 72
-    o.append(rect(24, y + 4, W - 48, 1, t["outlineVariant"]))
-    o.append(text(24, y + 30, "Backup keeps its own Wi-Fi and charging settings.", 13, t["onSurfaceVariant"]))
-    a += [(top + 52, 19), (top + 112, 17), (top + 184, 17), (top + 256, 19), (top + 328, 19), (top + 400, 19)]
-    return o, a, net
-
-
-def state_entry_dialog(t):
-    o = [rect(0, 32, W, 64, t["surface"]),
-         '<image href="immich-logo.svg" x="16" y="50" width="28" height="28"/>',
-         # upstream's wordmark is primary-coloured (runtime/10-timeline.png); the ² sits tight against the "h"
-         f'<text x="52" y="73" font-size="24" font-weight="600" fill="{t["primary"]}">immich'
-         f'<tspan font-size="14" dy="-9" dx="-3">²</tspan></text>',
-         icon("backupcloud", W - 92, 52, 26, t["primary"], 2),
-         f'<circle cx="{W - 34}" cy="64" r="17" fill="{t["avatar"]}"/>',
-         text(W - 34, 70, "T", 15, "#fff", 600, "middle")]
-    a = []
-    dec, nov = list_items((), False, False)
-    o.append(text(16, 130, "December 2026", 20, t["onSurface"], 500))
-    g, _ = grid(t, 146, dec + nov)
-    o.append(g)
-    o.append(rect(0, 811, W, 80, t["surfaceContainer"] if t["dark"] else t["surface"]))
-    for k, (ic, lab) in enumerate((("photos", "Photos"), ("search", "Search"), ("albums", "Albums"), ("library", "Library"))):
-        cx = W / 8 + k * W / 4
-        if k == 0:
-            o.append(rect(cx - 32, 823, 64, 32, t["secondaryContainer"], 16))
-        o.append(icon(ic, cx - 12, 827, 24, t["onSurface"]))
-        o.append(text(cx, 873, lab, 12, t["onSurface"], 500, "middle"))
-    o.append(rect(0, 0, W, H, t["scrim"]))
-    x, y, w = 20, 120, W - 40
-    o.append(rect(x, y, w, 520, t["surfaceContainerHigh"], 28))
-    o.append(icon("close", x + 16, y + 16, 24, t["onSurface"]))
-    o.append(f'<circle cx="{x + 44}" cy="{y + 86}" r="24" fill="{t["avatar"]}"/>')
-    o.append(text(x + 44, y + 93, "T", 18, "#fff", 600, "middle"))
-    o.append(text(x + 80, y + 80, "Test User", 16, t["onSurface"], 500))
-    o.append(text(x + 80, y + 101, "test@immich2.test", 14, t["onSurfaceVariant"]))
-    rows = [("settings", "Settings", False), ("clean", "Free up space", False),
-            ("s2p", "Server → phone", True), ("logs", "App logs", False), ("logout", "Sign out", False)]
-    ry = y + 132
-    for ic, lab, new in rows:
-        if new:
-            a += [(ry + 20, 1)]
-        o.append(icon(ic, x + 24, ry + 8, 24, t["onSurfaceVariant"]))
-        o.append(text(x + 64, ry + 26, lab, 15, t["onSurface"], 500))
-        ry += 56
-    o.append(rect(x + 24, ry + 8, w - 48, 1, t["outlineVariant"]))
-    o.append(text(x + 24, ry + 40, "Storage on the server", 13, t["onSurfaceVariant"]))
-    o.append(rect(x + 24, ry + 52, w - 48, 6, t["secondaryContainer"], 3))
-    o.append(rect(x + 24, ry + 52, (w - 48) * .42, 6, t["primary"], 3))
-    o.append(text(x + w / 2, y + 496, "Immich² 3.4.2 · Server 3.4.2", 12, t["onSurfaceVariant"], 400, "middle"))
-    a += [(64, 21), (y + 492, 21)]
-    return o, a, "wifi"
-
-
-def backup_card(t, y, title, sub, right=None, rsub=None, button=None, h=88, sel_line=None, details=False):
-    """Upstream's backup page card (runtime/22-backup-after-select.png): title, grey text, figure + "assets" on the right."""
-    out = [rect(12, y, W - 24, h, t["surfaceContainerLow"], 18, t["outlineVariant"], 1)]
-    out.append(text(28, y + 32, title, 18, t["onSurface"], 500))
-    for k, line in enumerate(sub):
-        out.append(text(28, y + 54 + k * 19, line, 14, t["onSurfaceVariant"]))
-    if sel_line:
-        out.append(text(28, y + 54 + len(sub) * 19 + 6, sel_line, 14, t["primary"], 500))
-    if right:
-        out.append(text(W - 46, y + 44, right, 28, t["onSurface"], 600, "middle"))
-        out.append(text(W - 46, y + 64, rsub, 14, t["onSurface"], 500, "middle"))
-    if button:
-        out.append(filled_button(t, W - 28 - 92, y + 30, 92, button, None, 40))
-    if details:
-        out.append(rect(12, y + h - 48, W - 24, 1, t["outlineVariant"]))
-        out.append(text(28, y + h - 18, "View Details", 15, t["onSurface"], 500))
-        out.append(icon("chevright", W - 50, y + h - 36, 24, t["onSurface"]))
+            out.append(f'<circle cx="{bx + 20}" cy="{byy + 20}" r="20" fill="{t["error"]}" opacity=".78"/>')
+            out.append(icon("close", bx + 8, byy + 8, 24, t["onPrimary"] if not t["dark"] else "#690005", 2.2))
+        y += 100
+    out.append(rect(0, 815, W, 76, t["surface"]))
+    out.append(rect(0, 815, W, 1, t["outlineVariant"]))
+    out.append(outlined(t, W - 16 - 100, 815 + 18, 100, "Clear all", h=40))
     return "".join(out)
 
 
-def state_entry_backup(t):
-    o = [app_bar(t, "Backup", ("settings",), tonal=False)]
-    y = 104
-    o.append(backup_card(t, y, "Backup Albums", ["Albums to be backed up"], button="Select", h=100,
-                         sel_line="Selected: Camera"))
-    o.append(backup_card(t, y + 108, "Total", ["All unique photos and videos from", "selected albums"], "165",
-                         "assets", h=96))
-    o.append(backup_card(t, y + 212, "Backup", ["Backed up photos and videos"], "153", "assets", h=80))
-    o.append(backup_card(t, y + 300, "Remainder", ["Remaining photos and videos to", "back up from selection"],
-                         "12", "assets", h=144, details=True))
-    o.append(backup_card(t, y + 452, "Server → phone", ["Photos and videos on the server", "that aren't on this phone"],
-                         "134", "assets", h=144, details=True))
-    a = [(y + 498, 2), (y + 570, 2)]
-    o.append(rect(16, y + 610, W - 32, 1, t["outlineVariant"]))
-    ey = y + 622
-    o.append(rect(12, ey, W - 24, 80, t["surfaceContainerLow"], 18, t["primary"], 1, extra='opacity=".9"'))
-    o.append(f'<circle cx="{60}" cy="{ey + 40}" r="20" fill="{t["secondaryContainer"]}"/>')
-    o.append(icon("cloudup", 48, ey + 28, 24, t["primary"], 2))
-    o.append(text(96, ey + 47, "Enable Backup", 20, t["primary"], 500))
-    o.append(switch(t, W - 28 - 52, ey + 24, False))
-    o.append(icon("info", W / 2 - 66, ey + 96, 20, t["primary"], 2))
-    o.append(text(W / 2 - 38, ey + 112, "View Details", 15, t["primary"], 500))
-    return o, a, "wifi"
+def st_done(t):
+    return preview_page(t, 125, fab="done", toast=("success", "9 downloaded to DCIM/Immich2, in 3 albums"),
+                        hidden=SEL - {(2, 6)})
 
 
-def tooltip(t, x, y, label, anchor="start", size=13):
-    """M3 plain tooltip (the long-press label on Android)."""
-    w = _label_width(label, size) + 20
-    x0 = x if anchor == "start" else (x - w if anchor == "end" else x - w / 2)
-    return rect(x0, y, w, 28, t["inverseSurface"], 4) + text(x0 + 10, y + 19, label, size, t["inverseOnSurface"], 400)
+def st_nothing(t):
+    def c1(y):
+        out = [elevated(t, 60, y + 4, W - 84, "Rescan", "search")]
+        box, by = orange_box(t, 60, y + 68, W - 84, "No assets to show")
+        return "".join(out) + box, by
+    return page(t, "current", "disabled", "Found 0 assets", t["onSurface"], content1=c1)
 
 
-def wrap(s, n):
-    out, line = [], ""
-    for wd in s.split():
-        if line and len(line) + 1 + len(wd) > n:
-            out.append(line)
-            line = wd
-        else:
-            line = f"{line} {wd}".strip()
-    return out + [line]
+LIMITED = ("Immich² needs access to all photos and videos to compare this phone with the server. With access to "
+           "selected photos only, it would list photos that are already here.")
 
 
-def state_labels(t):
-    o, _, net = state_list(t)
-    a = [(64, 31)]
-    o.append(tooltip(t, W - 66, 100, "Check now", "end"))
-    o.append(tooltip(t, W - 10, 134, "Select all", "end"))
-    tx = 3 * (TW + GAP)
-    o.append(tooltip(t, W - 6, 264 + TW + 6, "Edited on the server: the original is downloaded", "end", 12))
-    hy = 218 + 46 + 2 * (TW + GAP) + 4
-    o.append(tooltip(t, W - 46, hy + 9, "Select all in November", "end"))
-    o.append(tooltip(t, W - 8, 811 - 36, "Menu", "end"))
-    a += [(264 + TW + 20, 31), (hy + 23, 31), (790, 31)]
-    return o, a, net
+def st_limited(t):
+    def extra(y):
+        return orange_box(t, 60, y, W - 84, LIMITED)
+    return page(t, "current", "disabled", content1=content_scan(t, "Grant permission", None, extra))
 
 
-def state_labels_dl(t):
-    o, _, net = state_downloading(t)
-    a = [(64, 31)]
-    o.append(tooltip(t, W - 48, 226, "What the check leaves out", "end"))
-    ty = 344 + 46
-    o.append(tooltip(t, 8, ty + TW - 10, "Saved and checked", "start"))
-    o.append(tooltip(t, W - 8, ty + TW / 2 + 22, "Downloading", "end"))
-    o.append(tooltip(t, TW + GAP + 8, ty + TW + GAP + TW / 2 + 22, "Waiting", "start"))
-    a += [(240, 31), (ty + TW, 31), (ty + TW / 2 + 36, 31), (ty + TW + GAP + TW / 2 + 36, 31)]
-    return o, a, net
+def st_warnings(t):
+    ws = ["12 photos on this phone couldn't be read (an SD card or cloud storage), so the list may show some that "
+          "are already here.",
+          "4 photos on this phone aren't fingerprinted yet, so the list may show some that are already here. Scan "
+          "again to finish them."]
+    return page(t, "complete", "current", "Found 134 assets (2.3 GB)", content2=content_download(t, ws))
 
 
-def state_menu(t):
-    o, _, net = state_list(t)
-    a = [(64, 26)]
-    items = [("refresh", "Check now"), ("selectall", "Select all"), ("settings", "Server → phone settings…"),
-             ("info", "What the check leaves out")]
-    mw, mh = 268, 16 + 48 * len(items)
-    mx, my = W - 12 - mw, 811 - 6 - mh
-    o.append(rect(mx + 1, my + 3, mw, mh, "rgba(0,0,0,.18)", 6))
-    o.append(rect(mx, my, mw, mh, t["surfaceContainer"], 6))
-    for k, (ic, lab) in enumerate(items):
-        iy = my + 8 + k * 48
-        o.append(icon(ic, mx + 14, iy + 12, 24, t["onSurfaceVariant"]))
-        o.append(text(mx + 52, iy + 30, lab, 15, t["onSurface"]))
-    a += [(my + 20, 26), (my + 116, 19), (my + 164, 25)]
-    return o, a, net
+def st_unreachable(t):
+    body = page(t, "current", "disabled", content1=content_scan(t, "Retry", "refresh"))
+    return body + immich_toast(t, "error", "Can't reach the server at photos.example.com. Check the connection "
+                                           "and try again.")
 
 
-def state_info(t):
-    o, _, net = state_list(t)
-    o.append(rect(0, 0, W, H, t["scrim"]))
-    x, y, w = 20, 104, W - 40
-    body = []
-    yy = y + 80
-    sections = [
-        ("Not listed", [("trash", "Photos in the server's trash"), ("lock", "The locked folder"),
-                        ("people", "Partners' photos, and other people's photos in shared albums"),
-                        ("folder", "External libraries: the server has no fingerprint for them"),
-                        ("archive", "Archived photos, unless Include archived is on")]),
-        ("Listed, though you may have them", [
-            ("sdcard", "Photos on an SD card that isn't in the phone"),
-            ("cloudoff", "Photos another app keeps only in its cloud, not in this phone's memory")]),
-        ("No check at all", [
-            ("photoaccess", "If you allowed access to only some photos: Immich² asks you to allow all of them")]),
-    ]
-    for head, rows in sections:
-        body.append(text(x + 24, yy, head, 14, t["onSurface"], 600))
-        yy += 12
-        for ic, line in rows:
-            ls = wrap(line, 40)
-            body.append(icon(ic, x + 24, yy + 2, 20, t["onSurfaceVariant"], 1.9))
-            for k, l in enumerate(ls):
-                body.append(text(x + 56, yy + 17 + k * 19, l, 14, t["onSurfaceVariant"]))
-            yy += 12 + 19 * len(ls) + 4
-        yy += 18
-    for k, l in enumerate(wrap("Immich² fingerprints every photo and video on this phone, in every folder, not "
-                               "only the backed-up ones. Names don't count: a renamed copy is still found.", 46)):
-        body.append(text(x + 24, yy + k * 19, l, 14, t["onSurfaceVariant"]))
-    yy += 19 * 3 + 36   # four lines of the note, then the OK row
-    hgt = yy + 20 - y
-    o.append(rect(x, y, w, hgt, t["surfaceContainerHigh"], 28))
-    o.append(text(x + 24, y + 44, "What the check leaves out", 22, t["onSurface"], 400))
-    o += body
-    o.append(text_button(t, x + w - 24, y + hgt - 24, "OK", None, "end"))
-    a = [(y + 36, 25), (y + 120, 3), (y + 380, 24), (y + hgt - 80, 29)]
-    return o, a, net
-
-
-def state_album_picker(t):
-    o, _, net = state_list(t)
-    o.append(rect(0, 0, W, H, t["scrim"]))
-    top = 470
-    o.append(f'<path d="M0 {top + 28} a28 28 0 0 1 28 -28 H{W - 28} a28 28 0 0 1 28 28 V{H} H0z" fill="{t["surfaceContainerLow"]}"/>')
-    o.append(rect(W / 2 - 16, top + 12, 32, 4, t["onSurfaceVariant"], 2, extra='opacity=".4"'))
-    o.append(text(24, top + 58, "Album", 20, t["onSurface"], 500))
-    rows = [("All albums", "134", True), ("Summer 2026", "42", False), ("Family", "31", False),
-            ("Trips", "19", False), ("Not in an album", "42", False)]
-    y = top + 76
-    for lab, n, on in rows:
-        if on:
-            o.append(rect(12, y, W - 24, 52, t["secondaryContainer"], 26))
-            o.append(icon("check", 28, y + 14, 24, t["onSecondaryContainer"], 2.2))
-        else:
-            o.append(icon("album", 28, y + 14, 24, t["onSurfaceVariant"]))
-        o.append(text(68, y + 32, lab, 16, t["onSecondaryContainer"] if on else t["onSurface"], 500 if on else 400))
-        o.append(text(W - 32, y + 32, n, 14, t["onSurfaceVariant"], 400, "end"))
-        y += 56
-    a = [(64, 3), (top + 52, 27), (top + 100, 27)]
-    return o, a, net
-
-
-def warn_card(t, y, ic, lines, button, h=112):
-    out = [rect(12, y, W - 24, h, t["warnContainer"], 16)]
-    out.append(icon(ic, 28, y + 16, 22, t["onWarnContainer"], 2))
-    for k, l in enumerate(lines):
-        out.append(text(60, y + 33 + k * 20, l, 14, t["onWarnContainer"], 500 if k == 0 else 400))
-    bw = _label_width(button) + 40
-    out.append(outlined_button(t, W - 28 - bw, y + h - 46, bw, button, None, 36)
-               .replace(t["primary"], t["onWarnContainer"]).replace(t["outline"], t["onWarnContainer"]))
-    return "".join(out)
-
-
-def state_unfinished(t):
-    o = [app_bar(t, "Server → phone", ("refresh", "selectall"))]
-    a = [(64, 3)]
-    o.append(warn_card(t, 104, "fingerprint", ["4 photos on this phone aren't fingerprinted",
-                                               "yet, so the list may show some that are already here."],
-                       "Finish fingerprinting"))
-    a += [(140, 29)]
-    o.append(summary(t, 222, "138 on the server, not on this phone", "132 photos, 6 videos · 2.3 GB",
-                     "Checked today at 07:12 (cancelled)"))
-    o.append(chips(t, 304))
-    body, _ = list_body(t, 344, sel_dec=False, nov_sel=())
-    o.append(body)
-    o.append(bottom_row(t, "Nothing selected", "off"))
-    a += [(851, 14)]
-    return o, a, "wifi"
-
-
-def big_message(t, ic, head, lines, button, note=None, link=True):
-    o = []
-    cy = 280
-    o.append(f'<circle cx="{W / 2}" cy="{cy}" r="64" fill="{t["primaryContainer"]}"/>')
-    o.append(icon(ic, W / 2 - 36, cy - 36, 72, t["onPrimaryContainer"], 1.4))
-    o.append(text(W / 2, cy + 112, head, 22, t["onSurface"], 500, "middle"))
-    for k, line in enumerate(lines):
-        o.append(text(W / 2, cy + 146 + k * 22, line, 15, t["onSurfaceVariant"], 400, "middle"))
-    by = cy + 146 + len(lines) * 22 + 18
-    if button:
-        bw = _label_width(button, 14) + 64
-        o.append(filled_button(t, W / 2 - bw / 2, by, bw, button, None, 48))
-        by += 48
-    if note:
-        o.append(text(W / 2, by + 30, note, 13, t["onSurfaceVariant"], 400, "middle"))
-        by += 30
-    if link:
-        o.append(icon("info", W / 2 - 98, by + 26, 18, t["primary"], 2))
-        o.append(text_button(t, W / 2 - 74, by + 40, "What the check leaves out"))
-    return o, cy, by
-
-
-def state_limited(t):
-    o = [app_bar(t, "Server → phone", ("refresh",), disabled=("refresh",))]
-    body, cy, by = big_message(t, "photoaccess", "Immich² sees only some photos",
-                               ["You allowed it to see only the photos you",
-                                "picked, so it can't tell which ones are already",
-                                "on this phone. Allow all photos and videos",
-                                "to check."], "Allow all photos", "Android asks you to confirm.")
-    o += body
-    o.append(bottom_row(t))
-    return o, [(64, 3), (cy, 24), (cy + 112, 24), (cy + 270, 24), (851, 14)], "wifi"
-
-
-def state_no_access(t):
-    o = [app_bar(t, "Server → phone", ("refresh",), disabled=("refresh",))]
-    body, cy, by = big_message(t, "photoaccess", "Immich² can't see your photos",
-                               ["It needs access to photos and videos to",
-                                "compare them with the server and to save",
-                                "the ones you download."], "Open settings",
-                               "Opens Android's settings for Immich².")
-    o += body
-    o.append(bottom_row(t))
-    return o, [(64, 3), (cy, 24), (cy + 112, 24), (cy + 230, 24), (851, 14)], "wifi"
-
-
-def state_nothing(t):
-    o = [app_bar(t, "Server → phone", ("refresh",))]
-    body, cy, by = big_message(t, "checkcircle", "Everything is on this phone",
-                               ["All your photos and videos on the server",
-                                "are on this phone too."], None, "Checked today at 07:12")
-    o += body
-    o.append(bottom_row(t))
-    return o, [(64, 3), (cy, 28), (cy + 160, 28), (by + 35, 5), (851, 14)], "wifi"
-
-
-def state_messages(t):
-    """Messages that each show on their own (§3.7), drawn together on one frame."""
-    o = [app_bar(t, "Server → phone", ("refresh", "selectall"))]
-    y = 104
-    o.append(rect(12, y, W - 24, 88, t["errorContainer"], 16))
-    o.append(icon("lock", 28, y + 16, 22, t["onErrorContainer"], 2))
-    o.append(text(60, y + 33, "Log in again to check the server.", 15, t["onErrorContainer"], 500))
-    o.append(outlined_button(t, W - 28 - 96, y + 44, 96, "Log in", None, 36)
-             .replace(t["primary"], t["onErrorContainer"]).replace(t["outline"], t["onErrorContainer"]))
-    y += 96
-    o.append(rect(12, y, W - 24, 88, t["errorContainer"], 16))
-    o.append(icon("warn", 28, y + 16, 22, t["onErrorContainer"], 2))
-    for k, l in enumerate(("Not enough space on this phone: 310 MB",
-                           "needed, 120 MB free. Free some space or",
-                           "choose fewer items.")):
-        o.append(text(60, y + 33 + k * 20, l, 14, t["onErrorContainer"], 500 if k == 0 else 400))
-    y += 96
-    o.append(progress_card(t, y, "charging"))
-    y += card_h("charging") + 12
-    o.append(text(16, y + 8, "On a tile", 16, t["onSurface"], 500))
-    tw, gap = 120, 10
-    caps = [("retrying", None, ["Failed — retrying"], None),
-            ("failed", None, ["Couldn't download:", "no network"], "Retry"),
-            (None, "differs", ["Saved, but the file", "differs from the", "server's copy"], None)]
-    for k, (ring, badge, lines, btn) in enumerate(caps):
-        tx = 16 + k * (tw + gap)
-        o.append(tile(t, tx, y + 22, tw, k + 3, ring=ring, badge=badge))
-        for j, l in enumerate(lines):
-            o.append(text(tx, y + 22 + tw + 20 + j * 17, l, 12, t["onSurfaceVariant"]))
-        if btn:
-            o.append(text_button(t, tx, y + 22 + tw + 20 + len(lines) * 17 + 4, btn))
-    sy = 811 - 64
-    o.append(rect(12, sy, W - 24, 48, t["inverseSurface"], 4))
-    o.append(text(28, sy + 30, "2 are no longer on the server: removed from the list", 13, t["inverseOnSurface"]))
-    o.append(bottom_row(t, "Nothing selected", "off"))
-    a = [(64, 3), (140, 30), (236, 30), (340, 17), (y + 80, 30), (sy + 24, 30), (851, 14)]
-    return o, a, "wifi"
+def st_no_space(t):
+    return preview_page(t, 134, SEL, sheet=True,
+                        toast=("error", "Not enough space on this phone: 310 MB needed, 120 MB free. Free some "
+                                        "space or choose fewer items."))
 
 
 STATES = [
-    ("1-empty", "1 · First time", state_empty),
-    ("2-checking", "2 · Checking", state_checking),
-    ("3-list", "3 · List, 24 selected", state_list),
-    ("3b-labels", "3b · Long-press labels (one at a time)", state_labels),
-    ("3c-menu", "3c · ☰ menu", state_menu),
-    ("3d-info", "3d · ⓘ What the check leaves out", state_info),
-    ("3e-album-picker", "3e · Album ▾ picker", state_album_picker),
-    ("4a-downloading", "4a · Downloading", state_downloading),
-    ("4b-waiting-wifi", "4b · Waiting for Wi-Fi", state_wifi),
-    ("4c-paused", "4c · Paused", state_paused),
-    ("4d-done", "4d · Done", state_done),
-    ("4e-labels-downloading", "4e · Long-press labels while downloading", state_labels_dl),
-    ("5-settings", "5 · Settings sheet (from ☰)", state_settings),
-    ("6a-error-unreachable", "6a · Server unreachable", state_error),
-    ("6b-messages", "6b · Other messages (each alone)", state_messages),
-    ("6c-limited-access", "6c · Only some photos allowed", state_limited),
-    ("6d-fingerprinting-unfinished", "6d · Fingerprinting unfinished", state_unfinished),
-    ("6e-nothing-missing", "6e · Nothing missing", state_nothing),
-    ("6f-no-access", "6f · No photo access", state_no_access),
-    ("7a-entry-profile", "7a · Entry: account dialog", state_entry_dialog),
-    ("7b-entry-backup", "7b · Entry: Backup page", state_entry_backup),
+    ("1-settings", "1 · Settings: the new row after Free Up Space", st_settings),
+    ("2-account", "2 · Account dialog: the new row after Free Up Space", st_account),
+    ("3-page", "3 · Server → phone page, before a scan", st_page),
+    ("4-scanning", "4 · Scanning", st_scanning),
+    ("5-result", "5 · Scan done: result and Preview", st_result),
+    ("6-preview", "6 · Preview: the missing items", st_preview),
+    ("7-selecting", "7 · Selecting (day check-circle, long-press, tap)", st_selecting),
+    ("8-downloading", "8 · Downloading (upstream's download button)", st_downloading),
+    ("9-download-info", "9 · Download page (tap the download button)", st_download_info),
+    ("10-done", "10 · Done", st_done),
+    ("11-nothing-missing", "11 · Nothing missing", st_nothing),
+    ("12-limited-access", "12 · Only selected photos allowed", st_limited),
+    ("13-warnings", "13 · Result with warnings", st_warnings),
+    ("14-unreachable", "14 · Server unreachable", st_unreachable),
+    ("15-no-space", "15 · Not enough space", st_no_space),
 ]
 
 
@@ -967,53 +744,49 @@ def style_block():
     faces = "".join(
         f"@font-face{{font-family:GS;src:url('{FONT_DIR}/GoogleSans-{n}.ttf');font-weight:{w}}}"
         for n, w in (("Regular", 400), ("Medium", 500), ("SemiBold", 600), ("Bold", 700)))
-    return f"<style>{faces} text{{font-family:GS,Roboto,'Helvetica Neue',Arial,sans-serif}}</style>"
+    return (f"<style>{faces} text{{font-family:GS,Roboto,'Helvetica Neue',Arial,sans-serif}}</style>"
+            '<defs><filter id="sh" x="-5%" y="-10%" width="110%" height="120%">'
+            '<feDropShadow dx="0" dy="-1" stdDeviation="2" flood-opacity=".18"/></filter></defs>')
 
 
 def frame_inner(theme, fn):
     t = TOKENS[theme]
-    body, annots, net = fn(t)
-    gb = t["surfaceContainerLow"] if fn in (state_settings, state_album_picker) else (t["surface"] if fn is state_entry_backup else None)
-    if fn is state_entry_dialog:
-        gb = t["surfaceContainer"] if t["dark"] else t["surface"]
-    return rect(0, 0, W, H, t["surface"]) + "".join(body) + gesture_bar(t, gb) + status_bar(t, net), annots
+    body = fn(t)
+    gb = t["surfaceContainer"] if fn in (st_selecting, st_no_space) else t["surface"]
+    if fn is st_account:
+        gb = None
+    out = rect(0, 0, W, H, t["surface"]) + body
+    if gb:
+        out += gesture_bar(t, gb)
+    else:
+        out += rect(W / 2 - 54, 902, 108, 4, t["onSurface"], 2, extra='opacity=".45"')
+    return out + status_bar(t)
 
 
 def write_frame(name, theme, fn):
-    inner, _ = frame_inner(theme, fn)
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-           f'{style_block()}{inner}</svg>')
+           f'{style_block()}{frame_inner(theme, fn)}</svg>')
     out = HERE / f"server-to-phone-{name}-{theme}.svg"
     out.write_text(svg)
     return out
 
 
 def write_overview(theme):
-    gut, gap, per_row, top = 52, 24, 5, 64
-    cw = gut + W + gap
+    gap, per_row, top = 24, 5, 64
+    cw = W + gap
     rows = (len(STATES) + per_row - 1) // per_row
-    tw, th = 24 + per_row * cw, top + rows * (H + 64) + 8
+    tw, th = 24 + per_row * cw, top + rows * (H + 56) + 8
     page_bg = "#F3F3F5" if theme == "light" else "#0A0B0D"
     fg = "#222" if theme == "light" else "#ddd"
     parts = [rect(0, 0, tw, th, page_bg),
-             text(24, 38, f"Immich² · Server → phone · rough mockup ({theme}) · orange tags = rows of references.md",
-                  20, fg, 600)]
+             text(24, 38, f"Immich² · Server → phone · in upstream Immich's look ({theme})", 20, fg, 600)]
     for k, (name, label, fn) in enumerate(STATES):
         r, c = divmod(k, per_row)
-        ox, oy = 24 + c * cw + gut, top + r * (H + 64) + 30
-        inner, annots = frame_inner(theme, fn)
-        parts.append(text(ox, oy - 10, label, 16, fg, 600))
-        parts.append(f'<svg x="{ox}" y="{oy}" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{inner}</svg>')
+        ox, oy = 24 + c * cw, top + r * (H + 56) + 26
+        parts.append(text(ox, oy - 10, label, 14, fg, 600))
+        parts.append(f'<svg x="{ox}" y="{oy}" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+                     f'{frame_inner(theme, fn)}</svg>')
         parts.append(rect(ox - .5, oy - .5, W + 1, H + 1, "none", 0, "#888", 1))
-        byy = {}
-        for yy, n in annots:
-            byy.setdefault(round(yy), set()).add(n)
-        for yy, ns in sorted(byy.items()):
-            lab = "·".join(str(n) for n in sorted(ns))
-            wpx = 12 + 7.5 * len(lab)
-            parts.append(rect(ox - 6 - wpx, oy + yy - 10, wpx, 20, "#E8590C", 10))
-            parts.append(text(ox - 6 - wpx / 2, oy + yy + 4.5, lab, 12, "#fff", 700, "middle"))
-            parts.append(rect(ox - 6, oy + yy - .75, 10, 1.5, "#E8590C"))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{tw}" height="{th}" viewBox="0 0 {tw} {th}">'
            f'{style_block()}{"".join(parts)}</svg>')
     out = HERE / f"server-to-phone-overview-{theme}.svg"

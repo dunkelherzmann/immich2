@@ -1,41 +1,27 @@
-# Server → phone: where each idea comes from
+# Server → phone: the upstream part behind each element
 
-These are the rows behind the rough mockup (`server-to-phone-*.svg/png`). The orange tags in
-`server-to-phone-overview-light.png` and `-dark.png` carry these row numbers. The findings (fnd_N) are in the Craft
-investigation `.investigation/design-refs.cany` (untracked). The spec is `SPECIFICATION.md` §3.
+Every element is an upstream Immich v3.4.2 widget, reused (Herbert's rule: upstream's UI and wording). Paths are under
+`mobile/lib/` unless they start with `packages/`; `runtime/` is the study's `.investigation/runtime/`. Strings:
+`layout.md` § Strings.
 
-| # | Element | From, and why it is proven | Take / change / leave |
+| # | Element (frame) | Upstream part it reuses | Changed |
 |---|---|---|---|
-| 1 | Entry in the account dialog, the row after "Free up space" | Spec §3.1. Upstream's account dialog shows a list of rows, each an outlined icon and a label (fnd_5). | **Take.** The row is styled like its neighbours and has its own monochrome icon (cloud over phone). |
-| 2 | Entry card on the Backup page | Spec §3.1. Upstream's backup page is a column of cards, each with a title, a line of text and a figure on the right (fnd_5; runtime/22-backup-after-select.png). | **Change:** the card shows the last result's count ("134 assets", upstream's word there) in the same place as Total, Backup and Remainder, with the same outline. It reads "Check" when the screen has never been checked. |
-| 3 | App bar: back arrow and the centred title "Server → phone" | Upstream's Cleanup preview, Free up space's result screen (fnd_3). | **Take.** |
-| 4 | App bar actions: Check now (refresh icon) and Select all | Spec §3.2 and §3.4; upstream's app-bar icon buttons (fnd_1). | **Take.** Both are icons with a long-press label. They are greyed out while a check or download runs, and the ☰ menu repeats them. |
-| 5 | ⓘ "What the check leaves out" | Spec §3.2 (the screen's ⓘ text). | **Take.** It sits beside the summary and opens a short dialog: trash, locked folder, partners, external libraries, archived. On a phone that is the hover text. |
-| 6 | First-time empty state with Check now | Spec §3.2. No overlapping app shows an empty state for this kind of comparison, so **this part is ours.** | **Ours.** Picture, one headline, three plain lines that name Immich², one filled button, and the ⓘ link. |
-| 7 | Check progress as a vertical stepper with Cancel | Upstream's Free up space is a 3-step vertical Stepper with numbered circles and full-width buttons (fnd_3). | **Change:** a progress-only stepper (done ✓, active ring, still to do). Step 3 has a count and a bar, and Cancel is a full-width outlined button. |
-| 8 | Summary: count, kinds and size, last checked | Spec §3.3. | **Take.** One bold figure line, one detail line and one small "Checked …" line, with no second copy of the figures. |
-| 9 | Filter chips: All, Photos, Videos, Album ▾ | Spec §3.3. Upstream's search filters use borderless M3 chips (fnd_4). | **Take.** M3 filter chips; the selected chip is tonal with a ✓. |
-| 10 | Grid grouped by month, newest first, with a select circle on each month header | Upstream's timeline month header with its bulk-select circle (fnd_1). Google Photos' date headers do the same (fnd_7, inferred). | **Take.** 4 per row as upstream's default. The circle is filled when the whole month is chosen and has a long-press label (Select all in December / Deselect). |
-| 11 | Tile badges: video length, live photo, edited on the server | Upstream's tile shows the length and the motion-photo badge at top right (fnd_1). The "edited on the server" mark is spec §3.5. | **Take** length and live. **Ours:** a small pencil at bottom right whose long-press label says "Edited on the server: the original is downloaded". |
-| 12 | Selection look: the tile shrinks, gets rounded corners and a filled ✓ | Upstream's selected tile (fnd_1). Google Photos uses long-press and drag (fnd_7). | **Change:** an empty circle shows on every tile from the start, because one tap selects here (no long-press first). Long-press and drag selects a range. Nothing is selected on opening. |
-| 13 | Bottom bar "24 selected · 310 MB" with Download | Spec §3.4. Download as an action on a selection, as in Google Photos (fnd_6) and upstream's selection sheet (fnd_2). | **Take.** With nothing chosen it reads "Nothing selected" and Download is greyed out. |
-| 14 | ☰ in the last slot of the bottom row, on every state | design.md rule 2 (phones: ☰ is the last slot of the bottom button row, unframed, the size of the other icons). | **Take, which changes the spec:** the spec's "⋮ menu" (§3.6) becomes the ☰ menu. **Note to change:** `SPECIFICATION.md` §3.6 heading "⋮ menu → Server → phone settings". |
-| 15 | Progress card "Downloading 3 of 24 · 41 MB of 310 MB" with Pause and Cancel | Spec §3.5. Upstream has a download info page with Cancel (study remote-only-assets.md). | **Take** the wording. **Change:** it is a card above the chips rather than a separate page, so the grid stays in view. |
-| 16 | A ring on each thumbnail (✓ when saved and checked, an arc while downloading, an empty track while queued, ‖ while paused) | Spec §3.5. | **Ours** (no reference app shows rings per tile in its docs). |
-| 17 | Waiting states "Waiting for Wi-Fi" / "Waiting for charging", and the two choices that cause them | PhotoSync's Wi-Fi and charging conditions (fnd_8). Synology's backup while charging (fnd_9). Spec §3.6. | **Take.** The same card with the bar greyed out and a wifi-off (or battery) icon, saying it goes on by itself. The status bar shows mobile data. |
-| 18 | When done: "24 downloaded to DCIM/Immich2", Show in gallery, Remove these copies | Spec §3.5 asks for a snackbar. | **Change:** a card in the progress card's place, which stays until the next check. An M3 snackbar holds one action and disappears, and "Remove these copies" is the way back, so it must not vanish. |
-| 19 | Settings sheet: Only on Wi-Fi, Only while charging, Folder, Keep server albums, Include archived | Spec §3.6. A bottom sheet of settings, as upstream's map settings sheet (study feature-inventory §2.8). | **Take.** M3 modal sheet with switches. Each row has one plain subtitle (the spec's hover text, shortened). The footnote says backup's own Wi-Fi and charging settings are separate. |
-| 20 | Error: server unreachable, with the last result kept and Try again | Spec §3.7. | **Take.** An errorContainer card above the last result, with "Last result: yesterday at 21:40" in the summary. The address in the mockup is a placeholder. |
-| 21 | The name "Immich²" | Asked by Herbert ("make sure the app refers to itself as Immich²"). | **Take:** the wordmark with ², the empty state's text, the dialog's version line and the notification ("Immich²: downloading 3 of 24", not drawn). The folder stays "Immich2" by his words. |
-| 22 | Upstream's multi-select pill (✕ and a count at the top) | Upstream timeline (fnd_2). | **Leave:** the bottom bar already shows the count. A second count would be a second copy (convention 8). Back clears the selection. |
-| 23 | Android notification with Pause and Cancel | Spec §3.5; upstream's downloader notifications (study remote-only-assets.md). | **Take, not drawn:** it is Android's own notification. |
-| 24 | Full screen "Immich² sees only some photos" with Allow all photos | The study: under Android's "selected photos only" access the phone looks emptier than it is, and the sync doesn't handle it (`docs/study/local-library-and-matching.md` §1, §4.3). | **Ours.** No list is shown: a list would offer photos already on the phone. |
-| 25 | ⓘ dialog text, with "Listed, though you may have them" | Spec §3.2's ⓘ text, plus the study's limits: selected-photos-only access, files on a removed SD card, cloud-only items of other apps (study §4.3–4.4, README unknown 4). | **Take** the spec's list. **Ours:** the second group, so the user knows when the list over-reports. |
-| 26 | ☰ menu open | design.md rule 2; layout.md "The ☰ menu". | **Take:** an M3 menu above ☰, icons and labels. |
-| 27 | Album ▾ picker sheet with counts | Spec §3.3; an M3 sheet like the settings sheet (row 19). | **Take.** |
-| 28 | "Everything is on this phone" | Convention 7 (an empty result is a state). | **Ours.** |
-| 29 | Whole-library fingerprinting said on screen, and "Finish fingerprinting" | The study: upstream hashes only backup albums; the check must hash every folder, costing minutes and battery the first time (study §2, README unknown 6). Spec §3.2 step 3 and §3.7. | **Take:** in the first-time text, the checking note, the ⓘ dialog and a card when step 3 was cancelled. |
-| 30 | Other §3.7 messages: log in again, not enough space, waiting for charging, per-tile failed / retrying / differs, the "no longer on the server" snackbar | Spec §3.7. | **Take.** Error cards like row 20; tile marks like row 16. |
-| 31 | Long-press labels | Convention 9. | **Take:** M3 plain tooltips; the list is in layout.md. |
-| 32 | Paused card with Resume | Spec §3.5 (Pause). | **Ours:** Resume is filled, the next step. |
-
+| 1 | Settings row (1) | `SettingsCard` in `pages/common/settings.page.dart`, Free Up Space's neighbour; runtime/03-prelogin-settings.png | New row, icon `cloud_download_outlined` |
+| 2 | Account dialog row (2) | `buildActionButton` in `widgets/common/app_bar_dialog/app_bar_dialog.dart` | New row after Free Up Space |
+| 3 | Page app bar (3) | Settings sub-page AppBar, `centerTitle: false` (`pages/common/settings.page.dart:190`) | Title only |
+| 4 | Intro box (3) | Free Up Space's intro (`widgets/settings/free_up_space_settings.dart:270-280`) | Our text |
+| 5 | Stepper and step styles (3-5) | Free Up Space's `Stepper` and `styleForState` (`free_up_space_settings.dart:195-225, 402`) | Two steps (Scan, Download) instead of three |
+| 6 | Notes as plain text (3) | Free Up Space's step descriptions (`subtitleStyle`) | Our text |
+| 7 | Include archived (3) | `SettingsSwitchListTile` (`packages/ui/lib/src/components/settings/settings_switch_list_tile.dart`) | — |
+| 8b | Scanning: spinner in the button's place, Cancel (4) | Free Up Space's 28 dp `CircularProgressIndicator` while scanning (`free_up_space_settings.dart:563-570`); Cancel as a `TextButton` (ConfirmDialog's, `widgets/common/confirm_dialog.dart`) | A progress line under the spinner |
+| 8 | Scan / Rescan / Retry / Grant permission (3, 11, 12, 14) | Free Up Space's full-width `ElevatedButton.icon(Icons.search)` (`free_up_space_settings.dart:563-576`) | Label per state; Retry uses `Icons.refresh`, Grant permission has no icon (plain `ElevatedButton`) |
+| 9 | Result line (5, 11) | `cleanup_found_assets_with_size` subtitle in primary w500 (`:521-535`) | Our words |
+| 10 | Preview button (5) | Free Up Space's `OutlinedButton.icon(Icons.preview)` (`:640-646`) | — |
+| 11 | Orange box (11-13) | Free Up Space's "nothing found" box (`:578-594`) | Also used for warnings |
+| 12 | Preview page and timeline (6) | `presentation/pages/cleanup_preview.page.dart` with `Timeline`; `presentation/widgets/timeline/header.widget.dart`; `presentation/widgets/images/thumbnail_tile.widget.dart`; runtime/10-timeline.png | Not read-only: selection and the sheet are on; the title is a sliver app bar that fades while selecting, like `ImmichSliverAppBar` (`widgets/common/immich_sliver_app_bar.dart:50-54`), not CleanupPreview's Scaffold AppBar |
+| 13 | Selection: pill, day check-circle, selected tile (7) | `presentation/widgets/timeline/multi_select_status_button.widget.dart`; `header.widget.dart:119-121`; `thumbnail_tile.widget.dart:56-102, 204-248` | — |
+| 14 | Bottom sheet with Download (7) | `presentation/widgets/bottom_sheet/base_bottom_sheet.widget.dart`; `presentation/actions/download.action.dart` | Only the Download action |
+| 15 | Download button (8, 10) | `presentation/widgets/action_buttons/download_status_floating_button.widget.dart`; runtime/13-after-download.png | — |
+| 16 | Download page (9) | `presentation/pages/download_info.page.dart` (Clear all in `persistentFooterButtons`), `pages/common/download_task_tile.dart` | — |
+| 17 | Toasts (10, 14, 15) | `ImmichToast` (`widgets/common/immich_toast.dart`) | Our messages |
+| 18 | Way back | "Delete from device" on the timeline's sheet (`control_bottom_app_bar_delete_from_local`) | — |
