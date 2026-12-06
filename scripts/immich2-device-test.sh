@@ -3,7 +3,8 @@
 # integration_test/immich2_server_to_phone_test.dart (check → download → second check → backup), then the gallery is
 # read from outside: every file under DCIM/Immich2 with its folder, taken and modified dates, and each copy's bytes are compared
 # with the original's.
-#   scripts/immich2-device-test.sh
+#   scripts/immich2-device-test.sh             on the Mac's emulator, against the Mac's test server (Colima)
+#   scripts/linux.sh scripts/immich2-device-test.sh   on the Linux worker's, against its own (immich2-test-server.sh)
 # Test account and test media only (~/.local/share/immich2-test-server). It clears the debug app's data and earlier
 # DCIM/Immich2 copies on the test emulator first, so each run starts from a phone without them.
 set -euo pipefail
@@ -11,10 +12,22 @@ set -euo pipefail
 if [ -z "${ANDROID_SERIAL:-}" ]; then
   exec "$IMMICH2_ROOT/scripts/emulator.sh" -- "$0" "$@"
 fi
+if [ "$IMMICH2_OS" = Linux ]; then
+  # The Linux worker's own test server (same account and media, same 10.0.2.2:2284), stopped again afterwards.
+  "$IMMICH2_ROOT/scripts/immich2-test-server.sh" up
+  trap '"$IMMICH2_ROOT/scripts/immich2-test-server.sh" down >/dev/null' EXIT
+fi
 set -a
 . "$HOME/.local/share/immich2-test-server/test-account.env"
 set +a
 pkg=com.herbertcisneros.immich2.debug
+# WHO COMMAND...: Gradle and flutter test under the Mac's "mac" slot (env.sh's heavy() would skip it: emulator.sh's
+# SLOT_HELD is set here); on Linux scripts/linux.sh already holds the "linux" slot.
+build_slot() {
+  local who=$1
+  shift
+  if [ "$IMMICH2_OS" = Darwin ]; then python3 "$SLOT" run mac --gb 8 --who "$who" -- "$@"; else "$@"; fi
+}
 cd "$IMMICH2_ROOT/mobile"
 
 gallery() {
@@ -32,7 +45,7 @@ adb shell rm -rf /sdcard/DCIM/Immich2
 if adb shell pm path "$pkg" >/dev/null 2>&1; then
   adb shell pm clear "$pkg" >/dev/null
 else
-  python3 "$SLOT" run mac --gb 8 --who "immich2 build" -- flutter build apk --debug
+  build_slot "immich2 build" flutter build apk --debug
   adb install -r build/app/outputs/flutter-apk/app-debug.apk
 fi
 # The permissions upstream asks for after login; flutter test reinstalls with -r, which keeps them.
@@ -41,7 +54,7 @@ for perm in READ_MEDIA_IMAGES READ_MEDIA_VIDEO ACCESS_MEDIA_LOCATION POST_NOTIFI
 done
 echo "gallery before:"; gallery
 
-python3 "$SLOT" run mac --gb 8 --who "immich2 device test" -- flutter test \
+build_slot "immich2 device test" flutter test \
   integration_test/immich2_server_to_phone_test.dart -d "$ANDROID_SERIAL" \
   --dart-define=IMMICH2_TEST_URL="$IMMICH2_TEST_URL" \
   --dart-define=IMMICH2_TEST_EMAIL="$IMMICH2_TEST_EMAIL" \
@@ -51,7 +64,7 @@ echo "gallery after:"; gallery
 
 # Each saved copy, byte for byte, against the original uploaded to the test server (media/ has the test pictures).
 copies=$(mktemp -d)
-trap 'rm -rf "$copies"' EXIT
+trap 'rm -rf "$copies"; [ "$IMMICH2_OS" != Linux ] || "$IMMICH2_ROOT/scripts/immich2-test-server.sh" down >/dev/null' EXIT
 adb pull /sdcard/DCIM/Immich2 "$copies" >/dev/null
 differ=0
 while IFS= read -r copy; do

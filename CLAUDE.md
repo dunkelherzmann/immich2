@@ -57,12 +57,14 @@ scripts/build-android.sh --codegen  # regenerate everything first (after i18n, d
 scripts/check.sh                    # name check + upstream's mobile unit tests (flutter test, under the "mac" slot)
 scripts/check.sh --quick            # name check only
 scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; --get-apk brings the APK back)
+scripts/immich2-device-test.sh                    # Server → phone on the Mac's emulator
+scripts/linux.sh scripts/immich2-device-test.sh   # the same on the Linux worker's emulator and test server
 ```
 
 - **Builds and tests go to the Linux worker** (`scripts/linux.sh`, under the Mac's `linux` slot): it ships this
   checkout as it is (HEAD as a git bundle, uncommitted changes, new files) to `~/Projects/immich2` there (upstream's
-  v3.4.2 tag plus our commits) through Master Control and runs the script there. The Mac keeps what needs it: the
-  emulator (`scripts/immich2-device-test.sh`).
+  v3.4.2 tag plus our commits) through Master Control and runs the script there. Emulator runs work there too
+  (`emulator.sh`, `immich2-device-test.sh`: linux.sh first takes the Mac's `emulator-linux` slot, shared with HDM).
 
 - Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `mobile/mise.toml`) in `~/.local/share/flutter/3.47.2`;
   JDK 21 from Homebrew (`openjdk@21`) on the Mac, `/usr/lib/jvm/java-21-openjdk-amd64` on Linux; the Android SDK in
@@ -71,10 +73,12 @@ scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; 
   `native/crates/native_core_ffi/rust-toolchain.toml`, built by the `native_core` build hook). No mise needed.
 - Generated code (OpenAPI client in `mobile/generated/`, drift, freezed, router, pigeon, translations in
   `mobile/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
-- **Slots:** heavy runs take the Mac's `mac` slot, Linux runs the `linux` slot and the emulator the `emulator` slot, through
+- **Slots:** heavy runs take the Mac's `mac` slot, Linux runs the `linux` slot, the Mac's emulator the `emulator` slot and
+  Linux's emulator `emulator-linux` (before `linux`), through
   `~/.agents/library/herberts-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
-- Emulator: AVD `immich2-test` (Android 36, Google APIs, arm64), headless, started under the `emulator` slot.
+- Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM on
+  Linux (beside HDM's `hdm-test` and `crew-test` there, never touched).
 - **Test data only:** a local test server with test accounts and free test media. Never Herbert's own Immich server,
   account or library.
 - Test servers (test accounts and test media only):
@@ -83,7 +87,11 @@ scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; 
     **127.0.0.1:2284** (the emulator reaches it at `http://10.0.2.2:2284`). Test account: email
     `test@immich2.test`, password in `~/.local/share/immich2-test-server/test-account.env` (never copied into the repo
     or a message); test pictures in `media/` there.
-  - **Linux test server** (Gallery Syncher's, `IMMICH_TEST_URL` in `~/Projects/gallery-syncher/scripts/hosts.env`):
+  - **Immich² test server on Linux**: the same server, account, media and albums, made and started by
+    `scripts/immich2-test-server.sh up` (podman pod `immich2-test`, also on **127.0.0.1:2284**, so the same
+    `10.0.2.2:2284`; data in `~/.local/share/immich2-test-server` there, whose `test-account.env` and `media/` were
+    copied once from the Mac's). `immich2-device-test.sh` starts it and stops it again.
+  - **Gallery Syncher's Linux test server** (its pod `immich-test`, `IMMICH_TEST_URL` in `~/Projects/gallery-syncher/scripts/hosts.env`):
     192.168.1.241:2283, reached from the Mac or the emulator only through a relay on 127.0.0.1:2283 when a session
     runs one. Its accounts are Gallery Syncher's: don't create or change accounts there.
 

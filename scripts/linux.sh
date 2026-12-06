@@ -6,7 +6,9 @@
 #   scripts/linux.sh scripts/check.sh                      name check + flutter test on Linux
 #   scripts/linux.sh scripts/build-android.sh [--codegen]  debug APK on Linux
 #   scripts/linux.sh --get-apk scripts/build-android.sh    …and copy it to mobile/build/app-debug-linux.apk here
-# Holds the Mac's "linux" slot for the whole run and exits with the script's status; its full log is copied to
+#   scripts/linux.sh scripts/immich2-device-test.sh       the emulator test on Linux's x86_64 emulator and test server
+# Holds the Mac's "linux" slot for the whole run (and first "emulator-linux", which HDM's runs there share, for the
+# scripts that start the emulator) and exits with the script's status; its full log is copied to
 # mobile/build/linux-run.log here. Toolchain there (scripts/env.sh): Flutter 3.47.2 in ~/.local/share/flutter,
 # OpenJDK 21, the Android SDK in ~/Android/Sdk, Rust from rustup (rust-toolchain.toml's channel).
 set -euo pipefail
@@ -23,6 +25,13 @@ fi
 case "${1:-}" in
   scripts/*.sh) ;;
   *) echo "usage: scripts/linux.sh [--get-apk] scripts/SCRIPT.sh [ARGS...]" >&2; exit 2 ;;
+esac
+case "$1" in
+  scripts/emulator.sh | scripts/immich2-device-test.sh)
+    if [ -z "${EMULATOR_SLOT_HELD:-}" ]; then
+      exec env EMULATOR_SLOT_HELD=1 python3 "$SLOT" run emulator-linux --who "immich2 $(basename "$1") on linux" -- \
+        "$0" ${get_apk:+--get-apk} "$@"
+    fi ;;
 esac
 if [ -z "${SLOT_HELD:-}" ]; then
   exec env SLOT_HELD=1 python3 "$SLOT" run linux --who "immich2 linux $(basename "$1")" -- "$0" ${get_apk:+--get-apk} "$@"

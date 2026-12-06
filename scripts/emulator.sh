@@ -1,15 +1,25 @@
 #!/usr/bin/env bash
-# Runs COMMAND with Immich²'s headless test emulator up, holding the Mac's shared "emulator" slot the whole time,
-# then shuts down only this emulator (other projects' emulators and Gradle daemons are never touched).
+# Runs COMMAND with Immich²'s headless test emulator up, then shuts down only this emulator (other projects'
+# emulators and Gradle daemons are never touched).
 #   scripts/emulator.sh -- COMMAND ...     e.g. scripts/emulator.sh -- scripts/screenshots.sh
-# Inside COMMAND, ANDROID_SERIAL names the emulator. AVD: immich2-test (Android 36, Google APIs, arm64), made once.
+#   scripts/linux.sh scripts/emulator.sh -- COMMAND ...   the same on the Linux worker
+# Inside COMMAND, ANDROID_SERIAL names the emulator. AVD: immich2-test (Android 36, Google APIs, Pixel 8), made once:
+# arm64 on the Mac, x86_64 with KVM on Linux. On the Mac it holds the shared "emulator" slot the whole time; on Linux
+# scripts/linux.sh holds the Mac's "emulator-linux" slot (HDM's runs there take it too).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 [ "${1:-}" = -- ] && shift
-if [ -z "${SLOT_HELD:-}" ]; then
-  exec env SLOT_HELD=1 python3 "$SLOT" run emulator --who "immich2 emulator" -- "$0" -- "$@"
+if [ "$IMMICH2_OS" = Darwin ]; then
+  if [ -z "${SLOT_HELD:-}" ]; then
+    exec env SLOT_HELD=1 python3 "$SLOT" run emulator --who "immich2 emulator" -- "$0" -- "$@"
+  fi
+  abi=arm64-v8a
+else
+  abi=x86_64
+  [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "emulator: $(id -un) can't use /dev/kvm (needs the kvm group or its ACL)" >&2; exit 1; }
 fi
-avd=immich2-test image="system-images;android-36;google_apis;arm64-v8a"
+avd=immich2-test image="system-images;android-36;google_apis;$abi"
+[ -d "$ANDROID_HOME/system-images/android-36/google_apis/$abi" ] || { echo "emulator: $image isn't installed" >&2; exit 1; }
 avdmanager list avd -c | grep -qx "$avd" || echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_8 >/dev/null
 port=5584
 mkdir -p "$IMMICH2_ROOT/mobile/build"

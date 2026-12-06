@@ -259,7 +259,8 @@ backup treats it as new, as it would any other photo (the same as upstream's own
 
 The unit tests are in `mobile/test/medium/immich2/` (`missing_assets_repository_test.dart`, `hash_all_service_test.dart`,
 `download_service_test.dart`); the emulator run is `scripts/immich2-device-test.sh`
-(`integration_test/immich2_server_to_phone_test.dart`).
+(`integration_test/immich2_server_to_phone_test.dart`), on the Mac's emulator or, through `scripts/linux.sh`, on the
+Linux worker's against its own copy of the test server (`scripts/immich2-test-server.sh`).
 
 - Unit: the missing-assets query against a drift test database (checksum match, renamed file, same name/different
   checksum, trashed, archived, hidden motion part, locked, external library, partner asset, unhashed local assets).
