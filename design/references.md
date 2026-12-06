@@ -7,7 +7,7 @@ investigation `.investigation/design-refs.cany` (untracked). The spec is `SPECIF
 | # | Element | From, and why it is proven | Take / change / leave |
 |---|---|---|---|
 | 1 | Entry in the account dialog, the row after "Free up space" | Spec §3.1. Upstream's account dialog shows a list of rows, each an outlined icon and a label (fnd_5). | **Take.** The row is styled like its neighbours and has its own monochrome icon (cloud over phone). |
-| 2 | Entry card on the Backup page | Spec §3.1. Upstream's backup page is a column of cards, each with a title, a line of text and a figure on the right (fnd_5). | **Change:** the card shows the last result's count ("134 items") in the same place as Total, Backup and Remainder. It reads "Check" when the screen has never been checked. |
+| 2 | Entry card on the Backup page | Spec §3.1. Upstream's backup page is a column of cards, each with a title, a line of text and a figure on the right (fnd_5; runtime/22-backup-after-select.png). | **Change:** the card shows the last result's count ("134 assets", upstream's word there) in the same place as Total, Backup and Remainder, with the same outline. It reads "Check" when the screen has never been checked. |
 | 3 | App bar: back arrow and the centred title "Server → phone" | Upstream's Cleanup preview, Free up space's result screen (fnd_3). | **Take.** |
 | 4 | App bar actions: Check now (refresh icon) and Select all | Spec §3.2 and §3.4; upstream's app-bar icon buttons (fnd_1). | **Take.** Both are icons with a long-press label. They are greyed out while a check or download runs, and the ☰ menu repeats them. |
 | 5 | ⓘ "What the check leaves out" | Spec §3.2 (the screen's ⓘ text). | **Take.** It sits beside the summary and opens a short dialog: trash, locked folder, partners, external libraries, archived. On a phone that is the hover text. |
@@ -29,3 +29,13 @@ investigation `.investigation/design-refs.cany` (untracked). The spec is `SPECIF
 | 21 | The name "Immich²" | Asked by Herbert ("make sure the app refers to itself as Immich²"). | **Take:** the wordmark with ², the empty state's text, the dialog's version line and the notification ("Immich²: downloading 3 of 24", not drawn). The folder stays "Immich2" by his words. |
 | 22 | Upstream's multi-select pill (✕ and a count at the top) | Upstream timeline (fnd_2). | **Leave:** the bottom bar already shows the count. A second count would be a second copy (convention 8). Back clears the selection. |
 | 23 | Android notification with Pause and Cancel | Spec §3.5; upstream's downloader notifications (study remote-only-assets.md). | **Take, not drawn:** it is Android's own notification. |
+| 24 | Full screen "Immich² sees only some photos" with Allow all photos | The study: under Android's "selected photos only" access the phone looks emptier than it is, and the sync doesn't handle it (`docs/study/local-library-and-matching.md` §1, §4.3). | **Ours.** No list is shown: a list would offer photos already on the phone. |
+| 25 | ⓘ dialog text, with "Listed, though you may have them" | Spec §3.2's ⓘ text, plus the study's limits: selected-photos-only access, files on a removed SD card, cloud-only items of other apps (study §4.3–4.4, README unknown 4). | **Take** the spec's list. **Ours:** the second group, so the user knows when the list over-reports. |
+| 26 | ☰ menu open | design.md rule 2; layout.md "The ☰ menu". | **Take:** an M3 menu above ☰, icons and labels. |
+| 27 | Album ▾ picker sheet with counts | Spec §3.3; an M3 sheet like the settings sheet (row 19). | **Take.** |
+| 28 | "Everything is on this phone" | Convention 7 (an empty result is a state). | **Ours.** |
+| 29 | Whole-library fingerprinting said on screen, and "Finish fingerprinting" | The study: upstream hashes only backup albums; the check must hash every folder, costing minutes and battery the first time (study §2, README unknown 6). Spec §3.2 step 3 and §3.7. | **Take:** in the first-time text, the checking note, the ⓘ dialog and a card when step 3 was cancelled. |
+| 30 | Other §3.7 messages: log in again, not enough space, waiting for charging, per-tile failed / retrying / differs, the "no longer on the server" snackbar | Spec §3.7. | **Take.** Error cards like row 20; tile marks like row 16. |
+| 31 | Long-press labels | Convention 9. | **Take:** M3 plain tooltips; the list is in layout.md. |
+| 32 | Paused card with Resume | Spec §3.5 (Pause). | **Ours:** Resume is filled, the next step. |
+
