@@ -59,12 +59,16 @@ scripts/check.sh --quick            # name check only
 scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; --get-apk brings the APK back)
 scripts/immich2-device-test.sh                    # Server → phone on the Mac's emulator
 scripts/linux.sh scripts/immich2-device-test.sh   # the same on the Linux worker's emulator and test server
+scripts/emulator-stop-test.sh                     # a killed emulator run keeps the phone's last writes
 ```
 
 - **Builds and tests go to the Linux worker** (`scripts/linux.sh`, under the Mac's `linux` slot): it ships this
   checkout as it is (HEAD as a git bundle, uncommitted changes, new files) to `~/Projects/immich2` there (upstream's
   v3.4.2 tag plus our commits) through Master Control and runs the script there. Emulator runs work there too
   (`emulator.sh`, `immich2-device-test.sh`: linux.sh first takes the Mac's `emulator-linux` slot, shared with HDM).
+- **Stop the emulator only through `emulator.sh`** (end its command, or stop its task): it flushes the phone's disk
+  first. Killing the emulator process loses the phone's last seconds of writes, an Immich sync step the server already
+  counts as received among them, and that step is never sent again.
 
 - Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `mobile/mise.toml`) in `~/.local/share/flutter/3.47.2`;
   JDK 21 from Homebrew (`openjdk@21`) on the Mac, `/usr/lib/jvm/java-21-openjdk-amd64` on Linux; the Android SDK in

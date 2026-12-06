@@ -1,6 +1,7 @@
 // Immich²: Server → phone on a real phone (emulator) against the local Immich test server (docs/design/two-way-sync.md
 // §7): check → download everything listed → the files are in DCIM/Immich2[/<album>] with their taken dates and the
-// server's fingerprints → a second check lists nothing → a backup run, even with those albums selected, uploads nothing.
+// server's fingerprints → a second check lists nothing → a backup run, even with those albums selected, uploads nothing
+// → a photo force-deleted on the server is gone from the next check.
 //
 // Test account and test media only. Run by scripts/immich2-device-test.sh, which passes the account with
 // --dart-define and checks the gallery from outside afterwards.
@@ -12,6 +13,7 @@ import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:http/http.dart' show MultipartFile;
 import 'package:immich_mobile/data/db/main/table/local/album.drift.dart';
 import 'package:immich_mobile/data/store.dart';
 import 'package:immich_mobile/domain/models/album/local_album.model.dart';
@@ -24,6 +26,7 @@ import 'package:immich_mobile/providers/auth.provider.dart';
 import 'package:immich_mobile/providers/background_sync.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/db.provider.dart';
 import 'package:immich_mobile/providers/user.provider.dart';
+import 'package:immich_mobile/providers/websocket.provider.dart';
 import 'package:immich_mobile/services/api.service.dart';
 import 'package:immich_mobile/services/foreground_upload.service.dart';
 import 'package:immich_mobile/utils/bootstrap.dart';
@@ -129,6 +132,33 @@ void main() {
     expect(await upload.getBackupCandidates(user.id), isEmpty, reason: 'no backup candidates');
     await upload.uploadCandidates(user.id, Completer<void>());
     expect((await _serverAssets(apiService)).length, serverAssets.length, reason: 'backup uploaded nothing');
+
+    // 6. A photo deleted on the server (force delete, not the trash) drops out of the next check (bugs.md, line 11).
+    // A new photo, made unique by a few extra bytes after an existing one, so the test server ends as it started.
+    container.read(websocketProvider.notifier).connect();
+    final original = await apiService.assetsApi.downloadAssetWithHttpInfo(serverAssets.keys.first);
+    final bytes = [...original.bodyBytes, ...List.generate(16, (_) => Random().nextInt(256))];
+    final now = DateTime.now();
+    final uploaded = await apiService.assetsApi.uploadAsset(
+      MultipartFile.fromBytes('assetData', bytes, filename: 'immich2-deleted.jpg'),
+      now,
+      now,
+    );
+    final deletedId = uploaded!.id;
+    await scan();
+    expect(
+      (await missingRepo.getMissing(user.id)).map((m) => m.id),
+      contains(deletedId),
+      reason: 'the new server photo is listed',
+    );
+    await apiService.assetsApi.deleteAssets(AssetBulkDeleteDto(ids: [deletedId], force: const Optional.present(true)));
+    await Future.delayed(const Duration(seconds: 3));
+    await scan();
+    expect(
+      (await missingRepo.getMissing(user.id)).map((m) => m.id),
+      isNot(contains(deletedId)),
+      reason: 'the photo deleted on the server is no longer listed',
+    );
     // ignore: avoid_print
     print('IMMICH2: PASS');
   }, timeout: const Timeout(Duration(minutes: 10)));

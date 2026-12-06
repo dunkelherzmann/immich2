@@ -271,4 +271,8 @@ Linux worker's against its own copy of the test server (`scripts/immich2-test-se
   not enough space, a second download of an item in flight, downloads left from a closed app.
 - On the emulator against the local test server (test account, free test media): scan → select → download → the
   phone gallery has the files with the right dates, the timeline shows them merged, a second scan lists nothing, and a
-  backup run uploads nothing; then every saved copy is pulled and compared byte for byte with the original.
+  backup run uploads nothing; a photo force-deleted on the server is gone from the next scan; then every saved copy is
+  pulled and compared byte for byte with the original.
+- On the emulator, `scripts/emulator-stop-test.sh`: what the phone wrote just before its run was killed is still there
+  after the next boot. `scripts/emulator.sh` flushes the phone's disk before every stop and keeps the emulator out of
+  its run's process group, so a killed run can't take the phone's last writes with it.
