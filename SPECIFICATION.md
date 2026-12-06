@@ -11,8 +11,9 @@ change to them is the name, **Immich²** (§2). The one new feature, Server → 
 app keeps the same kind of thing, built from upstream's own widgets, and uses upstream's own strings wherever one
 exists. No ☰ or menu of Immich²'s own.
 
-Status: **spec for approval.** §1–2 describe the build today; §3 is the new feature, not built yet; its screen's
-mockup is in `design/` (W1's, being redrawn to Herbert's rule below). How the code fits: `docs/design/two-way-sync.md`.
+Status: **spec for approval, not approved yet** (Herbert is reviewing the mockup). §1–2 describe the build today;
+§3 is the new feature, not built yet; its mockup and layout are in `design/` (`design/layout.md`, Designer PASS). How
+the code fits: `docs/design/two-way-sync.md`.
 
 ## 1. Everything the official app does
 
@@ -58,29 +59,40 @@ no ☰ or ⋮ menu of Immich²'s own. Words in "quotes" below are upstream's own
 
 Where upstream keeps Free Up Space, its closest neighbour:
 
-- **Settings**: a row "Server → phone" (*new*) with the subtitle "Download photos and videos that are only on the
-  server" (*new*), right after "Free Up Space" [`free_up_space`].
-- **Account dialog** (the avatar in the app bar): a row "Server → phone" right after "Free Up Space", with the same
-  kind of icon row upstream uses there.
+- **Settings**: a card "Server → phone" (*new*) with the subtitle "Download what's only on the server" (*new*) and the
+  icon `cloud_download_outlined`, right after "Free Up Space" [`free_up_space`].
+- **Account dialog** (the avatar in the app bar): a row "Server → phone" right after "Free Up Space", same icon, in the
+  dialog's own row style.
 
-Nothing else changes on upstream's screens (no card on the Backup page). Nothing runs on its own: the check and every
+Nothing else changes on upstream's screens (no card on the Backup page). Nothing runs on its own: the scan and every
 download start only when the user asks.
 
 ### 3.2 The page, top to bottom
 
-Laid out like Free Up Space's page: an app bar with back and the title, then:
+A Settings sub-page laid out like Free Up Space's (mockup frames 3–5 and 11–14 in `design/`, layout in
+`design/layout.md`):
 
-1. **Description** (*new*): "Find the photos and videos on the server that aren't on this phone, and download the ones
-   you choose to this phone's gallery. Your copies on the server stay as they are."
-2. **Notes**, as plain text under it, the way Free Up Space shows its own (*new*, one line each): what is left out
-   (§3.3), and that the first scan fingerprints every photo on the phone and can take some minutes.
-3. **Option**, as upstream's switch tile: "Include archived" [`include_archived`], off by default. That is the only
-   choice: where downloads go is fixed (§3.5).
-4. **Scan** [`scan`] button. While it runs: "Scanning" [`scanning`] with a progress line per step and "Cancel"
-   [`cancel`] (§3.3).
-5. **Result**: "Found 134 assets (2.3 GB)" (*new*, upstream's "Found … backed up assets" says the opposite), then the
-   grid of the missing items (§3.4). When nothing is missing: "No assets to show" [`no_assets_to_show`].
-6. **Download** [`download`] button at the bottom, enabled once something is selected (§3.5).
+1. **App bar**: back arrow and "Server → phone", the title on the left, as upstream's settings sub-pages.
+2. **Intro box** (Free Up Space's box) with the description (*new*): "Find the photos and videos on the server that
+   aren't on this phone, and download the ones you choose into DCIM/Immich2, in a folder for each server album. Your
+   copies on the server stay as they are." Items in no server album go to `DCIM/Immich2` itself (§3.5).
+3. **A two-step stepper**, styled as Free Up Space's:
+   - **Scan** [`scan`]. Its content: four one-line notes (*new*): "The first scan fingerprints every photo on this
+     phone and can take some minutes."; "Not included: trash, locked folder, partners, others' shared albums, external
+     libraries."; "A photo in several albums is saved once, in the first one."; "Photos on a missing SD card or only in
+     the cloud are listed as missing." Then the switch tile "Include archived" [`include_archived`] (off) and the
+     full-width **Scan** button. While scanning, the step's subtitle reads "Scanning" [`scanning`] and, as Free Up
+     Space does, a spinner takes the button's place with one progress line under it ("Syncing with the server",
+     "Reading this phone's gallery", "Fingerprinting: 1,240 of 5,300", *new*) and **Cancel** [`cancel`]. After a scan
+     the subtitle is the result: "Found 134 assets (2.3 GB)" (*new*), or "Found 0 assets".
+   - **Download** [`download`]. Its content: "Open the list, select the photos and videos you want and tap Download."
+     (*new*) and the outlined **Preview** [`preview`] button, which opens the list (§3.4). Warnings (§3.7) show above it
+     in Free Up Space's orange box. Tapping the Scan step opens it again to rescan.
+   - **Nothing missing**: the Scan step stays open with **Rescan** [`rescan`] and the orange box "No assets to show"
+     [`no_assets_to_show`]; the Download step stays disabled.
+
+The page keeps the last result and when it was taken, and the Include archived switch. A running scan is cancelled
+when the user leaves the page.
 
 ### 3.3 The scan
 
@@ -102,17 +114,20 @@ different photos with the same file name are both listed if only one is on the p
 people's photos in shared albums (they are theirs, not the user's library); photos in external libraries (the server
 has no fingerprint of their content). Archived photos are left out unless **Include archived** is on.
 
-The page keeps the last result and when it was taken, so it opens on it next time.
+### 3.4 The list (Preview)
 
-### 3.4 The list and selecting
+A page like upstream's Free Up Space preview (`CleanupPreview`), titled "Not on this phone (134)" (*new*, after
+upstream's "Assets to remove ({count})"):
 
-- Thumbnails in upstream's timeline grid, grouped by month, newest first; videos show their length, live photos their
-  badge, as on the timeline.
-- Tapping a thumbnail opens it in upstream's viewer (from the server) to look at before choosing.
-- Selecting works as on the timeline: long-press selects, tap adds or removes, each month header selects its month;
-  "Select all" [`select_all`] / "Deselect All" [`deselect_all`] select everything. Nothing is selected when the list
-  opens.
-- The bottom shows what is chosen ("24 selected · 310 MB", *new*) and **Download**.
+- Upstream's timeline: month and day headers, newest first, 4 tiles per row, the "on the server only" cloud badge on
+  every tile, video length at top right. Tapping a tile opens upstream's viewer (from the server).
+- **Selecting is upstream's**: long-press a tile, then tap to add or remove; each **day header's check-circle** selects
+  or deselects that day. Upstream's timeline has no "Select all", so there is none here. Nothing is selected when the
+  list opens, and the selection is not remembered.
+- As on upstream's main timeline, the app bar fades out while selecting (a sliver app bar like `ImmichSliverAppBar`),
+  and the pill at the top left shows ✕ and the count.
+- Upstream's bottom sheet holds one action: **Download** [`download`].
+- Back clears a selection first, then leaves.
 
 ### 3.5 Downloading
 
@@ -140,14 +155,20 @@ viewer's "Download" [`download`]):
 - **Never uploaded again:** the copies match the server's fingerprints, so backup skips them, even when the
   `DCIM/Immich2` albums are selected for backup.
 
-**Progress** uses upstream's download words and notification: "Downloading" [`downloading`], "Download paused"
-[`download_paused`], "Waiting to retry" [`download_waiting_to_retry`], "Download complete" [`download_complete`],
-"Download failed" [`download_failed`], with "Pause" [`pause`], "Resume" [`resume`], "Cancel" [`cancel`] and "Retry"
-[`retry`]. It goes on with the app in the background or closed. Cancel stops what is left; what is already downloaded
-stays.
+**Progress** is upstream's own: its download button at the bottom right with the task count opens upstream's
+**Download** page, whose task tiles read "Downloading" [`downloading`], "Download paused" [`download_paused`], "Waiting
+to retry" [`download_waiting_to_retry`], "Download failed" [`download_failed`] and "Download complete"
+[`download_complete`], with **Clear all** [`clear_all`]; upstream's notification ("Downloading media"
+[`downloading_media`], "Download finished" [`download_finished`]) runs meanwhile. It goes on with the app in the
+background or closed. ✕ on a task tile stops it; what is already saved stays.
 
-**When it's done:** "24 downloaded to DCIM/Immich2, in 3 albums" (*new*). The way back is the phone's own gallery: the copies are
-ordinary photos there and can be deleted like any other; the server is never touched.
+**When it's done:** the success toast "9 downloaded to DCIM/Immich2, in 3 albums" (*new*, "{count} downloaded to
+DCIM/Immich2, in {albums} albums"), and the downloaded items leave the list. An item that **failed stays listed**:
+selecting it and tapping Download again is its retry.
+
+**The way back:** the copies are ordinary photos on the phone; upstream's own "Delete from device"
+[`control_bottom_app_bar_delete_from_local`] on the timeline, or the phone's gallery, removes them. The server is never
+touched.
 
 ### 3.6 Choices
 
@@ -157,22 +178,21 @@ Wi-Fi and charging settings are separate and unchanged.
 
 ### 3.7 Errors (each names the cause and the next step)
 
-Upstream's words where it has them ("Retry" [`retry`], "Download failed" [`download_failed`], "Waiting to retry"
-[`download_waiting_to_retry`], "Grant permission" [`grant_permission`], "Cancel" [`cancel`]); the messages themselves are
-*new* unless a key is given.
+Shown on the page (Free Up Space's orange box or upstream's toast) or on the list, in upstream's words where it has
+them; the messages are *new* unless a key is given.
 
 | When | Message | What happens |
 |---|---|---|
-| Server unreachable during the scan | "Can't reach the server at <address>. Check the connection and try again." | The last result stays; **Retry**. |
+| Server unreachable during the scan | Error toast "Can't reach the server at <address>. Check the connection and try again." | The button reads **Retry** [`retry`]; the last result stays saved. |
 | Logged out / session expired | Upstream's own: the app returns to its login page, as anywhere else in the app. | — |
-| Not enough space | "Not enough space on this phone: 310 MB needed, 120 MB free. Free some space or choose fewer items." | Nothing starts. |
-| A download fails (network) | "Waiting to retry", then "Download failed" | Upstream's download retries; then the item shows **Retry**. |
+| Only "selected photos" allowed | Orange box: "Immich² needs access to all photos and videos to compare this phone with the server. With access to selected photos only, it would list photos that are already here." | Nothing starts; the button is **Grant permission** [`grant_permission`] (Android asks to allow all). |
+| No photo access at all | Upstream's own behaviour (it asks after login). | — |
+| Files the phone lists but can't open (SD card removed, cloud-only files) | Orange box: "12 photos on this phone couldn't be read (an SD card or cloud storage), so the list may show some that are already here." | The result and Preview stay available. |
+| Scan cancelled while fingerprinting | Orange box: "4 photos on this phone aren't fingerprinted yet, so the list may show some that are already here. Scan again to finish them." | **Scan** again finishes them. |
+| Not enough space | Error toast: "Not enough space on this phone: 310 MB needed, 120 MB free. Free some space or choose fewer items." | Nothing starts; the selection stays. |
+| A download fails (network) | Upstream's task tile: "Waiting to retry", then "Download failed" | The item stays listed; selecting it and tapping Download again retries it. |
 | Gone from the server meanwhile | "No longer on the server" | Removed from the list. |
-| Saved file differs from the server's | "Saved, but the file differs from the server's copy" | The file is kept; the item stays listed with a warning. |
-| No permission to the gallery | Upstream's own permission page and "Grant permission" | As upstream does for backup. |
-| Only "selected photos" allowed | "Immich² needs access to all photos and videos to compare this phone with the server. With access to selected photos only, it would list photos that are already here." | Nothing starts; **Grant permission** (Android asks to allow all). |
-| Files the phone lists but can't open (SD card removed, cloud-only files) | "12 photos on this phone couldn't be read (an SD card or cloud storage), so the list may show some that are already here." | The list is shown with this warning above it. |
-| Scan cancelled while fingerprinting | "4 photos on this phone aren't fingerprinted yet, so the list may show some that are already here." | **Scan** again finishes them. |
+| Saved file differs from the server's | "Saved, but the file differs from the server's copy" | The file is kept; the item stays listed. |
 
 ### 3.8 Not in this feature
 

@@ -54,11 +54,14 @@ New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upst
 | Download | `immich2/server_to_phone/download.service.dart` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5) |
 | Settings | `immich2/server_to_phone/settings.dart` | Include archived: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
 | Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3, Herbert's rule); mockup in `design/` |
+| Preview | `immich2/server_to_phone/server_to_phone_preview.page.dart` (`@RoutePage()`) | The list, like upstream's `CleanupPreview` but on upstream's `Timeline` with a fading sliver app bar; selection and the Download action from upstream's multiselect and bottom sheet; progress through upstream's download page and notification |
 
 Upstream files touched (each a one-line hook):
 
 - `pages/common/settings.page.dart` (`SettingSection`, beside `freeUpSpace`): a `serverToPhone` section, its title,
   subtitle, icon and page, so it opens like Free Up Space through upstream's settings sub-page route.
+- `routing/router.dart`: register the Preview page's route with `_authGuard, _duplicateGuard`, as upstream's
+  `CleanupPreviewRoute`.
 - `widgets/common/app_bar_dialog/app_bar_dialog.dart` (beside "Free up space", `:96-102`): the "Server → phone" entry.
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys (other languages fall back to English until translated).
