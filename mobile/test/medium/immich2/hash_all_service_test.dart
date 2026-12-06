@@ -129,6 +129,23 @@ void main() {
     expect(hashed, hasLength(2));
   });
 
+  test('cancelling on the last (isDone) event does not stop the native hasher', () async {
+    await ctx.newLocalAsset(checksumOption: const Option.none());
+    hasher();
+
+    late StreamSubscription<HashAllProgress> sub;
+    final stopped = Completer<void>();
+    sub = sut.hashAll().listen((event) {
+      if (event.isDone) {
+        unawaited(sub.cancel().then((_) => stopped.complete()));
+      }
+    });
+    await stopped.future;
+    await pumpEventQueue();
+
+    verifyNever(() => native.cancelHashing());
+  });
+
   test('stopped by the platform: the stream closes without isDone', () async {
     await ctx.newLocalAsset(checksumOption: const Option.none());
     when(

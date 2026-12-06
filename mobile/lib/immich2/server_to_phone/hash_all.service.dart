@@ -68,7 +68,7 @@ class Immich2HashAllService {
     late final StreamController<HashAllProgress> controller;
     controller = StreamController<HashAllProgress>(
       onListen: () => unawaited(
-        _run(controller, () => cancelled).whenComplete(() {
+        _run(controller, () => cancelled, () => finished = true).whenComplete(() {
           finished = true;
           unawaited(controller.close());
         }),
@@ -84,11 +84,19 @@ class Immich2HashAllService {
     return controller.stream;
   }
 
-  Future<void> _run(StreamController<HashAllProgress> out, bool Function() isCancelled) async {
+  /// [markFinished] runs before the last event, so a listener that cancels on it doesn't stop the native hasher.
+  Future<void> _run(
+    StreamController<HashAllProgress> out,
+    bool Function() isCancelled,
+    void Function() markFinished,
+  ) async {
     try {
       final ids = await _unhashedIds();
       var processed = 0;
       var failed = 0;
+      if (ids.isEmpty) {
+        markFinished();
+      }
       out.add(HashAllProgress(total: ids.length, processed: 0, failed: 0));
       await Future<void>.delayed(Duration.zero);
 
@@ -116,6 +124,9 @@ class Immich2HashAllService {
 
         if (isCancelled()) {
           return;
+        }
+        if (processed >= ids.length) {
+          markFinished();
         }
         out.add(HashAllProgress(total: ids.length, processed: processed, failed: failed));
         // Let the listener see it (and cancel) before the next batch starts.
