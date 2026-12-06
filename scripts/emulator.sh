@@ -13,9 +13,11 @@ if [ "$IMMICH2_OS" = Darwin ]; then
   if [ -z "${SLOT_HELD:-}" ]; then
     exec env SLOT_HELD=1 python3 "$SLOT" run emulator --who "immich2 emulator" -- "$0" -- "$@"
   fi
-  abi=arm64-v8a
+  abi=arm64-v8a gpu=()
 else
-  abi=x86_64
+  # The host renderer (gfxstream) dies with SIGILL in its GLES decoder on the ZBook's Tiger Lake once a Flutter app
+  # draws (2026-12-06): Android renders inside the guest instead.
+  abi=x86_64 gpu=(-gpu guest)
   [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "emulator: $(id -un) can't use /dev/kvm (needs the kvm group or its ACL)" >&2; exit 1; }
 fi
 avd=immich2-test image="system-images;android-36;google_apis;$abi"
@@ -23,7 +25,7 @@ avd=immich2-test image="system-images;android-36;google_apis;$abi"
 avdmanager list avd -c | grep -qx "$avd" || echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_8 >/dev/null
 port=5584
 mkdir -p "$IMMICH2_ROOT/mobile/build"
-emulator -avd "$avd" -port $port -no-window -no-audio -no-boot-anim -no-snapshot >"$IMMICH2_ROOT/mobile/build/emulator.log" 2>&1 &
+emulator -avd "$avd" -port $port ${gpu[@]+"${gpu[@]}"} -no-window -no-audio -no-boot-anim -no-snapshot >"$IMMICH2_ROOT/mobile/build/emulator.log" 2>&1 &
 emu_pid=$!
 export ANDROID_SERIAL=emulator-$port
 trap 'adb -s $ANDROID_SERIAL emu kill >/dev/null 2>&1 || kill $emu_pid 2>/dev/null || true' EXIT
