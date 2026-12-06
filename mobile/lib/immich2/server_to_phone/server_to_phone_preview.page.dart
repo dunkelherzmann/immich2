@@ -48,11 +48,40 @@ class _ServerToPhonePreviewPageState extends ConsumerState<ServerToPhonePreviewP
       return;
     }
 
-    final Immich2DownloadStart start;
     try {
-      start = await notifier.download(assets);
+      await notifier.checkSpace(assets);
+    } on Immich2NotEnoughSpaceException catch (e) {
+      if (mounted) {
+        ImmichToast.show(
+          context: context,
+          msg: context.t.immich2_not_enough_space(needed: formatBytes(e.neededBytes), free: formatBytes(e.freeBytes)),
+          toastType: ToastType.error,
+        );
+      }
+      return;
     } catch (e, s) {
-      _log.severe('Could not start the download', e, s);
+      _log.severe('Could not check the free space', e, s);
+    }
+    if (!mounted) {
+      return;
+    }
+
+    // Queued: upstream's Download page and notification show the progress; the selection ends here.
+    scopedRef.read(multiSelectProvider.notifier).reset();
+    final Immich2DownloadResult result;
+    try {
+      result = await notifier.download(assets);
+    } on Immich2NotEnoughSpaceException catch (e) {
+      if (mounted) {
+        ImmichToast.show(
+          context: context,
+          msg: context.t.immich2_not_enough_space(needed: formatBytes(e.neededBytes), free: formatBytes(e.freeBytes)),
+          toastType: ToastType.error,
+        );
+      }
+      return;
+    } catch (e, s) {
+      _log.severe('Could not download', e, s);
       if (mounted) {
         ImmichToast.show(context: context, msg: context.t.scaffold_body_error_occurred, toastType: ToastType.error);
       }
@@ -62,31 +91,22 @@ class _ServerToPhonePreviewPageState extends ConsumerState<ServerToPhonePreviewP
       return;
     }
 
-    switch (start) {
-      case Immich2NotEnoughSpace(:final neededBytes, :final freeBytes):
-        ImmichToast.show(
-          context: context,
-          msg: context.t.immich2_not_enough_space(needed: formatBytes(neededBytes), free: formatBytes(freeBytes)),
-          toastType: ToastType.error,
-        );
-      case Immich2DownloadStarted(:final done):
-        scopedRef.read(multiSelectProvider.notifier).reset();
-        final summary = await done;
-        if (!mounted) {
-          return;
-        }
-        notifier.removeFromList([...summary.savedIds, ...summary.goneIds]);
-        if (summary.mismatchedIds.isNotEmpty) {
-          ImmichToast.show(context: context, msg: context.t.immich2_file_differs, toastType: ToastType.error);
-        } else if (summary.savedIds.isNotEmpty) {
-          ImmichToast.show(
-            context: context,
-            msg: context.t.immich2_downloaded_to_albums(count: summary.savedIds.length, albums: summary.albumCount),
-            toastType: ToastType.success,
-          );
-        } else if (summary.goneIds.isNotEmpty) {
-          ImmichToast.show(context: context, msg: context.t.immich2_no_longer_on_server);
-        }
+    // Saved and gone leave the list; differs, failed and cancelled stay (Download again retries them).
+    notifier.removeFromList([
+      for (final MapEntry(:key, :value) in result.statuses.entries)
+        if (value == Immich2DownloadStatus.saved || value == Immich2DownloadStatus.gone) key,
+    ]);
+    final values = result.statuses.values;
+    if (values.contains(Immich2DownloadStatus.differs)) {
+      ImmichToast.show(context: context, msg: context.t.immich2_file_differs, toastType: ToastType.error);
+    } else if (result.count > 0) {
+      ImmichToast.show(
+        context: context,
+        msg: context.t.immich2_downloaded_to_albums(count: result.count, albums: result.albums),
+        toastType: ToastType.success,
+      );
+    } else if (values.contains(Immich2DownloadStatus.gone)) {
+      ImmichToast.show(context: context, msg: context.t.immich2_no_longer_on_server);
     }
   }
 

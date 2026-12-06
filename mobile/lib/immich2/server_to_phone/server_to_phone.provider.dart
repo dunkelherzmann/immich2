@@ -304,8 +304,10 @@ class ServerToPhoneNotifier extends AutoDisposeNotifier<ServerToPhoneState> {
     );
   }
 
-  Future<Immich2DownloadStart> download(List<MissingAsset> assets) =>
-      ref.read(immich2DownloadServiceProvider).start(assets);
+  Future<void> checkSpace(List<MissingAsset> assets) => ref.read(immich2DownloadServiceProvider).checkSpace(assets);
+
+  Future<Immich2DownloadResult> download(List<MissingAsset> assets) =>
+      ref.read(immich2DownloadServiceProvider).download(assets);
 
   Future<void> _loadResult({required DateTime scannedAt, required int unreadable, required int unhashed}) async {
     final userId = ref.read(currentUserProvider)?.id;
