@@ -15,9 +15,11 @@ if [ "$IMMICH2_OS" = Darwin ]; then
   fi
   abi=arm64-v8a gpu=()
 else
-  # The default renderer here (lavapipe + swangle) dies with SIGILL in gfxstream's GLES decoder during the device
-  # test (2026-12-06; "-gpu guest" falls back to it): SwiftShader instead.
-  abi=x86_64 gpu=(-gpu swiftshader_indirect)
+  # Emulator 37.3.10's default renderer here (lavapipe + swangle; "-gpu guest" falls back to it) dies with SIGILL:
+  # gfxstream's glInvalidateFramebuffer decoder traps on Impeller's zero-attachment call (fixed in 37.4.2). The host
+  # GPU (Intel Iris Xe through Mesa, headless) is stable and the fastest: 12 s boot and 4 s test against SwiftShader's
+  # 22 s and 16 s (3 runs each, 2026-12-06; herberts-preferences references/workers.md).
+  abi=x86_64 gpu=(-gpu host)
   [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "emulator: $(id -un) can't use /dev/kvm (needs the kvm group or its ACL)" >&2; exit 1; }
 fi
 avd=immich2-test image="system-images;android-36;google_apis;$abi"

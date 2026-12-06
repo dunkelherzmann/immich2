@@ -82,7 +82,7 @@ scripts/emulator-stop-test.sh                     # a killed emulator run keeps 
   `~/.agents/library/herberts-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
 - Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM and
-  SwiftShader on Linux (the default renderer there crashes the emulator mid-test), beside HDM's `hdm-test` and
+  `-gpu host` on Linux (emulator 37.3.10's default renderer there crashes on Flutter's drawing), beside HDM's `hdm-test` and
   `crew-test`, which it never touches.
 - **Test data only:** a local test server with test accounts and free test media. Never Herbert's own Immich server,
   account or library.
