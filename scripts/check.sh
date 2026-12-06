@@ -10,4 +10,4 @@ python3 scripts/immich2_name.py check
 [ "${1:-}" = --quick ] && exit 0
 [ -f mobile/lib/generated/codegen_loader.g.dart ] || scripts/codegen.sh
 cd mobile
-python3 "$SLOT" run mac --gb 6 --who "immich2 flutter test" -- flutter test --reporter=compact
+heavy 6 "immich2 flutter test" -- flutter test --reporter=compact

@@ -56,15 +56,22 @@ scripts/build-android.sh            # codegen when missing, name check, debug AP
 scripts/build-android.sh --codegen  # regenerate everything first (after i18n, drift, pigeon or route changes)
 scripts/check.sh                    # name check + upstream's mobile unit tests (flutter test, under the "mac" slot)
 scripts/check.sh --quick            # name check only
+scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; --get-apk brings the APK back)
 ```
 
+- **Builds and tests go to the Linux worker** (`scripts/linux.sh`, under the Mac's `linux` slot): it ships this
+  checkout as it is (HEAD as a git bundle, uncommitted changes, new files) to `~/Projects/immich2` there (upstream's
+  v3.4.2 tag plus our commits) through Master Control and runs the script there. The Mac keeps what needs it: the
+  emulator (`scripts/immich2-device-test.sh`).
+
 - Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `mobile/mise.toml`) in `~/.local/share/flutter/3.47.2`;
-  JDK 21 from Homebrew (`openjdk@21`); the Mac's Android SDK in `~/Library/Android/sdk` (shared with Herb's Download
-  Manager: never change its packages or AVDs); Rust from rustup (channel pinned by
+  JDK 21 from Homebrew (`openjdk@21`) on the Mac, `/usr/lib/jvm/java-21-openjdk-amd64` on Linux; the Android SDK in
+  `~/Library/Android/sdk` on the Mac, `~/Android/Sdk` on Linux (both shared with Herb's Download Manager: never change
+  their packages or AVDs); Rust from rustup (channel pinned by
   `native/crates/native_core_ffi/rust-toolchain.toml`, built by the `native_core` build hook). No mise needed.
 - Generated code (OpenAPI client in `mobile/generated/`, drift, freezed, router, pigeon, translations in
   `mobile/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
-- **Slots:** heavy runs take the Mac's `mac` slot and the emulator the `emulator` slot, through
+- **Slots:** heavy runs take the Mac's `mac` slot, Linux runs the `linux` slot and the emulator the `emulator` slot, through
   `~/.agents/library/herberts-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
 - Emulator: AVD `immich2-test` (Android 36, Google APIs, arm64), headless, started under the `emulator` slot.
