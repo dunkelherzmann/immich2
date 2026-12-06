@@ -44,7 +44,7 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
   }
 
   bool _hasDownloadStep(ServerToPhoneState state) =>
-      state.hasResult && !state.isScanning && state.missing!.isNotEmpty && !state.needsFullAccess;
+      state.showsResult && !state.isScanning && state.missing!.isNotEmpty && !state.needsFullAccess;
 
   Future<void> _scan() async {
     ref.read(hapticFeedbackProvider.notifier).mediumImpact();
@@ -94,7 +94,8 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
   Widget build(BuildContext context) {
     final state = ref.watch(immich2ServerToPhoneProvider);
     final notifier = ref.read(immich2ServerToPhoneProvider.notifier);
-    final hasResult = state.hasResult && !state.isScanning;
+    // After a failed scan the saved result is hidden, the Scan step shows Retry (mockup frame 14).
+    final hasResult = state.showsResult && !state.isScanning;
     final missingCount = state.missing?.length ?? 0;
     final hasDownloadStep = _hasDownloadStep(state);
     final currentStep = _currentStep ?? (hasDownloadStep ? _downloadStep : _scanStep);
@@ -244,7 +245,7 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
                   children: [
                     // The notes explain a scan before it runs; with a result (frame 11) the step shows only Rescan; after a failed
                     // scan (frame 14) they show again with Retry.
-                    if (!hasResult || state.needsFullAccess || state.lastScanFailed)
+                    if (!hasResult || state.needsFullAccess)
                       for (final note in [
                         context.t.immich2_scan_note_first_scan,
                         context.t.immich2_scan_note_not_included,
@@ -270,7 +271,7 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
                     ],
                     const SizedBox(height: 16),
                     Center(child: scanControl()),
-                    if (hasResult && missingCount == 0 && !state.needsFullAccess && !state.lastScanFailed) ...[
+                    if (hasResult && missingCount == 0 && !state.needsFullAccess) ...[
                       const SizedBox(height: 16),
                       _OrangeBox(text: context.t.no_assets_to_show),
                     ],

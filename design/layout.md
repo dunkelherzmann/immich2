@@ -36,7 +36,7 @@ and the study's runtime pictures (`.investigation/runtime/*.png`); where they di
    - **Nothing missing** (frame 11), as Free Up Space: the Scan step stays open with **Rescan** [`rescan`] and the
      orange box "No assets to show" [`no_assets_to_show`] under it; Download stays disabled.
 4. **Errors on the page**: server unreachable shows the error `ImmichToast` and the button reads **Retry** [`retry`]
-   (frame 14); the last result stays saved and shows again once a scan works. With "selected photos only" access the orange box explains it and
+   (frame 14); the last result stays saved, hidden (step 1 grey, no result line, Download disabled), and shows again once a scan works. With "selected photos only" access the orange box explains it and
    the button is **Grant permission** [`grant_permission`] (frame 12). With no photo access at all, upstream's own
    behaviour (it asks after login; upstream has no permission page).
 
@@ -60,7 +60,8 @@ and the study's runtime pictures (`.investigation/runtime/*.png`); where they di
   ("Downloading media", "Download finished") runs meanwhile. A failed item stays in the list, so selecting it and
   tapping Download again is its retry.
 - **Done** (frame 10): the success toast "9 downloaded to DCIM/Immich2, in 3 albums", the button turns into the green
-  `download_done`, and the 9 downloaded items leave the list (134 → 125); the one that failed stays listed.
+  `download_done`, and the 9 downloaded items leave the list (134 → 125); the one that failed stays listed. When
+  nothing is left, the Preview closes and the page shows "No assets to show" (frame 11), the toast still in sight.
 - **Not enough space** (frame 15): the error toast; nothing starts and the selection stays.
 
 ## Way back for each action that changes data

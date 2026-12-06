@@ -1256,7 +1256,7 @@
   "image_alt_text_date_place_3_people": "{isVideo, select, true {Video} other {Image}} taken in {city}, {country} with {person1}, {person2}, and {person3} on {date}",
   "image_alt_text_date_place_4_or_more_people": "{isVideo, select, true {Video} other {Image}} taken in {city}, {country} with {person1}, {person2}, and {additionalCount, number} others on {date}",
   "immich2_download_step_description": "Open the list, select the photos and videos you want and tap Download.",
-  "immich2_downloaded_to_albums": "{count} downloaded to DCIM/Immich2, in {albums, plural, one {# album} other {# albums}}",
+  "immich2_downloaded_to_albums": "{count} downloaded to DCIM/⁠Immich2, in {albums, plural, one {# album} other {# albums}}",
   "immich2_file_differs": "Saved, but the file differs from the server's copy",
   "immich2_found_assets": "Found {count} assets",
   "immich2_found_assets_with_size": "Found {count} assets ({space})",

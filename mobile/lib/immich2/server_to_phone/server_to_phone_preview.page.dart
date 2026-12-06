@@ -108,6 +108,10 @@ class _ServerToPhonePreviewPageState extends ConsumerState<ServerToPhonePreviewP
     } else if (values.contains(Immich2DownloadStatus.gone)) {
       ImmichToast.show(context: context, msg: context.t.immich2_no_longer_on_server);
     }
+    // Nothing left: back to the page, which says so ("No assets to show", frame 11); the toast stays in sight there.
+    if (ref.read(immich2ServerToPhoneProvider).missing?.isEmpty ?? false) {
+      unawaited(context.maybePop());
+    }
   }
 
   @override

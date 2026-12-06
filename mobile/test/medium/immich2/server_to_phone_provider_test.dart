@@ -183,6 +183,19 @@ void main() {
     expect(read().lastScanFailed, isTrue);
     expect(read().isScanning, isFalse);
     expect(read().missing!.map((a) => a.id), [asset.id]);
+    // Kept, but not shown while the scan failed (mockup frame 14): it shows again once a scan works.
+    expect(read().showsResult, isFalse);
+
+    when(() => sync.syncRemote()).thenAnswer((_) async => true);
+    final firstRun = hashAll.controller;
+    final outcome = notifier.scan();
+    for (var i = 0; i < 50 && identical(hashAll.controller, firstRun); i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    hashAll.controller!.add(const HashAllProgress(total: 3, processed: 3, failed: 0));
+    await hashAll.controller!.close();
+    expect(await outcome, ScanOutcome.done);
+    expect(read().showsResult, isTrue);
   });
 
   test('with access to selected photos only nothing starts and Grant permission asks again', () async {

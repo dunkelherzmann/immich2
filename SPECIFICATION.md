@@ -166,7 +166,8 @@ background or closed. ✕ on a task tile stops it; what is already saved stays.
 
 **When it's done:** the success toast "9 downloaded to DCIM/Immich2, in 3 albums" (*new*, "{count} downloaded to
 DCIM/Immich2, in {albums} albums"), and the downloaded items leave the list. An item that **failed stays listed**:
-selecting it and tapping Download again is its retry.
+selecting it and tapping Download again is its retry. When nothing is left, the list closes and the page shows
+"No assets to show" (frame 11).
 
 **The way back:** the copies are ordinary photos on the phone; upstream's own "Delete from device"
 [`control_bottom_app_bar_delete_from_local`] on the timeline, or the phone's gallery, removes them. The server is never
@@ -185,7 +186,7 @@ them; the messages are *new* unless a key is given.
 
 | When | Message | What happens |
 |---|---|---|
-| Server unreachable during the scan | Error toast "Can't reach the server at <address>. Check the connection and try again." | The button reads **Retry** [`retry`]; the last result stays saved. |
+| Server unreachable during the scan | Error toast "Can't reach the server at <address>. Check the connection and try again." | The button reads **Retry** [`retry`]; the last result stays saved, hidden until a scan works (the Scan step shows as not done, Download disabled). |
 | Logged out / session expired | Upstream's own: the app returns to its login page, as anywhere else in the app. | — |
 | Only "selected photos" allowed | Orange box: "Immich² needs access to all photos and videos to compare this phone with the server. With access to selected photos only, it would list photos that are already here." | Nothing starts; the button is **Grant permission** [`grant_permission`] (Android asks to allow all). Opening the page with access cut since the last scan shows this box instead of the old result. |
 | No photo access at all | Upstream's own behaviour (it asks after login). | — |

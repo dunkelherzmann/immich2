@@ -65,6 +65,10 @@ class ServerToPhoneState {
 
   bool get isScanning => phase != ScanPhase.idle;
   bool get hasResult => missing != null;
+
+  /// The page shows the result only while the last scan worked; after a failed one it is kept (shown again once a scan
+  /// works) and the Scan step offers Retry (spec §3.7, mockup frame 14).
+  bool get showsResult => hasResult && !lastScanFailed;
   int get totalBytes => missing?.fold<int>(0, (sum, a) => sum + (a.fileSize ?? 0)) ?? 0;
 
   ServerToPhoneState copyWith({
