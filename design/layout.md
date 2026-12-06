@@ -101,8 +101,8 @@ New (`immich2_` keys), each with its nearest upstream string:
 | Not included: trash, locked folder, partners, others' shared albums, external libraries. | `cleanup_icloud_shared_albums_excluded` (iOS note in the same step) |
 | A photo in several albums is saved once, in the first one. | none |
 | Photos on a missing SD card or only in the cloud are listed as missing. | none |
-| Syncing with the server · Reading this phone's gallery · Fingerprinting: {done} of {total} (one centred line at a time under the spinner) | `hashing`: Hashing |
-| Found {count} assets ({size}) / Found {count} assets | `cleanup_found_assets_with_size`: Found {count} backed up assets ({size}) |
+| Syncing with the server · Reading this phone's gallery · Fingerprinting: {done} of {all} (one centred line at a time under the spinner) | `hashing`: Hashing |
+| Found {count} assets ({space}) / Found {count} assets | `cleanup_found_assets_with_size`: Found {count} backed up assets ({size}) |
 | Open the list, select the photos and videos you want and tap Download. | `cleanup_step3_description` |
 | Not on this phone ({count}) | `cleanup_preview_title`: Assets to remove ({count}) |
 | {count} downloaded to DCIM/Immich2, in {albums} albums | `download_complete`: Download complete |

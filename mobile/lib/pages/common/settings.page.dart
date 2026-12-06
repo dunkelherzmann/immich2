@@ -5,6 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/data/store.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
+import 'package:immich_mobile/immich2/server_to_phone/server_to_phone_settings.dart';
 import 'package:immich_mobile/providers/auth.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/widgets/settings/advanced_settings.dart';
@@ -25,6 +26,7 @@ enum SettingSection {
   assetViewer(Icons.image_outlined),
   backup(Icons.cloud_upload_outlined),
   freeUpSpace(Icons.cleaning_services_outlined),
+  serverToPhone(Icons.cloud_download_outlined), // Immich²
   languages(Icons.language),
   networking(Icons.wifi),
   notifications(Icons.notifications_none_rounded),
@@ -40,6 +42,7 @@ enum SettingSection {
     SettingSection.assetViewer => t.asset_viewer_settings_title,
     SettingSection.backup => t.backup,
     SettingSection.freeUpSpace => t.free_up_space,
+    SettingSection.serverToPhone => t.immich2_server_to_phone,
     SettingSection.languages => t.language,
     SettingSection.networking => t.networking_settings,
     SettingSection.notifications => t.notifications,
@@ -54,6 +57,7 @@ enum SettingSection {
     SettingSection.assetViewer => t.asset_viewer_settings_subtitle,
     SettingSection.backup => t.backup_settings_subtitle,
     SettingSection.freeUpSpace => t.free_up_space_settings_subtitle,
+    SettingSection.serverToPhone => t.immich2_server_to_phone_subtitle,
     SettingSection.languages => t.setting_languages_subtitle,
     SettingSection.networking => t.networking_subtitle,
     SettingSection.notifications => t.setting_notifications_subtitle,
@@ -68,6 +72,7 @@ enum SettingSection {
     SettingSection.assetViewer => const AssetViewerSettings(),
     SettingSection.backup => const BackupSettings(),
     SettingSection.freeUpSpace => const FreeUpSpaceSettings(),
+    SettingSection.serverToPhone => const ServerToPhoneSettings(),
     SettingSection.languages => const LanguageSettings(),
     SettingSection.networking => const NetworkingSettings(),
     SettingSection.notifications => const NotificationSetting(),

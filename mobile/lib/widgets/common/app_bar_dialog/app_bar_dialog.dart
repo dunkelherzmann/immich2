@@ -109,6 +109,15 @@ class ImmichAppBarDialog extends HookConsumerWidget {
       );
     }
 
+    // Immich²: Server → phone, right after Free Up Space.
+    ListTile buildServerToPhoneButton() {
+      return buildActionButton(
+        Icons.cloud_download_outlined,
+        context.t.immich2_server_to_phone,
+        () => context.pushRoute(SettingsSubRoute(section: SettingSection.serverToPhone)),
+      );
+    }
+
     ListTile buildAppLogButton() {
       return buildActionButton(
         Icons.assignment_outlined,
@@ -299,6 +308,7 @@ class ImmichAppBarDialog extends HookConsumerWidget {
                 if (isReadonlyModeEnabled) buildReadonlyMessage(),
                 buildAppLogButton(),
                 buildFreeUpSpaceButton(),
+                buildServerToPhoneButton(),
                 buildSettingButton(),
                 buildSignOutButton(),
                 buildFooter(),

@@ -28,6 +28,7 @@ APP_KEYS = [
     "backup_controller_page_background_battery_info_message",
     "cleanup_confirm_description",
     "cleanup_step4_summary",
+    "immich2_limited_access",
     "immich_logo",
     "location_permission_content",
     "manage_media_access_subtitle",
