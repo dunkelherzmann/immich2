@@ -65,9 +65,11 @@ class _ServerToPhoneSettingsState extends ConsumerState<ServerToPhoneSettings> {
       case ScanOutcome.done:
       case ScanOutcome.cancelled:
       case ScanOutcome.noFullAccess:
-        break;
+        setState(() => _currentStep = null);
+        return;
     }
-    setState(() => _currentStep = null);
+    // The Scan step stays open with Retry, also over an earlier result (spec §3.7).
+    setState(() => _currentStep = _scanStep);
   }
 
   String _serverAddress() {

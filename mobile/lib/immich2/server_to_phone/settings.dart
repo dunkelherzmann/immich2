@@ -14,6 +14,7 @@ final immich2ServerToPhoneSettingsProvider = Provider<Immich2ServerToPhoneSettin
 class Immich2ServerToPhoneSettings {
   static const includeArchivedKey = 'immich2IncludeArchived';
   static const lastScanAtKey = 'immich2LastScanAt';
+  static const lastUnreadableKey = 'immich2LastUnreadable';
 
   final Drift _db;
 
@@ -31,6 +32,12 @@ class Immich2ServerToPhoneSettings {
   }
 
   Future<void> setLastScanAt(DateTime value) => _write(lastScanAtKey, value.toUtc().toIso8601String());
+
+  /// How many phone photos the last scan could not read; they stay without a fingerprint, so a later count of the
+  /// photos without one tells them apart from photos taken since.
+  Future<int> lastUnreadable() async => int.tryParse(await _read(lastUnreadableKey) ?? '') ?? 0;
+
+  Future<void> setLastUnreadable(int value) => _write(lastUnreadableKey, value > 0 ? '$value' : null);
 
   Future<String?> _read(String key) async {
     final row = await (_db.select(_db.settingsEntity)..where((r) => r.key.equals(key))).getSingleOrNull();

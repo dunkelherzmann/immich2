@@ -140,8 +140,9 @@ class ServerToPhoneNotifier extends AutoDisposeNotifier<ServerToPhoneState> {
       final limited = status == DevicePermissionStatus.limited;
       state = state.copyWith(loaded: true, includeArchived: includeArchived, needsFullAccess: limited);
       if (scannedAt != null && !limited) {
-        final unhashed = await ref.read(immich2MissingAssetsRepositoryProvider).countUnhashedLocal();
-        await _loadResult(scannedAt: scannedAt, unreadable: 0, unhashed: unhashed);
+        final withoutFingerprint = await ref.read(immich2MissingAssetsRepositoryProvider).countUnhashedLocal();
+        final unreadable = (await _settings.lastUnreadable()).clamp(0, withoutFingerprint);
+        await _loadResult(scannedAt: scannedAt, unreadable: unreadable, unhashed: withoutFingerprint - unreadable);
       }
     } catch (e, s) {
       _log.warning('Could not restore the last result', e, s);
@@ -218,12 +219,14 @@ class ServerToPhoneNotifier extends AutoDisposeNotifier<ServerToPhoneState> {
       }
 
       final unhashed = await ref.read(immich2MissingAssetsRepositoryProvider).countUnhashedLocal();
+      final unreadable = finished ? unhashed : _hashFailed;
       final now = DateTime.now();
       await _loadResult(
         scannedAt: now,
-        unreadable: finished ? unhashed : _hashFailed,
+        unreadable: unreadable,
         unhashed: finished ? 0 : (unhashed - _hashFailed).clamp(0, unhashed),
       );
+      await _settings.setLastUnreadable(unreadable);
       await _settings.setLastScanAt(now);
       if (!_disposed) {
         state = state.copyWith(phase: ScanPhase.idle, lastScanFailed: false);

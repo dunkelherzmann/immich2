@@ -230,6 +230,25 @@ void main() {
     expect(read().unhashed, 0);
   });
 
+  test('unreadable phone photos are still reported as unreadable when the page opens again', () async {
+    var notifier = await open();
+    await ctx.newLocalAsset(checksumOption: const Option.none());
+    await ctx.newLocalAsset(checksumOption: const Option.none());
+    await own(checksum: 'a');
+    await scanAndFinish(notifier, failed: 2);
+    await ctx.newLocalAsset(checksumOption: const Option.none()); // a photo taken since
+
+    container.dispose();
+    container = makeContainer();
+    notifier = await open();
+    for (var i = 0; i < 50 && !read().hasResult; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+
+    expect(read().unreadable, 2);
+    expect(read().unhashed, 1);
+  });
+
   test('cancelling while fingerprinting stops the hasher and shows the result with what is left', () async {
     final notifier = await open();
     await ctx.newLocalAsset(checksumOption: const Option.none());
@@ -302,9 +321,13 @@ void main() {
     final settings = Immich2ServerToPhoneSettings(ctx.db);
     await settings.setIncludeArchived(true);
     await settings.setLastScanAt(DateTime.utc(2026, 12, 6));
+    await settings.setLastUnreadable(3);
 
     final rows = await ctx.db.select(ctx.db.settingsEntity).get();
-    expect(rows.map((r) => r.key), containsAll(['immich2IncludeArchived', 'immich2LastScanAt']));
+    expect(
+      rows.map((r) => r.key),
+      containsAll(['immich2IncludeArchived', 'immich2LastScanAt', 'immich2LastUnreadable']),
+    );
     final repository = await SettingsRepository.ensureInitialized(ctx.db);
     expect(repository.appConfig, defaultConfig);
     await SettingsRepository.reset();
@@ -312,5 +335,6 @@ void main() {
     await settings.setIncludeArchived(false);
     expect(await settings.includeArchived(), isFalse);
     expect(await settings.lastScanAt(), DateTime.utc(2026, 12, 6));
+    expect(await settings.lastUnreadable(), 3);
   });
 }
