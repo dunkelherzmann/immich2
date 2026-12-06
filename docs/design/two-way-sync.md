@@ -52,7 +52,7 @@ New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upst
 | Query | `immich2/server_to_phone/missing_assets.drift` + repository | §3's query over the drift tables (no network) |
 | Hashing | `immich2/server_to_phone/hash_all.service.dart` | Hashes the local assets that have no checksum yet, in every device album (§3) |
 | Download | `immich2/server_to_phone/download.service.dart` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5) |
-| Settings | `immich2/server_to_phone/settings.dart` | Include archived, keep server albums: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
+| Settings | `immich2/server_to_phone/settings.dart` | Include archived: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
 | Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3, Herbert's rule); mockup in `design/` |
 
 Upstream files touched (each a one-line hook):
@@ -114,9 +114,14 @@ Upstream files touched (each a one-line hook):
 - **MediaStore**, through photo_manager's `saveImageWithPath` / `saveVideo` (as upstream's download), with
   `relativePath` = `DCIM/Immich2` by default (a plain folder name without the "²", which some file managers and
   computers show badly). It shows in the phone's gallery as the album "Immich2".
-- **Optional "keep server albums"**: assets that belong to server albums can go to `DCIM/Immich2/<album name>` (one
-  folder per album, the first album when an asset is in several; names cleaned of `/` and other characters MediaStore
-  refuses).
+- **Server albums recreated** (always, Herbert's request): an asset in a server album goes to
+  `DCIM/Immich2/<album name>`; one in no album to `DCIM/Immich2`. The album comes from `RemoteAlbumAssetEntity` joined
+  to `RemoteAlbumEntity` for the asset's own albums (owned or shared with the user); with several, the first by
+  `RemoteAlbumEntity.createdAt` (stable across checks), saved once. Folder names: characters MediaStore or FAT refuse
+  (`/ \ : * ? " < > |` and control characters) become `_`, leading dots and trailing spaces/dots are removed, an empty
+  result becomes "Album"; two albums whose cleaned names match (case-insensitively, as FAT compares) get " (2)", " (3)"
+  in `createdAt` order. The mapping album id → folder is stored, so a renamed server album keeps its folder for items
+  already downloaded and new downloads follow the new name. Assets already on the phone are never moved.
 - The **original** is downloaded (`edited=false`): its bytes match the server's checksum, which is what links it to the
   server asset and keeps it from being uploaded again. For an edited asset the screen says the original is downloaded.
 - The **taken date** is passed as `creationDate` (`fileCreatedAt`), so the gallery sorts it where it belongs, not at
@@ -143,8 +148,8 @@ Backup uploads a local asset only when **no remote asset owned by the user has t
 (`backup.repository.dart:82-114`). A downloaded original of the user's own asset has, after §5's hashing, exactly the
 server's checksum, so:
 
-- if `DCIM/Immich2` is not a backup album, it is never a candidate at all;
-- if the user does select it for backup, every file in it matches a remote checksum and is skipped; even if one slipped
+- if no `DCIM/Immich2` album (nor an album folder under it) is a backup album, the copies are never candidates;
+- if the user does select one for backup, every file in it matches a remote checksum and is skipped; even if one slipped
   through, the server refuses a duplicate checksum for the same owner (`asset.repository.ts:681-693`).
 
 That holds only because of two rules above: **originals only** (`edited=false`) and **own assets only** (partners'

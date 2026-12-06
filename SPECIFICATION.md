@@ -74,8 +74,8 @@ Laid out like Free Up Space's page: an app bar with back and the title, then:
    you choose to this phone's gallery. Your copies on the server stay as they are."
 2. **Notes**, as plain text under it, the way Free Up Space shows its own (*new*, one line each): what is left out
    (§3.3), and that the first scan fingerprints every photo on the phone and can take some minutes.
-3. **Options**, as upstream's switch tiles: "Include archived" [`include_archived`], off by default; "Keep server
-   albums" (*new*), off: put each item in a folder named after its server album.
+3. **Option**, as upstream's switch tile: "Include archived" [`include_archived`], off by default. That is the only
+   choice: where downloads go is fixed (§3.5).
 4. **Scan** [`scan`] button. While it runs: "Scanning" [`scanning`] with a progress line per step and "Cancel"
    [`cancel`] (§3.3).
 5. **Result**: "Found 134 assets (2.3 GB)" (*new*, upstream's "Found … backed up assets" says the opposite), then the
@@ -119,15 +119,26 @@ The page keeps the last result and when it was taken, so it opens on it next tim
 **Download** saves the chosen items into the phone's gallery, through upstream's own download (the same one as the
 viewer's "Download" [`download`]):
 
-- **Where:** the folder `DCIM/Immich2`, which the phone's gallery shows as the album "Immich2". With **Keep server
-  albums** on, an item in a server album goes to `DCIM/Immich2/<album name>` (the first album when it is in several).
+- **Where (Herbert: "immich2 should recreate the albums on the server in the phone"):** each downloaded item that
+  belongs to a server album is saved into a phone album of the same name: the folder `DCIM/Immich2/<album name>`,
+  which the phone's gallery shows as that album. Items in no server album go to `DCIM/Immich2` itself (Herbert:
+  "using DCIM/Immich2 for photos and videos with no album is fine"), shown as the album "Immich2".
+  - An item in several server albums is saved **once**, in its first album (the oldest of them, by when it was made on the server),
+    with no duplicate copies. The notes (§3.2) say so (*new*): "A photo in several albums is saved once, in the first
+    one."
+  - Photos already on the phone are never moved or copied into album folders: only downloads land there.
+  - Album names that aren't valid folder names are made safe (characters Android refuses, such as `/`, replaced;
+    leading dots and trailing spaces removed; an empty result becomes "Album"), and two server albums with the same
+    name get a suffix: `Trip`, `Trip (2)`.
+  - **Commander defaults Herbert can change:** first album only (not a copy per album), no moving of photos already
+    on the phone, and the folder-name rules above.
 - **What:** the original file, byte for byte [`download_original`]. For a photo edited on the server, the original
   (unedited) file is downloaded. A live photo downloads its still and its video.
 - **Date:** the copy keeps the photo's taken date, so the phone's gallery sorts it where it belongs.
 - **Checked:** each saved file's fingerprint is compared with the server's. A match shows it in the timeline as one
   photo that is both on the server and on the phone, and removes it from the list.
 - **Never uploaded again:** the copies match the server's fingerprints, so backup skips them, even when the
-  `DCIM/Immich2` album is selected for backup.
+  `DCIM/Immich2` albums are selected for backup.
 
 **Progress** uses upstream's download words and notification: "Downloading" [`downloading`], "Download paused"
 [`download_paused`], "Waiting to retry" [`download_waiting_to_retry`], "Download complete" [`download_complete`],
@@ -135,12 +146,12 @@ viewer's "Download" [`download`]):
 [`retry`]. It goes on with the app in the background or closed. Cancel stops what is left; what is already downloaded
 stays.
 
-**When it's done:** "24 downloaded to DCIM/Immich2" (*new*). The way back is the phone's own gallery: the copies are
+**When it's done:** "24 downloaded to DCIM/Immich2, in 3 albums" (*new*). The way back is the phone's own gallery: the copies are
 ordinary photos there and can be deleted like any other; the server is never touched.
 
 ### 3.6 Choices
 
-Only the two switch tiles on the page (§3.2): **Include archived** and **Keep server albums**. Downloads follow
+Only the switch tile on the page (§3.2): **Include archived**. Where downloads go is fixed (§3.5). Downloads follow
 upstream's own download, which has no Wi-Fi, charging or folder choices, so Server → phone has none either. Backup's
 Wi-Fi and charging settings are separate and unchanged.
 
