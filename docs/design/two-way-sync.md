@@ -95,8 +95,9 @@ class Immich2HashAllService {
 
 - `hashAll()` emits `processed: 0` first, then after each batch (512 files), and a last event with `isDone`.
   Cancelling the subscription stops it (the native hasher is cancelled too); what was hashed stays saved. `failed`
-  counts files the phone lists but can't read (they keep no checksum and are retried on the next scan). A native error
-  other than a cancel ends the stream with that error.
+  counts files the phone lists but can't read (they keep no checksum and are retried on the next scan). If the system
+  stops the native hasher (another cancel), the stream closes without an `isDone` event; `countUnhashedLocal()` says
+  what is left. Any other native error ends the stream with that error.
 - The scan is: upstream's remote and local sync, then `hashAll()`, then `getMissing(currentUser.id, includeArchived:)`
   and `countUnhashedLocal()` (more than 0 → spec §3.7's "not fingerprinted yet / couldn't be read" box).
 - Neither touches `backupSelection` or any backup table.
@@ -205,7 +206,9 @@ assets would not match "owned by the user"). With both, the feature needs no cha
 "downloaded, don't upload" ids. If the server copy is later deleted, the phone copy becomes an ordinary local photo and
 backup treats it as new, as it would any other photo (the same as upstream's own download).
 
-## 7. Tests (when it is built)
+## 7. Tests
+
+The first two are in `mobile/test/medium/immich2/` (`missing_assets_repository_test.dart`, `hash_all_service_test.dart`).
 
 - Unit: the missing-assets query against a drift test database (checksum match, renamed file, same name/different
   checksum, trashed, archived, hidden motion part, locked, external library, partner asset, unhashed local assets).
