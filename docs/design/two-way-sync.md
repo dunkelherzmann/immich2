@@ -51,15 +51,15 @@ New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upst
 | Model | `immich2/server_to_phone/missing_asset.model.dart` | A remote asset missing on the phone: id, checksum, name, type, size, taken date, album names, live-photo id |
 | Query | `immich2/server_to_phone/missing_assets.drift` + repository | §3's query over the drift tables (no network) |
 | Hashing | `immich2/server_to_phone/hash_all.service.dart` | Hashes the local assets that have no checksum yet, in every device album (§3) |
-| Download | `immich2/server_to_phone/download.service.dart` | Queue, Wi-Fi/charging rules, saving into MediaStore, verification (§4, §5) |
-| Settings | `immich2/server_to_phone/settings.dart` | Wi-Fi only, charging only, folder, include archived: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
-| Screen | `immich2/server_to_phone/server_to_phone.page.dart` (`@RoutePage()`) and widgets | The screen in `SPECIFICATION.md` §3, mockup in `design/` |
+| Download | `immich2/server_to_phone/download.service.dart` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5) |
+| Settings | `immich2/server_to_phone/settings.dart` | Include archived, keep server albums: stored like upstream's `SettingsKey` entries (`domain/models/settings_key.dart`, `domain/models/config/app_config.dart`) under `immich2*` keys |
+| Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3, Herbert's rule); mockup in `design/` |
 
 Upstream files touched (each a one-line hook):
 
-- `routing/router.dart:~192`: register `ServerToPhoneRoute` with `_authGuard, _duplicateGuard`.
+- `pages/common/settings.page.dart` (`SettingSection`, beside `freeUpSpace`): a `serverToPhone` section, its title,
+  subtitle, icon and page, so it opens like Free Up Space through upstream's settings sub-page route.
 - `widgets/common/app_bar_dialog/app_bar_dialog.dart` (beside "Free up space", `:96-102`): the "Server → phone" entry.
-- `pages/backup/backup.page.dart:136-150`: a card "Server → phone" under the backup cards.
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys (other languages fall back to English until translated).
 
@@ -113,7 +113,7 @@ Upstream files touched (each a one-line hook):
 
 - **MediaStore**, through photo_manager's `saveImageWithPath` / `saveVideo` (as upstream's download), with
   `relativePath` = `DCIM/Immich2` by default (a plain folder name without the "²", which some file managers and
-  computers show badly; changeable in the screen's settings). It shows in the phone's gallery as the album "Immich2".
+  computers show badly). It shows in the phone's gallery as the album "Immich2".
 - **Optional "keep server albums"**: assets that belong to server albums can go to `DCIM/Immich2/<album name>` (one
   folder per album, the first album when an asset is in several; names cleaned of `/` and other characters MediaStore
   refuses).
@@ -123,8 +123,8 @@ Upstream files touched (each a one-line hook):
   "today" (upstream's single download does not, `download.service.dart:79-116`).
 - Transport: `background_downloader` like upstream (`download.repository.dart`), with its own task group
   `immich2_server_to_phone`; it resumes, retries, and posts the Android progress notification ("Immich²: downloading 3
-  of 120"). "Wi-Fi only" maps to the task's `requiresWiFi`. "Only while charging" is ours: the queue holds tasks until
-  the battery reports charging (a small native battery-state call; background_downloader has no charging rule).
+  of 120"). Like upstream's own download it has no Wi-Fi or charging rule (Herbert's rule: no settings upstream
+  lacks).
 - Live photos on Android: the still and the motion video are saved as two files (upstream's Android download keeps
   only the still).
 

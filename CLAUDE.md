@@ -6,6 +6,17 @@ server's photos and videos missing from the phone and downloads the chosen ones.
 How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The study of the official app (W1's lane):
 `docs/study/`.
 
+## Herbert's rule: upstream's UI and wording
+
+*"No☰, immich2 should be an immich clone + server to phone sync, keep original ui and original wording"* (2026-12-06).
+
+- Every screen, layout, icon and string stays upstream's. The only change to them is the name, **Immich²** (below).
+- New things (Server → phone and anything later) go where the official app keeps the same kind of thing, are built
+  from upstream's own widgets, and use upstream's own strings (`i18n/en.json` keys) wherever one exists; new
+  `immich2_` keys only for what upstream has no words for.
+- No ☰ or ⋮ menu, settings or options of Immich²'s own beyond what the feature needs and upstream has a kind of.
+  Herbert's general phone ☰ rule does not apply to this app.
+
 ## The repo
 
 - **Local only.** `~/Projects/immich2` is a shallow clone of the `v3.4.2` tag (b6b4b80) on local branch `main`;
