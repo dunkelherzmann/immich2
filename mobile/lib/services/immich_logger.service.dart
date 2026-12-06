@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:immich_mobile/constants/immich2.dart';
 import 'package:immich_mobile/data/db/logger/database.dart';
 import 'package:immich_mobile/data/db/main/database.dart';
 import 'package:immich_mobile/domain/models/log.model.dart';
@@ -41,7 +42,7 @@ abstract final class ImmichLogger {
   static Future<void> shareLogs(BuildContext context, {String? startupError}) async {
     final tempDir = await getTemporaryDirectory();
     final dateTime = DateTime.now().toIso8601String();
-    final filePath = '${tempDir.path}/Immich_log_$dateTime.log';
+    final filePath = '${tempDir.path}/Immich2_log_$dateTime.log';
     final logFile = await File(filePath).create();
     final io = logFile.openWrite();
     try {
@@ -69,7 +70,7 @@ abstract final class ImmichLogger {
     // Share file
     await Share.shareXFiles(
       [XFile(filePath)],
-      subject: "Immich logs $dateTime",
+      subject: "$kAppName logs $dateTime",
       sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size,
     ).then((value) => logFile.delete());
   }

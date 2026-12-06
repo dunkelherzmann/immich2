@@ -4,6 +4,7 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' hide Store;
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:immich_mobile/constants/immich2.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/models/server_info/server_disk_info.model.dart';
@@ -19,6 +20,7 @@ import 'package:immich_mobile/utils/bytes_units.dart';
 import 'package:immich_mobile/widgets/common/app_bar_dialog/app_bar_profile_info.dart';
 import 'package:immich_mobile/widgets/common/app_bar_dialog/app_bar_server_info.dart';
 import 'package:immich_mobile/widgets/common/confirm_dialog.dart';
+import 'package:immich_mobile/widgets/common/immich2_mark.dart';
 import 'package:immich_mobile/widgets/common/immich_logo.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -57,9 +59,16 @@ class ImmichAppBarDialog extends HookConsumerWidget {
               alignment: Alignment.center,
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 4),
-                child: Image.asset(
-                  context.isDarkTheme ? 'assets/immich-text-dark.png' : 'assets/immich-text-light.png',
-                  height: 16,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Image.asset(
+                      context.isDarkTheme ? 'assets/immich-text-dark.png' : 'assets/immich-text-light.png',
+                      height: 16,
+                    ),
+                    const Immich2Mark(height: 11),
+                  ],
                 ),
               ),
             ),
@@ -221,6 +230,7 @@ class ImmichAppBarDialog extends HookConsumerWidget {
                     child: ImmichLogo(size: 40),
                   ),
                   applicationVersion: packageInfo.version,
+                  applicationLegalese: kAppLegalese,
                 );
               },
               child: Text(context.t.licenses, style: context.textTheme.bodySmall),

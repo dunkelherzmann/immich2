@@ -1,0 +1,78 @@
+# Immich² (immich2): notes for agents
+
+Immich² is Herbert's Android spin of the Immich mobile app (upstream v3.4.2, AGPL-3.0). It does everything the
+official app does, with the phone-to-server backup unchanged, and adds a "server → phone" check that lists the
+server's photos and videos missing from the phone and downloads the chosen ones. What it does: `SPECIFICATION.md`.
+How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The study of the official app (W1's lane):
+`docs/study/`.
+
+## The repo
+
+- **Local only.** `~/Projects/immich2` is a shallow clone of the `v3.4.2` tag (b6b4b80) on local branch `main`;
+  remote `upstream` is fetch-only (push disabled). No GitHub repo, no PRs: each branch is rebased on local `main` and
+  merged with `git merge --ff-only` from `~/Projects/immich2`, in the merge order of
+  `~/Library/Application Support/agent-queue/immich2.md`.
+- **Licence:** AGPL-3.0, like upstream. Keep upstream's copyright, `LICENSE` and the credit on the licences page
+  (`mobile/lib/constants/immich2.dart`, `kAppLegalese`).
+- **Android only.** The iOS project, `web/`, `server/`, `machine-learning/` and `docs/` (Docusaurus) are upstream's,
+  kept unchanged for reference and easy rebases onto later upstream tags.
+- **Keep the diff against upstream small:** new code in new files (`immich2` in their names) where possible; edits to
+  upstream files only where a hook is needed, each one listed in `docs/design/two-way-sync.md`.
+  Some upstream files have CRLF line endings (`mobile/lib/main.dart`): an edit that saves them as LF turns the whole
+  file into diff; keep their endings (`git diff --stat main` shows it).
+
+## The name
+
+The app calls itself **Immich²** (small squared 2, U+00B2) wherever it shows its own name: launcher label
+(`resValue app_name` in `mobile/android/app/build.gradle`), window title (`kAppName`), the "²" after upstream's
+wordmark images (`Immich2Mark`), licences page, notifications, share subjects, widgets and every translation. Folder,
+package, file and script names use `immich2`. **"Immich" alone means the server or the upstream project** ("Immich
+server", "Buy Immich", "My Immich", the `immich://` scheme) and stays.
+
+- Translations: upstream's `i18n/*.json` stay untouched. `scripts/immich2_name.py i18n` writes a renamed copy to
+  `mobile/build/i18n-immich2/` at codegen time, renaming only the keys in `APP_KEYS` (the app on the phone), with the
+  name's spellings in other scripts in `TRANSLITERATIONS`. A key the app uses that names Immich must be in `APP_KEYS`
+  or `SERVER_KEYS`, or the check fails.
+- `scripts/immich2_name.py check` (part of `scripts/check.sh`) fails when any user-facing string in the Dart, Kotlin or
+  Android resources, or any `APP_KEYS` translation in any language, still names the app "Immich" alone.
+- Application ID `com.herbertcisneros.immich2` (debug builds add upstream's `.debug` suffix), so it installs beside
+  the official app (`app.alextran.immich`). The Kotlin namespace stays `app.alextran.immich` (upstream's sources).
+
+## Build and test
+
+```bash
+scripts/build-android.sh            # codegen when missing, name check, debug APK (under the "mac" slot)
+scripts/build-android.sh --codegen  # regenerate everything first (after i18n, drift, pigeon or route changes)
+scripts/check.sh                    # name check + upstream's mobile unit tests (flutter test, under the "mac" slot)
+scripts/check.sh --quick            # name check only
+```
+
+- Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `mobile/mise.toml`) in `~/.local/share/flutter/3.47.2`;
+  JDK 21 from Homebrew (`openjdk@21`); the Mac's Android SDK in `~/Library/Android/sdk` (shared with Herb's Download
+  Manager: never change its packages or AVDs); Rust from rustup (channel pinned by
+  `native/crates/native_core_ffi/rust-toolchain.toml`, built by the `native_core` build hook). No mise needed.
+- Generated code (OpenAPI client in `mobile/generated/`, drift, freezed, router, pigeon, translations in
+  `mobile/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
+- **Slots:** heavy runs take the Mac's `mac` slot and the emulator the `emulator` slot, through
+  `~/.agents/library/herberts-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
+  `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
+- Emulator: AVD `immich2-test` (Android 36, Google APIs, arm64), headless, started under the `emulator` slot.
+- **Test data only:** a local test server with test accounts and free test media. Never Herbert's own Immich server,
+  account or library.
+- Test servers (test accounts and test media only):
+  - **Immich² test server**: Immich v3.4.2 in Colima (`colima start`, then `docker-compose up -d` in
+    `~/.local/share/immich2-test-server/`, outside the repo; machine learning left out). It listens on
+    **127.0.0.1:2284** (the emulator reaches it at `http://10.0.2.2:2284`). Test account: email
+    `test@immich2.test`, password in `~/.local/share/immich2-test-server/test-account.env` (never copied into the repo
+    or a message); test pictures in `media/` there.
+  - **Linux test server** (Gallery Syncher's, `IMMICH_TEST_URL` in `~/Projects/gallery-syncher/scripts/hosts.env`):
+    192.168.1.241:2283, reached from the Mac or the emulator only through a relay on 127.0.0.1:2283 when a session
+    runs one. Its accounts are Gallery Syncher's: don't create or change accounts there.
+
+## Lanes (while the pool works on it)
+
+- W1 (study) writes only `docs/study/`; W2 (source and server) owns the rest of this phase: `scripts/`,
+  `docs/design/`, `SPECIFICATION.md`, `enhancements.md`, `bugs.md`, this file. Features are built one per worktree
+  after Herbert approves the spec and the mockup in `design/`.
+- Trackers: every request of Herbert's at the end of `enhancements.md`, every bug at the end of `bugs.md`, never
+  reordered, ticked in the change that ships it.

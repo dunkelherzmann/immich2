@@ -108,7 +108,7 @@ class ImageDownloadWorker(
             glanceId,
             "",
             "",
-            "immich://",
+            "immich2://",
             WidgetState.LOG_IN
           )
         }
