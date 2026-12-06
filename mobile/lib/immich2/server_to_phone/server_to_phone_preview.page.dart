@@ -13,7 +13,7 @@ import 'package:immich_mobile/domain/models/timeline.model.dart';
 import 'package:immich_mobile/domain/services/timeline.service.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
-import 'package:immich_mobile/immich2/server_to_phone/download_stub.dart';
+import 'package:immich_mobile/immich2/server_to_phone/download.service.dart';
 import 'package:immich_mobile/immich2/server_to_phone/server_to_phone.provider.dart';
 import 'package:immich_mobile/presentation/actions/action.dart';
 import 'package:immich_mobile/presentation/actions/action.widget.dart';

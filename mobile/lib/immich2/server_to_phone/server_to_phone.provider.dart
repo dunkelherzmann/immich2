@@ -7,7 +7,7 @@ import 'package:immich_mobile/constants/enums.dart';
 import 'package:immich_mobile/data/db/main/database.dart';
 import 'package:immich_mobile/data/db/main/table/remote/asset.dart';
 import 'package:immich_mobile/domain/models/asset/base_asset.model.dart';
-import 'package:immich_mobile/immich2/server_to_phone/download_stub.dart';
+import 'package:immich_mobile/immich2/server_to_phone/download.service.dart';
 import 'package:immich_mobile/immich2/server_to_phone/hash_all.service.dart';
 import 'package:immich_mobile/immich2/server_to_phone/missing_asset.model.dart';
 import 'package:immich_mobile/immich2/server_to_phone/missing_assets.repository.dart';
