@@ -1,0 +1,1 @@
+- [x] 2026-12-07 (Android): **A release APK signed with Immich²'s own key.** Only a debug APK existed. `scripts/build-android.sh --release` makes an arm64 release APK, `com.herbertcisneros.immich2` version 3.4.2-immich2, signed with a key kept outside the repo (`docs/design/release.md`).
