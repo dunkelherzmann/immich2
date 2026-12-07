@@ -21,7 +21,7 @@ export IMMICH2_ROOT
 SLOT="$HOME/.agents/library/herberts-preferences/scripts/slot.py"
 
 # heavy GB WHO -- COMMAND...: runs a heavy command under the Mac's "mac" slot. On Linux it just runs: scripts/linux.sh
-# already holds the Mac's "linux" slot for the whole run.
+# holds the Mac's slots for the whole run ("linux", or "emulator-linux" for emulator runs).
 heavy() {
   local gb=$1 who=$2
   shift 3

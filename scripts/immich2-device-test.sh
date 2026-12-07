@@ -22,7 +22,8 @@ set -a
 set +a
 pkg=com.herbertcisneros.immich2.debug
 # WHO COMMAND...: Gradle and flutter test under the Mac's "mac" slot (env.sh's heavy() would skip it: emulator.sh's
-# SLOT_HELD is set here); on Linux scripts/linux.sh already holds the "linux" slot.
+# SLOT_HELD is set here); on Linux they just run, beside other projects' builds, as HDM's emulator runs do
+# (scripts/linux.sh holds "emulator-linux" and "immich2-linux" there, not "linux").
 build_slot() {
   local who=$1
   shift

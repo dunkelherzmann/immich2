@@ -65,7 +65,8 @@ scripts/emulator-stop-test.sh                     # a killed emulator run keeps 
 - **Builds and tests go to the Linux worker** (`scripts/linux.sh`, under the Mac's `linux` slot): it ships this
   checkout as it is (HEAD as a git bundle, uncommitted changes, new files) to `~/Projects/immich2` there (upstream's
   v3.4.2 tag plus our commits) through Master Control and runs the script there. Emulator runs work there too
-  (`emulator.sh`, `immich2-device-test.sh`: linux.sh first takes the Mac's `emulator-linux` slot, shared with HDM).
+  (`emulator.sh`, `immich2-device-test.sh`: linux.sh takes the Mac's `emulator-linux` slot, shared with HDM, and
+  leaves `linux` free for other projects' builds, as HDM's emulator runs do).
 - **Stop the emulator only through `emulator.sh`** (end its command, or stop its task): it flushes the phone's disk
   first. Killing the emulator process loses the phone's last seconds of writes, an Immich sync step the server already
   counts as received among them, and that step is never sent again.
@@ -78,7 +79,8 @@ scripts/emulator-stop-test.sh                     # a killed emulator run keeps 
 - Generated code (OpenAPI client in `mobile/generated/`, drift, freezed, router, pigeon, translations in
   `mobile/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
 - **Slots:** heavy runs take the Mac's `mac` slot, Linux runs the `linux` slot, the Mac's emulator the `emulator` slot and
-  Linux's emulator `emulator-linux` (before `linux`), through
+  Linux's emulator `emulator-linux` (in place of `linux`); every Linux run also takes `immich2-linux` (after
+  `emulator-linux`, before `linux`), since each one replaces the one checkout there. All through
   `~/.agents/library/herberts-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
 - Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM and

@@ -7,8 +7,10 @@
 #   scripts/linux.sh scripts/build-android.sh [--codegen]  debug APK on Linux
 #   scripts/linux.sh --get-apk scripts/build-android.sh    …and copy it to mobile/build/app-debug-linux.apk here
 #   scripts/linux.sh scripts/immich2-device-test.sh       the emulator test on Linux's x86_64 emulator and test server
-# Holds the Mac's "linux" slot for the whole run (and first "emulator-linux", which HDM's runs there share, for the
-# scripts that start the emulator) and exits with the script's status; its full log is copied to
+# Slots, taken in this order and held for the whole run: "emulator-linux" (shared with HDM's runs there) for the scripts
+# that start the emulator; "immich2-linux", since every run here replaces the one checkout there; and "linux", the
+# worker's build slot, for every other script. Emulator runs leave "linux" free, like HDM's: one held it 20+ minutes
+# with three other projects' checks waiting (2026-12-07). Exits with the script's status; its full log is copied to
 # mobile/build/linux-run.log here. Toolchain there (scripts/env.sh): Flutter 3.47.2 in ~/.local/share/flutter,
 # OpenJDK 21, the Android SDK in ~/Android/Sdk, Rust from rustup (rust-toolchain.toml's channel).
 set -euo pipefail
@@ -33,7 +35,11 @@ case "$1" in
         "$0" ${get_apk:+--get-apk} "$@"
     fi ;;
 esac
-if [ -z "${SLOT_HELD:-}" ]; then
+if [ -z "${CHECKOUT_SLOT_HELD:-}" ]; then
+  exec env CHECKOUT_SLOT_HELD=1 python3 "$SLOT" run immich2-linux --who "immich2 linux $(basename "$1")" -- \
+    "$0" ${get_apk:+--get-apk} "$@"
+fi
+if [ -z "${EMULATOR_SLOT_HELD:-}" ] && [ -z "${SLOT_HELD:-}" ]; then
   exec env SLOT_HELD=1 python3 "$SLOT" run linux --who "immich2 linux $(basename "$1")" -- "$0" ${get_apk:+--get-apk} "$@"
 fi
 
