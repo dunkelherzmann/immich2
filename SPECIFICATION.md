@@ -44,6 +44,9 @@ Immich² works with an unmodified Immich server (v3.4.x); it needs nothing on th
   upstream's `immich://` links, so Android may ask which of the two apps should open one. The same holds for the
   OAuth login's return link (`app.immich:///oauth-callback`), which both apps register: with the official app
   installed too, an OAuth login may finish in the wrong app (password login is unaffected).
+- The account dialog's "App update is available" (the server is newer than the app) has no Update button: it opened
+  the official app's Play Store page, and Immich² has none. "Server update is available" keeps View, which opens
+  the Immich server's releases.
 - Folder, package and file names use `immich2` (no "²"), e.g. the download folder `DCIM/Immich2`.
 - A check (`scripts/immich2_name.py check`, run by `scripts/check.sh`) fails the build's checks when any text the app
   shows still names the app "Immich" alone.

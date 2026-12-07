@@ -139,6 +139,9 @@ Upstream files touched (each a one-line hook):
 - `widgets/common/app_bar_dialog/app_bar_dialog.dart` (beside "Free up space", `:96-102`): the "Server → phone" entry.
 - `android/.../MainActivity.kt` (`registerPlugins`, so the background engine has it too): `Immich2MediaStore.setUp`,
   the channel that keeps a copy's taken date (§4; code in `android/.../immich2/Immich2MediaStore.kt`).
+- `widgets/common/app_bar_dialog/server_update_notification.dart`: "App update is available" shows no button (upstream's
+  Update opened the official app's Play Store page; Immich² has no store page); "Server update is available" keeps
+  View, the Immich server's releases.
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys (other languages fall back to English until translated).
 
