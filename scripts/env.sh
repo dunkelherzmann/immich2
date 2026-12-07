@@ -20,12 +20,13 @@ IMMICH2_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)"
 export IMMICH2_ROOT
 SLOT="$HOME/.agents/library/herberts-preferences/scripts/slot.py"
 
-# heavy GB WHO -- COMMAND...: runs a heavy command under the Mac's "mac" slot. On Linux it just runs: scripts/linux.sh
+# heavy GB WHO -- COMMAND...: runs a heavy command under the Mac's "mac" slot.
+# Without slot.py (a clone on another machine), it just runs. On Linux it just runs: scripts/linux.sh
 # holds the Mac's slots ("linux" while it builds, "emulator-linux" for an emulator run's emulator phase).
 heavy() {
   local gb=$1 who=$2
   shift 3
-  if [ "$IMMICH2_OS" = Darwin ] && [ -z "${SLOT_HELD:-}" ]; then
+  if [ "$IMMICH2_OS" = Darwin ] && [ -z "${SLOT_HELD:-}" ] && [ -f "$SLOT" ]; then
     python3 "$SLOT" run mac --gb "$gb" --who "$who" -- "$@"
   else
     "$@"

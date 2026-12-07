@@ -52,7 +52,7 @@ phase=${LINUX_PHASE:-}
 
 repo='~/Projects/immich2'
 git=(git -C "$IMMICH2_ROOT")
-# Upstream's tag, the worker's clone's only boundary (the Mac's clone is no longer shallow).
+# Upstream's v3.4.2 tag, which the checkout there already has: the bundle carries only our commits above it.
 base=$("${git[@]}" rev-parse 'v3.4.2^{commit}')
 args=$(printf '%q ' "$@")
 log="$IMMICH2_ROOT/mobile/build/linux-run.log"
