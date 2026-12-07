@@ -52,8 +52,8 @@ phase=${LINUX_PHASE:-}
 
 repo='~/Projects/immich2'
 git=(git -C "$IMMICH2_ROOT")
-# Upstream's tag: the shallow clone's only boundary (shared by every worktree).
-base=$(head -1 "$("${git[@]}" rev-parse --path-format=absolute --git-common-dir)/shallow")
+# Upstream's tag, the worker's clone's only boundary (the Mac's clone is no longer shallow).
+base=$("${git[@]}" rev-parse 'v3.4.2^{commit}')
 args=$(printf '%q ' "$@")
 log="$IMMICH2_ROOT/mobile/build/linux-run.log"
 mkdir -p "$IMMICH2_ROOT/mobile/build"
