@@ -50,7 +50,9 @@ done <"$key_dir/key.env"
 # Upstream's build.gradle signs a release with ../key.jks (mobile/android/key.jks, git-ignored) and falls back to the
 # debug key when it is missing: link the key there for this build only.
 link=android/key.jks
-[ ! -e "$link" ] || [ -L "$link" ] || { echo "release: $PWD/$link exists and is not our link; move it away" >&2; exit 1; }
+if [ -e "$link" ] || [ -L "$link" ]; then
+  [ "$(readlink "$link")" = "$key_dir/key.jks" ] || { echo "release: $PWD/$link exists and is not our link; move it away" >&2; exit 1; }
+fi
 ln -sf "$key_dir/key.jks" "$link"
 trap 'rm -f "$IMMICH2_ROOT/mobile/android/key.jks"' EXIT
 heavy 8 "immich2 release build" -- flutter build apk --release --target-platform android-arm64
