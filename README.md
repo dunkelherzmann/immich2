@@ -1,126 +1,76 @@
-<p align="center"> 
-  <br/>
-  <a href="https://opensource.org/license/agpl-v3"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg?color=3F51B5&style=for-the-badge&label=License&logoColor=000000&labelColor=ececec" alt="License: AGPLv3"></a>
-  <a href="https://discord.immich.app">
-    <img src="https://img.shields.io/discord/979116623879368755.svg?label=Discord&logo=Discord&style=for-the-badge&logoColor=000000&labelColor=ececec" alt="Discord"/>
-  </a>
-  <br/>
-  <br/>
+<h1 align="center">Immich²</h1>
+
+<p align="center">
+  <b>The official Immich Android app, plus Server → phone: copy photos from your Immich server back to your phone.</b>
 </p>
 
 <p align="center">
-<img src="design/immich-logo-stacked-light.svg" width="300" title="Login With Custom URL">
+  <img alt="Android" src="https://img.shields.io/badge/Android-3a3a3a?style=flat-square&logo=android&logoColor=white">
+  <img alt="Based on v3.4.2" src="https://img.shields.io/badge/based%20on-v3.4.2-3a3a3a?style=flat-square">
+  <img alt="AGPL-3.0 licence" src="https://img.shields.io/badge/licence-AGPL--3.0-3a3a3a?style=flat-square">
 </p>
-<h3 align="center">High performance self-hosted photo and video management solution</h3>
-<br/>
-<a href="https://immich.app">
-<img src="design/immich-screenshots.png" title="Main Screenshot">
-</a>
-<br/>
 
 <p align="center">
-  <a href="readme_i18n/README_ca_ES.md">Català</a>
-  <a href="readme_i18n/README_es_ES.md">Español</a>
-  <a href="readme_i18n/README_fr_FR.md">Français</a>
-  <a href="readme_i18n/README_it_IT.md">Italiano</a>
-  <a href="readme_i18n/README_ja_JP.md">日本語</a>
-  <a href="readme_i18n/README_ko_KR.md">한국어</a>
-  <a href="readme_i18n/README_de_DE.md">Deutsch</a>
-  <a href="readme_i18n/README_nl_NL.md">Nederlands</a>
-  <a href="readme_i18n/README_tr_TR.md">Türkçe</a>
-  <a href="readme_i18n/README_zh_CN.md">简体中文</a>
-  <a href="readme_i18n/README_zh_TW.md">正體中文</a>
-  <a href="readme_i18n/README_uk_UA.md">Українська</a>
-  <a href="readme_i18n/README_ru_RU.md">Русский</a>
-  <a href="readme_i18n/README_bg_BG.md">Български</a>
-  <a href="readme_i18n/README_pl_PL.md">Polski</a>
-  <a href="readme_i18n/README_pt_BR.md">Português Brasileiro</a>
-  <a href="readme_i18n/README_sv_SE.md">Svenska</a>
-  <a href="readme_i18n/README_ar_JO.md">العربية</a>
-  <a href="readme_i18n/README_vi_VN.md">Tiếng Việt</a>
-  <a href="readme_i18n/README_th_TH.md">ภาษาไทย</a>
-  <a href="readme_i18n/README_ml_IN.md">മലയാളം</a>
+  <a href="#why-it-was-created">Why</a> ·
+  <a href="#whats-the-same">What's the same</a> ·
+  <a href="#what-differs">What differs</a> ·
+  <a href="#build-it">Build it</a> ·
+  <a href="#credits-and-licence">Credits</a> ·
+  <a href="https://github.com/dunkelherzmann">All of Herb's apps</a>
 </p>
 
+<br>
 
-> [!WARNING]
-> ⚠️ Always follow [3-2-1](https://www.backblaze.com/blog/the-3-2-1-backup-strategy/) backup plan for your precious photos and videos!
-> 
- 
+<p align="center">
+  <img src="design/server-to-phone-5-result-light.png" alt="The Server → phone page after a scan: an intro box, the Scan step ticked with 'Found 134 assets (2.3 GB)', and the Download step with a Preview button" width="280">
+  &nbsp;&nbsp;
+  <img src="design/server-to-phone-7-selecting-dark.png" alt="The list of photos missing from the phone, in dark mode, ten of them selected, with a Download button at the bottom" width="280">
+  <br>
+  <sub>Server → phone after a scan, and the list of what's missing (design mockups).</sub>
+</p>
 
-> [!NOTE]
-> You can find the main documentation, including installation guides, at https://immich.app/.
+<br>
 
-## Links
+## Why it was created
 
-- [Documentation](https://docs.immich.app/)
-- [About](https://docs.immich.app/overview/introduction)
-- [Installation](https://docs.immich.app/install/requirements)
-- [Roadmap](https://immich.app/roadmap)
-- [Demo](#demo)
-- [Features](#features)
-- [Translations](https://docs.immich.app/developer/translations)
-- [Contributing](https://docs.immich.app/overview/support-the-project)
+The official Immich app backs your phone up to your Immich server, but it can't sync the other way. A photo that's
+on the server but not on the phone, taken on another device or deleted from the phone by mistake, has no way back
+into the phone's gallery. Immich² was made to fix that.
 
-## Demo
+## What's the same
 
-Access the demo [here](https://demo.immich.app). For the mobile app, you can use `https://demo.immich.app` for the `Server Endpoint URL`.
+Immich² is a clone of the official Immich v3.4.2 Android app. It has the same screens, the same wording and the same
+features: the timeline, albums, sharing, search, the map, memories, the viewer and editor, widgets and settings.
+**Backup works exactly as before.** It works with a normal Immich server (v3.4.x), with nothing to install or change
+there.
 
-### Login credentials
+## What differs
 
-| Email           | Password |
-| --------------- | -------- |
-| demo@immich.app | demo     |
+- **The name:** it calls itself Immich², with a small ² after the logo.
+- **Its own app ID** (`com.herbertcisneros.immich2`), so it installs beside the official app, with its own login and
+  settings.
+- **Server → phone**, in Settings and in the account dialog, right after Free Up Space. **Scan** finds your photos
+  and videos on the server that aren't on this phone. It matches them by content, not by name, so a renamed copy still
+  counts as there. **Preview** lists them; pick the ones you want and tap **Download**. They go into the phone's
+  gallery under `DCIM/Immich2`, in a folder for each server album. Nothing runs by itself, and your copies on the server
+  stay as they are. In full: [SPECIFICATION.md](SPECIFICATION.md) §3.
 
-## Features
+## Build it
 
-| Features                                     | Mobile | Web |
-| :------------------------------------------- | ------ | --- |
-| Upload and view videos and photos            | Yes    | Yes |
-| Auto backup when the app is opened           | Yes    | N/A |
-| Prevent duplication of assets                | Yes    | Yes |
-| Selective album(s) for backup                | Yes    | N/A |
-| Download photos and videos to local device   | Yes    | Yes |
-| Multi-user support                           | Yes    | Yes |
-| Album and Shared albums                      | Yes    | Yes |
-| Scrubbable/draggable scrollbar               | Yes    | Yes |
-| Support raw formats                          | Yes    | Yes |
-| Metadata view (EXIF, map)                    | Yes    | Yes |
-| Search by metadata, objects, faces, and CLIP | Yes    | Yes |
-| Administrative functions (user management)   | No     | Yes |
-| Background backup                            | Yes    | N/A |
-| Virtual scroll                               | Yes    | Yes |
-| OAuth support                                | Yes    | Yes |
-| API Keys                                     | N/A    | Yes |
-| LivePhoto/MotionPhoto backup and playback    | Yes    | Yes |
-| Support 360 degree image display             | No     | Yes |
-| User-defined storage structure               | Yes    | Yes |
-| Public Sharing                               | Yes    | Yes |
-| Archive and Favorites                        | Yes    | Yes |
-| Global Map                                   | Yes    | Yes |
-| Partner Sharing                              | Yes    | Yes |
-| Facial recognition and clustering            | Yes    | Yes |
-| Memories (x years ago)                       | Yes    | Yes |
-| Offline support                              | Yes    | No  |
-| Read-only gallery                            | Yes    | Yes |
-| Stacked Photos                               | Yes    | Yes |
-| Tags                                         | No     | Yes |
-| Folder View                                  | Yes    | Yes |
+There's no release yet. To build the debug APK on macOS or Linux you need Flutter 3.47.2 in
+`~/.local/share/flutter/3.47.2`, JDK 21, the Android SDK and Rust (rustup); `scripts/env.sh` says where each is
+expected.
 
-## Translations
+```bash
+scripts/build-android.sh
+```
 
-Read more about translations [here](https://docs.immich.app/developer/translations).
+The APK is then in `mobile/build/app/outputs/flutter-apk/app-debug.apk`.
 
-<a href="https://hosted.weblate.org/engage/immich/">
-<img src="https://hosted.weblate.org/widget/immich/immich/multi-auto.svg" alt="Translation status" />
-</a>
+## Credits and licence
 
-## Repository activity
+Immich² is based on [Immich](https://immich.app) ([github.com/immich-app/immich](https://github.com/immich-app/immich))
+by the Immich team, whose copyright it keeps. It is not affiliated with or endorsed by Immich. Like Immich, it's free
+software under the [GNU Affero General Public License v3.0](LICENSE).
 
-![Activities](https://repobeats.axiom.co/api/embed/9e86d9dc3ddd137161f2f6d2e758d7863b1789cb.svg "Repobeats analytics image")
-
-## Contributors
-
-<a href="https://github.com/immich-app/immich/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=immich-app/immich" width="100%"/>
-</a>
+Provided as is, as a testing app: no support is offered.
