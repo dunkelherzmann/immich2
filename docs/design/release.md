@@ -39,8 +39,17 @@ missing. `scripts/build-android.sh --release`:
    signed with the debug key fails;
 4. copies the APK to `mobile/build/immich2-release.apk` and prints its package, version, certificate and SHA-256.
 
-On the Linux worker: `scripts/linux.sh --get-apk scripts/build-android.sh --release` builds it there and brings the
-APK back to the same path on the Mac.
+On the Linux worker: `scripts/linux.sh --get-apk scripts/build-android.sh --release` builds it there (about 6 minutes)
+and brings the APK back to the same path on the Mac.
+
+## Trying it on an emulator
+
+Only an arm64 emulator runs it: the Mac's `immich2-test` AVD (`scripts/emulator.sh`). The Linux worker's is x86_64 and
+its system image can't run arm64 code (the app stops at launch: `libflutter.so` is for AArch64). First check
+(2026-12-07, on the Mac's emulator): it installed beside the official app, showed v3.4.2-immich2, logged in to the
+test server, and Server → phone opened and scanned. Uninstall it from a test emulator afterwards:
+`scripts/immich2-parity-test.sh` installs a release build signed with the debug key over it with `adb install -r`,
+which Android refuses while one signed with this key is there.
 
 ## Installing
 
