@@ -19,10 +19,10 @@ How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The stu
 
 ## The repo
 
-- **Public repo:** github.com/dunkelherzmann/immich2 (`origin`): upstream's history up to the `v3.4.2` tag (b6b4b80),
-  our commits on top. Remote `upstream` is fetch-only (push disabled); never push to it. Branches reach `main` only by a
-  PR on `origin`, merged with `pr-land.sh` (`scripts/check.sh` and the Reviewer first), in the merge order of
-  `~/Library/Application Support/agent-queue/immich2.md`. GitHub Actions are off: upstream's workflows don't apply.
+- **Local only.** `~/Projects/immich2` is a shallow clone of the `v3.4.2` tag (b6b4b80) on local branch `main`;
+  remote `upstream` is fetch-only (push disabled). No GitHub repo, no PRs: each branch is rebased on local `main` and
+  merged with `git merge --ff-only` from `~/Projects/immich2`, in the merge order of
+  `~/Library/Application Support/agent-queue/immich2.md`.
 - **Licence:** AGPL-3.0, like upstream. Keep upstream's copyright, `LICENSE` and the credit on the licences page
   (`mobile/lib/constants/immich2.dart`, `kAppLegalese`).
 - **Android only.** The iOS project, `web/`, `server/`, `machine-learning/` and `docs/` (Docusaurus) are upstream's,
