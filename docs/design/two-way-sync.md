@@ -143,7 +143,8 @@ Upstream files touched (each a one-line hook):
   Update opened the official app's Play Store page; Immich² has no store page); "Server update is available" keeps
   View, the Immich server's releases.
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
-  `immich2_` keys (other languages fall back to English until translated).
+  `immich2_` keys, translated in `mobile/i18n-immich2/<language>.json` for every language upstream translates, which
+  `immich2_name.py i18n` merges into the copy codegen reads (upstream's `i18n/*.json` stay untouched).
 
 **Nothing in the backup or upload path changes** (`backup.repository.dart`, `foreground_upload.service.dart`,
 `background_upload.service.dart`, `background_worker.service.dart`, the Kotlin `BackgroundWorker`): see §6.

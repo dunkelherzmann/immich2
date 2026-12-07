@@ -57,7 +57,8 @@ It follows **Herbert's rule** (top of this file): it is built like the official 
 page of Settings, `widgets/settings/free_up_space_settings.dart`), with upstream's widgets, icons and words. There is
 no ☰ or ⋮ menu of Immich²'s own. Words in "quotes" below are upstream's own strings where upstream has one (its key in
 `i18n/en.json` in brackets); the few new ones, for what upstream has no words for, are marked *new* and go to
-`i18n/en.json` under `immich2_` keys.
+`i18n/en.json` under `immich2_` keys, translated into every language upstream translates, in upstream's own terms for
+that language (`mobile/i18n-immich2/`).
 
 ### 3.1 Where it is
 

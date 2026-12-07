@@ -9,6 +9,10 @@
 Upstream's i18n/*.json stay untouched so they merge cleanly. Only the keys in APP_KEYS name the app itself;
 every other "Immich" means the server or the project ("Immich server", "Buy Immich", "My Immich") and stays.
 Some languages write the name in their own script (Kannada, Tamil, Malayalam, ...): TRANSLITERATIONS lists them.
+
+Immich²'s own strings (`immich2_` keys) are in English in i18n/en.json; their translations live in
+mobile/i18n-immich2/<language>.json and are merged into the copy. Every language upstream translates (a non-empty
+i18n/<language>.json) must have every one of them, with the English text's placeholders, or the check fails.
 """
 import json
 import re
@@ -19,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "i18n"
 MOBILE = ROOT / "mobile"
+OWN_I18N = MOBILE / "i18n-immich2"
+OWN_PREFIX = "immich2_"
 NAME = "Immich²"
 
 # Translation keys the mobile app shows where "Immich" means the app on the phone.
@@ -125,13 +131,61 @@ def _rewrite(d: dict) -> dict:
     return out
 
 
+def _own(name: str) -> dict:
+    """Immich²'s own translations for one language file name ({} when it has none)."""
+    f = OWN_I18N / name
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def _merged(f: Path) -> dict:
+    data = json.loads(f.read_text(encoding="utf-8"))
+    data.update(_own(f.name))
+    return data
+
+
 def write_i18n(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.json"):
         old.unlink()
     for f in sorted(I18N.glob("*.json")):
-        data = json.loads(f.read_text(encoding="utf-8"))
-        (out_dir / f.name).write_text(json.dumps(_rewrite(data), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (out_dir / f.name).write_text(json.dumps(_rewrite(_merged(f)), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _placeholders(text: str) -> set:
+    """The ICU argument names in `text`: {count}, {albums, plural, ...} (not the branch texts such as {# album})."""
+    return set(re.findall(r"\{(\w+)\s*[,}]", text))
+
+
+def _paths(text: str) -> list:
+    """Folder paths such as DCIM/Immich2, which stay as they are (a U+2060 word joiner included)."""
+    return re.findall(r"DCIM/\u2060?Immich2", text)
+
+
+def _own_problems():
+    """Immich²'s own keys: present in every translated language, with English's placeholders, and nothing else."""
+    problems = []
+    en = json.loads((I18N / "en.json").read_text(encoding="utf-8"))
+    own_en = {k: v for k, v in en.items() if k.startswith(OWN_PREFIX)}
+    for f in sorted(OWN_I18N.glob("*.json")):
+        if not (I18N / f.name).exists():
+            problems.append(f"{f.relative_to(ROOT)}: no i18n/{f.name} upstream")
+    for f in sorted(I18N.glob("*.json")):
+        if f.name == "en.json" or not json.loads(f.read_text(encoding="utf-8")):
+            continue  # English holds the originals; an empty upstream file shows English everywhere
+        own = _own(f.name)
+        where = f"mobile/i18n-immich2/{f.name}"
+        for k in own:
+            if k not in own_en:
+                problems.append(f"{where}: {k} is not an {OWN_PREFIX} key of i18n/en.json")
+        for k, v in own_en.items():
+            t = own.get(k)
+            if not isinstance(t, str) or not t.strip():
+                problems.append(f"{where}: {k} missing")
+            elif _placeholders(t) != _placeholders(v):
+                problems.append(f"{where}: {k} has {sorted(_placeholders(t))}, English {sorted(_placeholders(v))}")
+            elif _paths(t) != _paths(v):
+                problems.append(f"{where}: {k} has the paths {_paths(t)}, English {_paths(v)}")
+    return problems
 
 
 # Dart and Android sources the app shows text from; generated code is checked through the i18n rewrite instead.
@@ -181,7 +235,7 @@ def _source_problems():
 def _i18n_problems():
     problems = []
     for f in sorted(I18N.glob("*.json")):
-        flat = dict(_flat(_rewrite(json.loads(f.read_text(encoding="utf-8")))))
+        flat = dict(_flat(_rewrite(_merged(f))))
         for k in APP_KEYS:
             v = flat.get(k)
             if isinstance(v, str) and names_app_alone(v):
@@ -205,7 +259,7 @@ def _used_keys():
 
 
 def check() -> int:
-    problems = _i18n_problems() + _source_problems()
+    problems = _own_problems() + _i18n_problems() + _source_problems()
     gradle = (MOBILE / "android/app/build.gradle").read_text(encoding="utf-8")
     if f'resValue "string", "app_name", "{NAME}"' not in gradle:
         problems.append(f"mobile/android/app/build.gradle: app_name is not {NAME}")
@@ -231,6 +285,12 @@ def _test() -> int:
         "شعار immich": "شعار Immich²",
     }
     bad = [(a, rename(a), b) for a, b in cases.items() if rename(a) != b]
+    plurals = {
+        "{count} of {all}": {"count", "all"},
+        "{count} in {albums, plural, one {# album} other {# albums}}": {"count", "albums"},
+        "{albums, plural, one {{count} in # album} other {# albums}}": {"albums", "count"},
+    }
+    bad += [(a, _placeholders(a), b) for a, b in plurals.items() if _placeholders(a) != b]
     bad += [(a, "still names", "") for a in cases.values() if names_app_alone(a)]
     for b in bad:
         print("FAIL", b)

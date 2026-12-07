@@ -43,7 +43,10 @@ server", "Buy Immich", "My Immich", the `immich://` scheme) and stays.
 - Translations: upstream's `i18n/*.json` stay untouched. `scripts/immich2_name.py i18n` writes a renamed copy to
   `mobile/build/i18n-immich2/` at codegen time, renaming only the keys in `APP_KEYS` (the app on the phone), with the
   name's spellings in other scripts in `TRANSLITERATIONS`. A key the app uses that names Immich must be in `APP_KEYS`
-  or `SERVER_KEYS`, or the check fails.
+  or `SERVER_KEYS`, or the check fails. Immich²'s own strings are English `immich2_` keys in `i18n/en.json`; their
+  translations, in upstream's own terms for each language, are in `mobile/i18n-immich2/<language>.json` and are merged
+  into the copy. Every language upstream translates (a non-empty `i18n/<language>.json`) needs every `immich2_` key,
+  with the English text's placeholders and paths, or the check fails: a new key is translated in the same change.
 - `scripts/immich2_name.py check` (part of `scripts/check.sh`) fails when any user-facing string in the Dart, Kotlin or
   Android resources, or any `APP_KEYS` translation in any language, still names the app "Immich" alone.
 - Application ID `com.herbertcisneros.immich2` (debug builds add upstream's `.debug` suffix), so it installs beside
