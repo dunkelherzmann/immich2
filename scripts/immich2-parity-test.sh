@@ -11,6 +11,7 @@
 # IMMICH2_PHASE: build    (scripts/linux.sh builds first under the "linux" slot, then runs the tour under "emulator-linux")
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
+. "$(dirname "$0")/immich2_adb.sh"
 if [ "$IMMICH2_OS" = Linux ]; then platform=android-x64; else platform=android-arm64; fi
 build() {
   (cd "$IMMICH2_ROOT/mobile"
@@ -33,8 +34,9 @@ set -a
 set +a
 [ "${IMMICH2_PHASE:-}" = run ] || build
 cd "$IMMICH2_ROOT/mobile"
-adb install -r "$official" >/dev/null
-adb install -r build/app/outputs/flutter-apk/app-release.apk >/dev/null
+# Fresh installs: the tour clears each app's data anyway, and a copy signed with another key would refuse the install.
+install_fresh "$official" app.alextran.immich
+install_fresh build/app/outputs/flutter-apk/app-release.apk com.herbertcisneros.immich2
 out="$IMMICH2_ROOT/mobile/build/parity"
 rm -rf "$out"
 python3 "$IMMICH2_ROOT/scripts/immich2_parity.py" tour app.alextran.immich "$out/official"

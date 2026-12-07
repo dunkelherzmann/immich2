@@ -44,12 +44,12 @@ and brings the APK back to the same path on the Mac.
 
 ## Trying it on an emulator
 
-Only an arm64 emulator runs it: the Mac's `immich2-test` AVD (`scripts/emulator.sh`). The Linux worker's is x86_64 and
-its system image can't run arm64 code (the app stops at launch: `libflutter.so` is for AArch64). First check
-(2026-12-07, on the Mac's emulator): it installed beside the official app, showed v3.4.2-immich2, logged in to the
-test server, and Server → phone opened and scanned. Uninstall it from a test emulator afterwards:
-`scripts/immich2-parity-test.sh` installs a release build signed with the debug key over it with `adb install -r`,
-which Android refuses while one signed with this key is there.
+Try it on the Mac's arm64 `immich2-test` AVD (`scripts/emulator.sh`). On the Linux worker's x86_64 one it stopped at
+launch (`libflutter.so` is for AArch64), though that emulator runs the official arm64 APK; the cause wasn't looked
+into, since phones are arm64. First check (2026-12-07, on the Mac's emulator): it installed beside the official app,
+showed v3.4.2-immich2, logged in to the test server, and Server → phone opened and scanned. The parity test
+uninstalls each app before installing it (`install_fresh` in `scripts/immich2_adb.sh`), so a copy signed with this key
+doesn't block its debug-signed build.
 
 ## Installing
 
