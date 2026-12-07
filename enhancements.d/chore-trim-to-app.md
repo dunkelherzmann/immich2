@@ -1,1 +1,1 @@
-- [x] 2026-12-07 (repo): **Keep only what Immich² needs in its repo.** "immich2 should have a link to immich and give it credit but it doesnt have to replicate everything from their repo onto ours".
+- [x] 2026-12-07 (repo): **Keep only what Immich² needs in its repo.** "immich2 should have a link to immich and give it credit but it doesn't have to replicate everything from their repo onto ours".
