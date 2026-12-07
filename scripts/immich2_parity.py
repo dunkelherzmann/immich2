@@ -117,11 +117,27 @@ def shoot(out, name):
     settle(1.5)
 
 
-def dump():
+def screen_lines():
+    lines = []
     for label, centre, n in nodes():
         cls = n.get("class", "").split(".")[-1]
         if label or cls in ("EditText", "Button", "ImageView") or n.get("clickable") == "true":
-            print(cls, repr(label[:80]), centre, "clickable" if n.get("clickable") == "true" else "")
+            lines.append(f"{cls} {label[:80]!r} {centre} {'clickable' if n.get('clickable') == 'true' else ''}")
+    return lines
+
+
+def keep_missing(out, name):
+    """Where a step stopped: the screen's elements and its picture, under OUT/missing/ (for fixing the step)."""
+    d = os.path.join(out, "missing")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, f"{name}.txt"), "w") as fh:
+        fh.write("\n".join(screen_lines()) + "\n")
+    with open(os.path.join(d, f"{name}.png"), "wb") as fh:
+        fh.write(adb("exec-out", "screencap", "-p"))
+
+
+def dump():
+    print("\n".join(screen_lines()))
 
 
 PKG = None
@@ -147,6 +163,19 @@ def first_photo():
     if not find("Edit", timeout=10):
         raise StepMissing("the viewer")
     settle(2)
+
+
+def viewer_menu(item):
+    tap_at(1017, 211)   # the viewer's ⋮ (no label)
+    tap(re.escape(item))
+
+
+def album_menu():
+    home()
+    tap(r"Albums\nTab 3 of 4")
+    tap(r"Trip\n.*")
+    settle(3)
+    tap_at(1017, 206)   # the album's ⋮ (no label)
 
 
 def section(name):
@@ -217,6 +246,34 @@ TOUR = [
     ("44-logs", lambda: (home(), tap(r"Logged in as.*"), tap("Logs"), settle(3))),
     ("45-licenses", lambda: (home(), tap(r"Logged in as.*"), tap("Licenses"), settle(3))),
     ("46-free-up-space", lambda: (home(), tap(r"Logged in as.*"), tap("Free Up Space"), settle(3))),
+    # Part 2: the study's screens the first tour didn't reach (docs/design/parity.md).
+    ("47-settings-bottom", lambda: (home(), tap(r"Logged in as.*"), tap("Settings"), swipe_up())),
+    ("48-search-videos", lambda: (home(), tap(r"Search\nTab 2 of 4"), tap("Videos"), settle(3))),
+    ("49-search-recently-taken", lambda: (home(), tap(r"Search\nTab 2 of 4"), tap("Recently taken"), settle(3))),
+    ("50-map", lambda: (home(), tap(r"Library\nTab 4 of 4"), tap("Places"), settle(3),
+                        tap_at(540, 560), settle(5))),   # the map header (no label)
+    ("51-location", lambda: (home(), first_photo(), viewer_menu("Info"), tap(r"(Location|Add a location)(\n.*)?"))),
+    ("52-location-picker", lambda: (home(), first_photo(), viewer_menu("Info"),
+                                    tap(r"(Location|Add a location)(\n.*)?"), tap("Choose on map"), settle(5))),
+    ("53-slideshow", lambda: (home(), first_photo(), viewer_menu("Slideshow"), settle(1))),
+    ("54-profile-picture-crop", lambda: (home(), first_photo(), viewer_menu("Set as profile picture"), settle(3))),
+    ("55-create-album", lambda: (home(), tap(r"Albums\nTab 3 of 4"), tap_at(1017, 211))),   # the + (no label)
+    ("56-album-add-photos", lambda: (album_menu(), tap("Add photos"), settle(3))),
+    ("57-album-add-users", lambda: (album_menu(), tap("Add users"), settle(2))),
+    ("58-album-shared-link", lambda: (album_menu(), tap("Create shared link"), settle(2))),
+    ("59-trash-menu", lambda: (library("Trash")(), tap_at(1017, 211))),   # the trash's ⋮ (no label)
+    ("60-backup-albums", lambda: (home(), tap("Backup"), settle(2), tap("Select"), settle(4))),
+    ("61-backup-options", lambda: (home(), tap("Backup"), settle(2), tap("Backup Options"), settle(2))),
+    ("62-upload-details", lambda: (home(), tap("Backup"), settle(2), swipe_up(), tap("View Details"), settle(2))),
+    ("63-proxy-headers", lambda: (section("Advanced")(), tap(r"Custom proxy headers.*"), settle(2))),
+    ("64-free-up-space-scan", lambda: (home(), tap(r"Logged in as.*"), tap("Free Up Space"), settle(2),
+                                       tap(r"Custom date(\n.*)?"), tap("Continue"), settle(8))),
+    ("65-log-detail", lambda: (home(), tap(r"Logged in as.*"), tap("Logs"), settle(3),
+                               tap(r"(?s).*\nat \d\d:\d\d:\d\d.*"), settle(2))),
+    ("66-local-album", lambda: (library("On this device")(), tap(r"(?s).*\n\d+ items?"), settle(3))),
+    # Last: it turns Advanced → Troubleshooting on for the rest of this tour.
+    ("67-troubleshoot", lambda: (section("Advanced")(), tap(r"Troubleshooting(\n.*)?"), home(), first_photo(),
+                                 viewer_menu("Troubleshoot"), settle(3))),
 ]
 
 
@@ -255,7 +312,10 @@ def tour(pkg, out):
         login(out)
     except StepMissing as e:
         raise SystemExit(f"parity: {pkg} couldn't log in: {e}")
+    only = re.compile(os.environ.get("PARITY_ONLY", ".*"))
     for name, go in TOUR:
+        if not only.match(name):
+            continue
         try:
             go()
             shoot(out, name)
@@ -263,6 +323,7 @@ def tour(pkg, out):
         except StepMissing as e:
             missing.append(name)
             print(f"{name}: MISSING ({e})", flush=True)
+            keep_missing(out, name)
     sh(f"am force-stop {pkg}")
     with open(os.path.join(out, "missing.txt"), "w") as fh:
         fh.write("".join(f"{m}\n" for m in missing))
@@ -271,12 +332,20 @@ def tour(pkg, out):
 
 STATUS_BAR = 140   # the phone's clock and icons, not the app: left out of the comparison
 CELL = 12
+# Upstream's album and search-result headers show a random picture of the album with a slow Ken Burns zoom
+# (RandomAssetBackgroundImage), so no two takes match even in one app: that area is left out (grey on the pair).
+RANDOM_HEADER = (0, STATUS_BAR, 1080, 1188)
+MASKS = {"16-search-results": RANDOM_HEADER, "18-album": RANDOM_HEADER, "19-album-options": RANDOM_HEADER}
+# Screens whose top is also kept unboxed at full size (OUT/plain/), so the ² after the wordmark can be judged.
+PLAIN = {"03-timeline": (0, 0, 1080, 400)}
 
 
-def regions(a, b):
-    """Boxes (x1, y1, x2, y2) around the pixels that differ between two screens of the same size."""
+def regions(a, b, mask=None):
+    """Boxes (x1, y1, x2, y2) around the pixels that differ between two screens of the same size, outside MASK."""
     from PIL import ImageChops
     diff = ImageChops.difference(a.convert("RGB"), b.convert("RGB")).convert("L").point(lambda v: 255 if v > 32 else 0)
+    if mask:
+        diff.paste(0, mask)
     w, h = diff.size
     cells = set()
     for y in range(STATUS_BAR, h, CELL):
@@ -319,17 +388,26 @@ def compare(dir_a, dir_b, out):
         if a.size != b.size:
             lines.append(f"| {f} | sizes differ {a.size} {b.size} |")
             continue
-        boxes = regions(a, b)
+        screen = f.rsplit("-", 1)[0]
+        mask = MASKS.get(screen)
+        boxes = regions(a, b, mask)
         w, h = a.size
         pair = Image.new("RGB", (w * 2 + 24, h), "white")
         pair.paste(a, (0, 0))
         pair.paste(b, (w + 24, 0))
         d = ImageDraw.Draw(pair)
+        if mask:
+            for off in (0, w + 24):
+                d.rectangle((mask[0] + off, mask[1], mask[2] + off - 1, mask[3]), outline="grey", width=6)
+        if screen in PLAIN:
+            os.makedirs(os.path.join(out, "plain"), exist_ok=True)
+            b.crop(PLAIN[screen]).save(os.path.join(out, "plain", f), optimize=True)
         for x1, y1, x2, y2 in boxes:
             d.rectangle((x1, y1, x2, y2), outline="red", width=4)
             d.rectangle((x1 + w + 24, y1, x2 + w + 24, y2), outline="red", width=4)
         pair.resize((pair.width // 2, pair.height // 2)).save(os.path.join(out, f), optimize=True)
-        lines.append(f"| {f} | {'none' if not boxes else '; '.join(f'{x1},{y1}–{x2},{y2}' for x1, y1, x2, y2 in boxes)} |")
+        found = 'none' if not boxes else '; '.join(f'{x1},{y1}–{x2},{y2}' for x1, y1, x2, y2 in boxes)
+        lines.append(f"| {f} | {found}{' (random header left out)' if mask else ''} |")
     with open(os.path.join(out, "report.md"), "w") as fh:
         fh.write("\n".join(lines) + "\n")
     print("\n".join(lines))

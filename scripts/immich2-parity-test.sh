@@ -5,12 +5,22 @@
 # says which differences are expected.
 #   scripts/linux.sh scripts/emulator.sh -- scripts/immich2-parity-test.sh    on the Linux worker (it has PIL)
 #   then: mc-exec linux --get '~/Projects/immich2/mobile/build/parity.tar' mobile/build/parity.tar
+# Options, for writing tour steps: --only REGEX tours only the screens whose names match; --official tours only the
+# official app (a step that stops leaves the screen's elements and picture in OUTDIR/missing/).
 # The official APK is the v3.4.2 GitHub release's app-arm64-v8a-release.apk (Linux's x86_64 image runs arm64 apps),
 # kept beside the test server (~/.local/share/immich2-test-server/official/), checked against GitHub's SHA-256.
 # Immich² is built in release mode for the emulator's ABI (debug-signed: a test build only).
 # IMMICH2_PHASE: build    (scripts/linux.sh builds first under the "linux" slot, then runs the tour under "emulator-linux")
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
+only=.* apps="app.alextran.immich com.herbertcisneros.immich2"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --only) only=$2; shift 2 ;;
+    --official) apps=app.alextran.immich; shift ;;
+    *) echo "usage: immich2-parity-test.sh [--only REGEX] [--official]" >&2; exit 2 ;;
+  esac
+done
 if [ "$IMMICH2_OS" = Linux ]; then platform=android-x64; else platform=android-arm64; fi
 build() {
   (cd "$IMMICH2_ROOT/mobile"
@@ -37,9 +47,11 @@ adb install -r "$official" >/dev/null
 adb install -r build/app/outputs/flutter-apk/app-release.apk >/dev/null
 out="$IMMICH2_ROOT/mobile/build/parity"
 rm -rf "$out"
-python3 "$IMMICH2_ROOT/scripts/immich2_parity.py" tour app.alextran.immich "$out/official"
-python3 "$IMMICH2_ROOT/scripts/immich2_parity.py" tour com.herbertcisneros.immich2 "$out/immich2"
-python3 "$IMMICH2_ROOT/scripts/immich2_parity.py" compare "$out/official" "$out/immich2" "$out/pairs"
-(cd "$out" && tar cf ../parity.tar official immich2 pairs)
-missing=$(cat "$out/official/missing.txt" "$out/immich2/missing.txt")
+for pkg in $apps; do
+  case $pkg in app.alextran.immich) dir=official ;; *) dir=immich2 ;; esac
+  PARITY_ONLY=$only python3 "$IMMICH2_ROOT/scripts/immich2_parity.py" tour "$pkg" "$out/$dir"
+done
+[ -d "$out/immich2" ] && python3 "$IMMICH2_ROOT/scripts/immich2_parity.py" compare "$out/official" "$out/immich2" "$out/pairs"
+(cd "$out" && tar cf ../parity.tar *)
+missing=$(cat "$out"/*/missing.txt)
 [ -z "$missing" ] || { echo "parity: screens not reached:"; echo "$missing"; exit 1; }
