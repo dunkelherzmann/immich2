@@ -7,8 +7,22 @@
 #   scripts/linux.sh scripts/immich2-device-test.sh   on the Linux worker's, against its own (immich2-test-server.sh)
 # Test account and test media only (~/.local/share/immich2-test-server). It clears the debug app's data and earlier
 # DCIM/Immich2 copies on the test emulator first, so each run starts from a phone without them.
+# IMMICH2_PHASE: build    (scripts/linux.sh builds both APKs first under the "linux" slot; the emulator phase's builds
+#                          are then incremental)
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
+if [ "${IMMICH2_PHASE:-}" = build ]; then
+  set -a
+  . "$HOME/.local/share/immich2-test-server/test-account.env"
+  set +a
+  cd "$IMMICH2_ROOT/mobile"
+  flutter build apk --debug -t integration_test/immich2_server_to_phone_test.dart \
+    --dart-define=IMMICH2_TEST_URL="$IMMICH2_TEST_URL" \
+    --dart-define=IMMICH2_TEST_EMAIL="$IMMICH2_TEST_EMAIL" \
+    --dart-define=IMMICH2_TEST_PASSWORD="$IMMICH2_TEST_PASSWORD"
+  flutter build apk --debug
+  exit 0
+fi
 if [ -z "${ANDROID_SERIAL:-}" ]; then
   exec "$IMMICH2_ROOT/scripts/emulator.sh" -- "$0" "$@"
 fi
@@ -22,8 +36,8 @@ set -a
 set +a
 pkg=com.herbertcisneros.immich2.debug
 # WHO COMMAND...: Gradle and flutter test under the Mac's "mac" slot (env.sh's heavy() would skip it: emulator.sh's
-# SLOT_HELD is set here); on Linux they just run, beside other projects' builds, as HDM's emulator runs do
-# (scripts/linux.sh holds "emulator-linux" and "immich2-linux" there, not "linux").
+# SLOT_HELD is set here); on Linux they just run: the build phase already built them under "linux", so these are
+# incremental (scripts/linux.sh holds "emulator-linux" and "immich2-linux" now, not "linux").
 build_slot() {
   local who=$1
   shift

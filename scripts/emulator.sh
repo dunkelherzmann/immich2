@@ -6,9 +6,15 @@
 # Inside COMMAND, ANDROID_SERIAL names the emulator. AVD: immich2-test (Android 36, Google APIs, Pixel 8), made once:
 # arm64 on the Mac, x86_64 with KVM on Linux. On the Mac it holds the shared "emulator" slot the whole time; on Linux
 # scripts/linux.sh holds the Mac's "emulator-linux" slot (HDM's runs there take it too).
+# IMMICH2_PHASE=build (scripts/linux.sh's first phase, under the "linux" slot): no emulator; COMMAND runs only if it is
+# a script with a build phase of its own (a "# IMMICH2_PHASE: build" line), with no ANDROID_SERIAL.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 [ "${1:-}" = -- ] && shift
+if [ "${IMMICH2_PHASE:-}" = build ]; then
+  if [ -f "${1:-}" ] && grep -q '^# IMMICH2_PHASE: build' "$1"; then exec "$@"; fi
+  exit 0
+fi
 if [ "$IMMICH2_OS" = Darwin ]; then
   if [ -z "${SLOT_HELD:-}" ]; then
     exec env SLOT_HELD=1 python3 "$SLOT" run emulator --who "immich2 emulator" -- "$0" -- "$@"

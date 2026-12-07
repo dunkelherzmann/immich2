@@ -8,6 +8,7 @@
 # Writes and removes one file, /data/local/tmp/immich2-stop-test, on the test AVD; nothing else.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
+[ "${IMMICH2_PHASE:-}" != build ] || exit 0   # nothing to build (scripts/linux.sh's first phase)
 emu=${EMULATOR_SH:-$IMMICH2_ROOT/scripts/emulator.sh}
 serial=emulator-5584 file=/data/local/tmp/immich2-stop-test mark="stop-test-$$-$RANDOM"
 log=$(mktemp)
