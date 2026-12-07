@@ -54,6 +54,7 @@ server", "Buy Immich", "My Immich", the `immich://` scheme) and stays.
 ```bash
 scripts/build-android.sh            # codegen when missing, name check, debug APK (under the "mac" slot)
 scripts/build-android.sh --codegen  # regenerate everything first (after i18n, drift, pigeon or route changes)
+scripts/build-android.sh --release  # arm64 release APK signed with Immich²'s key: mobile/build/immich2-release.apk
 scripts/check.sh                    # name check + upstream's mobile unit tests (flutter test, under the "mac" slot)
 scripts/check.sh --quick            # name check only
 scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; --get-apk brings the APK back)
@@ -68,6 +69,9 @@ scripts/emulator-stop-test.sh                     # a killed emulator run keeps 
   (`emulator.sh`, `immich2-device-test.sh`, `emulator-stop-test.sh`) in two phases: linux.sh sends the checkout and
   the script builds (`IMMICH2_PHASE=build`) under `linux`, then lets it go and runs the emulator and the tests under the
   Mac's `emulator-linux` slot alone, shared with HDM. A script that builds says so with a `# IMMICH2_PHASE: build` line.
+- **The release key** lives outside the repo in `~/.local/share/immich2-release/` (`key.jks`, `key.env`) on the Mac and
+  on Linux, each the other's backup: never copy it into the repo, argv or a log; losing both means a later release
+  can't update the installed app (`docs/design/release.md`).
 - **Stop the emulator only through `emulator.sh`** (end its command, or stop its task): it flushes the phone's disk
   first. Killing the emulator process loses the phone's last seconds of writes, an Immich sync step the server already
   counts as received among them, and that step is never sent again.

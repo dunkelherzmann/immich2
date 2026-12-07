@@ -1,15 +1,76 @@
 #!/usr/bin/env bash
-# Builds the Immich² debug APK (applicationId com.herbertcisneros.immich2.debug, beside the official app).
-# Takes the Mac's "mac" slot for the Gradle build (shared with HDM's workers; never run `./gradlew --stop`); on Linux
-# through scripts/linux.sh.
-#   scripts/build-android.sh            codegen if needed, then the debug APK
+# Builds an Immich² APK. Takes the Mac's "mac" slot for the Gradle build (shared with HDM's workers; never run
+# `./gradlew --stop`); on Linux through scripts/linux.sh.
+#   scripts/build-android.sh            codegen if needed, then the debug APK (com.herbertcisneros.immich2.debug)
 #   scripts/build-android.sh --codegen  regenerate everything first (after changing i18n, drift, pigeon or routes)
+#   scripts/build-android.sh --release  the arm64 release APK (com.herbertcisneros.immich2), signed with Immich²'s own
+#                                       key: mobile/build/immich2-release.apk (docs/design/release.md)
+# The release key stays outside the repo, in $IMMICH2_KEY_DIR (default ~/.local/share/immich2-release): key.jks and
+# key.env (IMMICH2_KEY_ALIAS, IMMICH2_STORE_PASSWORD, IMMICH2_KEY_PASSWORD). The passwords reach Gradle through its
+# environment, never argv or a file in the repo.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 cd "$IMMICH2_ROOT"
-if [ "${1:-}" = --codegen ] || [ ! -f mobile/lib/generated/codegen_loader.g.dart ] || [ ! -d mobile/generated/openapi ]; then
+codegen= release=
+for arg in "$@"; do
+  case "$arg" in
+    --codegen) codegen=1 ;;
+    --release) release=1 ;;
+    *) echo "usage: scripts/build-android.sh [--codegen] [--release]" >&2; exit 2 ;;
+  esac
+done
+if [ -n "$codegen" ] || [ ! -f mobile/lib/generated/codegen_loader.g.dart ] || [ ! -d mobile/generated/openapi ]; then
   scripts/codegen.sh
 fi
 python3 scripts/immich2_name.py check
 cd mobile
-heavy 8 "immich2 build" -- flutter build apk --debug
+
+if [ -z "$release" ]; then
+  heavy 8 "immich2 build" -- flutter build apk --debug
+  exit 0
+fi
+
+key_dir="${IMMICH2_KEY_DIR:-$HOME/.local/share/immich2-release}"
+[ -s "$key_dir/key.jks" ] && [ -s "$key_dir/key.env" ] || {
+  echo "release: no signing key in $key_dir (key.jks, key.env): see docs/design/release.md" >&2
+  exit 1
+}
+# key.env holds NAME=VALUE lines; read them as data, not as shell.
+while IFS='=' read -r name value; do
+  case "$name" in
+    IMMICH2_KEY_ALIAS) export ALIAS="$value" ;;
+    IMMICH2_STORE_PASSWORD) export ANDROID_STORE_PASSWORD="$value" ;;
+    IMMICH2_KEY_PASSWORD) export ANDROID_KEY_PASSWORD="$value" ;;
+  esac
+done <"$key_dir/key.env"
+[ -n "${ALIAS:-}" ] && [ -n "${ANDROID_STORE_PASSWORD:-}" ] && [ -n "${ANDROID_KEY_PASSWORD:-}" ] || {
+  echo "release: $key_dir/key.env lacks IMMICH2_KEY_ALIAS, IMMICH2_STORE_PASSWORD or IMMICH2_KEY_PASSWORD" >&2
+  exit 1
+}
+# Upstream's build.gradle signs a release with ../key.jks (mobile/android/key.jks, git-ignored) and falls back to the
+# debug key when it is missing: link the key there for this build only.
+link=android/key.jks
+if [ -e "$link" ] || [ -L "$link" ]; then
+  [ "$(readlink "$link")" = "$key_dir/key.jks" ] || { echo "release: $PWD/$link exists and is not our link; move it away" >&2; exit 1; }
+fi
+ln -sf "$key_dir/key.jks" "$link"
+trap 'rm -f "$IMMICH2_ROOT/mobile/android/key.jks"' EXIT
+heavy 8 "immich2 release build" -- flutter build apk --release --target-platform android-arm64
+rm -f "$link"
+
+apk=build/app/outputs/flutter-apk/app-release.apk
+# Fail unless the APK carries our certificate (not upstream's debug-key fallback).
+apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+want=$(keytool -exportcert -keystore "$key_dir/key.jks" -alias "$ALIAS" -storepass:env ANDROID_STORE_PASSWORD |
+  python3 -c 'import hashlib,sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest())')
+got=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+[ -n "$got" ] && [ "$got" = "$want" ] || {
+  echo "release: $apk is not signed with the key in $key_dir (signer ${got:-none}, key $want)" >&2
+  exit 1
+}
+cp "$apk" build/immich2-release.apk
+aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)
+"$aapt" dump badging build/immich2-release.apk | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)' versionName='\([^']*\)'.*/release: \1 \3 (versionCode \2)/p"
+echo "release: signer certificate SHA-256 $got"
+if command -v sha256sum >/dev/null; then sum=$(sha256sum build/immich2-release.apk); else sum=$(shasum -a 256 build/immich2-release.apk); fi
+echo "release: mobile/build/immich2-release.apk SHA-256 ${sum%% *}"

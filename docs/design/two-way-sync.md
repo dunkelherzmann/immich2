@@ -142,6 +142,8 @@ Upstream files touched (each a one-line hook):
 - `widgets/common/app_bar_dialog/server_update_notification.dart`: "App update is available" shows no button (upstream's
   Update opened the official app's Play Store page; Immich² has no store page); "Server update is available" keeps
   View, the Immich server's releases.
+- `android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.2-immich2
+  (`docs/design/release.md`).
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys (other languages fall back to English until translated).
 
