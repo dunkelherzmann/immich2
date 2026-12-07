@@ -6,6 +6,7 @@
 #   scripts/linux.sh scripts/check.sh                      name check + flutter test on Linux
 #   scripts/linux.sh scripts/build-android.sh [--codegen]  debug APK on Linux
 #   scripts/linux.sh --get-apk scripts/build-android.sh    …and copy it to mobile/build/app-debug-linux.apk here
+#   scripts/linux.sh --get-apk scripts/build-android.sh --release    …the release APK, to mobile/build/immich2-release.apk
 #   scripts/linux.sh scripts/immich2-device-test.sh       the emulator test on Linux's x86_64 emulator and test server
 # Slots: "immich2-linux" for the whole run, since every run replaces the one checkout there; and "linux", the worker's
 # build slot, while anything builds. Scripts that start the emulator run in two phases: the checkout is sent and the
@@ -107,9 +108,12 @@ if [ "$phase" = build ]; then
 fi
 tail -n 15 "$log" 2>/dev/null || true
 if [ -n "$get_apk" ] && [ $status = 0 ]; then
-  mc-exec linux --get "$repo/mobile/build/app/outputs/flutter-apk/app-debug.apk" \
-    "$IMMICH2_ROOT/mobile/build/app-debug-linux.apk" >/dev/null
-  echo "linux: APK in mobile/build/app-debug-linux.apk"
+  case " $* " in
+    *" --release "*) from=mobile/build/immich2-release.apk to=mobile/build/immich2-release.apk ;;
+    *) from=mobile/build/app/outputs/flutter-apk/app-debug.apk to=mobile/build/app-debug-linux.apk ;;
+  esac
+  mc-exec linux --get "$repo/$from" "$IMMICH2_ROOT/$to" >/dev/null
+  echo "linux: APK in $to"
 fi
 echo "linux: $1 exited $status (log: mobile/build/linux-run.log)"
 exit $status
