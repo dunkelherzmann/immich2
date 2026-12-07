@@ -25,8 +25,13 @@ How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The stu
   `~/Library/Application Support/agent-queue/immich2.md`. GitHub Actions are off: upstream's workflows don't apply.
 - **Licence:** AGPL-3.0, like upstream. Keep upstream's copyright, `LICENSE` and the credit on the licences page
   (`mobile/lib/constants/immich2.dart`, `kAppLegalese`).
-- **Android only.** The iOS project, `web/`, `server/`, `machine-learning/` and `docs/` (Docusaurus) are upstream's,
-  kept unchanged for reference and easy rebases onto later upstream tags.
+- **Android only, and only what the app needs.** The repo keeps upstream's `mobile/` (its iOS project included,
+  unchanged) and what its build, codegen and tests read: `native/`, `open-api/` and `i18n/`. Upstream's server, web
+  app, docs site, CI and tooling were removed (`scripts/immich2-trim.sh` lists them); immich.app and
+  github.com/immich-app/immich hold them.
+- **Taking a newer Immich release** (on a branch, then a PR as usual): `git fetch upstream tag vX.Y.Z --no-tags`, then
+  `git merge vX.Y.Z`. The merge brings the removed parts back as modify/delete conflicts: run `scripts/immich2-trim.sh`
+  to drop them again, resolve the rest, and run codegen, the build and the device test before the PR.
 - **Keep the diff against upstream small:** new code in new files (`immich2` in their names) where possible; edits to
   upstream files only where a hook is needed, each one listed in `docs/design/two-way-sync.md`.
   Some upstream files have CRLF line endings (`mobile/lib/main.dart`): an edit that saves them as LF turns the whole
