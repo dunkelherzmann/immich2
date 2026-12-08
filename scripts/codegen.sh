@@ -4,7 +4,7 @@
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 cd "$IMMICH2_ROOT/open-api"
-# openapi-generator-cli, pinned like the root mise.toml (2.42.0; it fetches the generator jar openapitools.json names).
+# openapi-generator-cli, pinned as upstream's mise.toml pinned it (2.42.0; it fetches the generator jar openapitools.json names).
 gen() { npx --yes @openapitools/openapi-generator-cli@2.42.0 "$@"; }
 TEMPLATE_DIR=$(mktemp -d); trap 'rm -rf "$TEMPLATE_DIR"' EXIT
 gen author template -g dart -o "$TEMPLATE_DIR" >/dev/null
