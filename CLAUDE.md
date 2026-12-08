@@ -61,6 +61,7 @@ scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; 
 scripts/immich2-device-test.sh                    # Server → phone on the Mac's emulator
 scripts/linux.sh scripts/immich2-device-test.sh   # the same on the Linux worker's emulator and test server
 scripts/emulator-stop-test.sh                     # a killed emulator run keeps the phone's last writes
+scripts/emulator.sh -- scripts/immich2-reinstall-test.sh APK  # install_fresh replaces a copy signed with another key
 ```
 
 - **Builds and tests go to the Linux worker** (`scripts/linux.sh`, under the Mac's `linux` slot): it ships this
