@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="800" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#121318"/>
+<path d="M33 20l-10 10 10 10" fill="none" stroke="#afccff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206" y="37" text-anchor="middle" font-size="20" fill="#afccff" font-weight="500">Server → phone</text>
+<rect x="18" y="76" width="376" height="138" rx="16" fill="#1b1e23" stroke="#464951"/>
+<text x="34" y="112" text-anchor="start" font-size="19" fill="#e4e6ed" font-weight="600">Server albums</text>
+<text x="34" y="146" text-anchor="start" font-size="14" fill="#c1c6d1" font-weight="500">Selected</text>
+<text x="34" y="173" text-anchor="start" font-size="15" fill="#afccff" font-weight="500">Travel, Family</text>
+<rect x="274" y="130" width="104" height="48" rx="24" fill="#afccff" stroke="none"/>
+<text x="326" y="160" text-anchor="middle" font-size="16" fill="#07325b" font-weight="600">Select</text>
+<rect x="18" y="222" width="376" height="88" rx="16" fill="#1b1e23" stroke="#464951"/>
+<text x="34" y="259" text-anchor="start" font-size="18" fill="#e4e6ed" font-weight="600">Total</text>
+<text x="34" y="284" text-anchor="start" font-size="14" fill="#c1c6d1" font-weight="500">Unique photos and videos</text>
+<text x="376" y="275" text-anchor="end" font-size="26" fill="#e4e6ed" font-weight="500">124</text>
+<rect x="18" y="318" width="376" height="88" rx="16" fill="#1b1e23" stroke="#464951"/>
+<text x="34" y="355" text-anchor="start" font-size="18" fill="#e4e6ed" font-weight="600">On this phone</text>
+<text x="34" y="380" text-anchor="start" font-size="14" fill="#c1c6d1" font-weight="500">Already in your gallery</text>
+<text x="376" y="371" text-anchor="end" font-size="26" fill="#e4e6ed" font-weight="500">96</text>
+<rect x="18" y="414" width="376" height="88" rx="16" fill="#1b1e23" stroke="#464951"/>
+<text x="34" y="451" text-anchor="start" font-size="18" fill="#e4e6ed" font-weight="600">Remaining</text>
+<text x="34" y="476" text-anchor="start" font-size="14" fill="#c1c6d1" font-weight="500">Still to download</text>
+<text x="376" y="467" text-anchor="end" font-size="26" fill="#e4e6ed" font-weight="500">28</text>
+<path d="M18 525h376" fill="none" stroke="#464951" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="18" y="545" width="376" height="88" rx="18" fill="#1c2431" stroke="#586d8a"/>
+<g transform="translate(34 577)">
+<rect x="0" y="0" width="19" height="7" rx="2" fill="#afccff" stroke="none"/>
+<rect x="3" y="2" width="3" height="3" rx="1" fill="#07325b" stroke="none"/>
+<rect x="0" y="10" width="19" height="7" rx="2" fill="#afccff" stroke="none"/>
+<rect x="3" y="12" width="3" height="3" rx="1" fill="#07325b" stroke="none"/>
+<path d="M23 8v14m-5-5 5 5 5-5" fill="none" stroke="#afccff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="80" y="584" text-anchor="start" font-size="18" fill="#afccff" font-weight="600">Enable automatic</text>
+<text x="80" y="607" text-anchor="start" font-size="18" fill="#afccff" font-weight="600">downloads</text>
+<rect x="320" y="573" width="56" height="32" rx="16" fill="#afccff" stroke="none"/>
+<rect x="344" y="577" width="24" height="24" rx="12" fill="#07325b" stroke="none"/>
+<text x="34" y="664" text-anchor="start" font-size="15" fill="#c1c6d1" font-weight="500">Save originals in DCIM/Immich2,</text>
+<text x="34" y="685" text-anchor="start" font-size="15" fill="#c1c6d1" font-weight="500">in a folder for each album.</text>
+<text x="34" y="741" text-anchor="start" font-size="17" fill="#afccff" font-weight="500">Scan</text>
+<path d="M366 727l8 8-8 8" fill="none" stroke="#afccff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

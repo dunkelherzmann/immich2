@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="288" font-family="Arial,sans-serif">
+<g transform="translate(0 0)">
+<rect x="0" y="0" width="412" height="288" rx="0" fill="#fbf8ff"/>
+<text x="399" y="279" font-weight="500" font-size="11" fill="#234f94" text-anchor="end">U1</text>
+<rect x="16" y="12" width="380" height="248" rx="20" fill="#ecf0fa"/>
+<path transform="translate(32 34)" d="M2 5h8l2 3h10v12H2z" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="51" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Folders</text>
+<path transform="translate(32 94)" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="111" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Locked Folder</text>
+<path transform="translate(32 154)" d="M2 6h6m4 0h10M2 17h12m4 0h4M8 3v6h4V3zM14 14v6h4v-6z" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="171" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Utilities</text>
+<path transform="translate(32 214)" d="M9 10a3 3 0 1 1 0-6 3 3 0 1 1 0 6M2 20v-3q7-7 14 0v3zM16 5q6 3 0 6m2 3q4 1 4 5" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="231" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Partners</text>
+</g>
+<g transform="translate(420 0)">
+<rect x="0" y="0" width="412" height="288" rx="0" fill="#121318"/>
+<text x="399" y="279" font-weight="500" font-size="14.3" fill="#afccff" text-anchor="end">U1</text>
+<rect x="16" y="12" width="380" height="248" rx="20" fill="#222733"/>
+<path transform="translate(32 34)" d="M2 5h8l2 3h10v12H2z" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="52.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Folders</text>
+<path transform="translate(32 94)" d="M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="112.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Locked Folder</text>
+<path transform="translate(32 154)" d="M2 6h6m4 0h10M2 17h12m4 0h4M8 3v6h4V3zM14 14v6h4v-6z" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="172.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Utilities</text>
+<path transform="translate(32 214)" d="M9 10a3 3 0 1 1 0-6 3 3 0 1 1 0 6M2 20v-3q7-7 14 0v3zM16 5q6 3 0 6m2 3q4 1 4 5" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="232.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Partners</text>
+</g>
+</svg>

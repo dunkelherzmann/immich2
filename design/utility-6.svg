@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="448" font-family="Arial,sans-serif">
+<g transform="translate(0 0)">
+<rect x="0" y="0" width="412" height="448" rx="0" fill="#fbf8ff"/>
+<rect x="0" y="0" width="412" height="68" rx="0" fill="#ecf0fa"/>
+<path transform="translate(16 22)" d="M20 12H3m8-8-8 8 8 8" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64" y="41" font-weight="500" font-size="20" fill="#191c22" text-anchor="start">Duplicates</text>
+<text x="399" y="439" font-weight="500" font-size="11" fill="#234f94" text-anchor="end">U6</text>
+<path transform="translate(184 95)" d="M22 18a11 11 0 1 1 0-12" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206" y="155" font-weight="400" font-size="15" fill="#191c22" text-anchor="middle">Loading</text>
+<rect x="16" y="194" width="380" height="132" rx="18" fill="#ecf0fa"/>
+<text x="206" y="236" font-weight="500" font-size="16" fill="#191c22" text-anchor="middle">Unable to resolve duplicate</text>
+<rect x="126" y="254" width="160" height="52" rx="26" fill="#234f94"/>
+<text x="206.0" y="285" font-weight="600" font-size="15" fill="#fbf8ff" text-anchor="middle">Retry</text>
+<text x="206" y="394" font-weight="400" font-size="15" fill="#191c22" text-anchor="middle">No duplicates were found.</text>
+</g>
+<g transform="translate(420 0)">
+<rect x="0" y="0" width="412" height="448" rx="0" fill="#121318"/>
+<rect x="0" y="0" width="412" height="68" rx="0" fill="#222733"/>
+<path transform="translate(16 22)" d="M20 12H3m8-8-8 8 8 8" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64" y="43.1" font-weight="500" font-size="26.0" fill="#e4e6ed" text-anchor="start">Duplicates</text>
+<text x="399" y="439" font-weight="500" font-size="14.3" fill="#afccff" text-anchor="end">U6</text>
+<path transform="translate(184 95)" d="M22 18a11 11 0 1 1 0-12" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="206" y="155" font-weight="400" font-size="19.5" fill="#e4e6ed" text-anchor="middle">Loading</text>
+<rect x="16" y="194" width="380" height="132" rx="18" fill="#222733"/>
+<text x="206" y="236" font-weight="500" font-size="20.8" fill="#e4e6ed" text-anchor="middle">Unable to resolve duplicate</text>
+<rect x="126" y="254" width="160" height="52" rx="26" fill="#afccff"/>
+<text x="206.0" y="286.5" font-weight="600" font-size="19.5" fill="#121318" text-anchor="middle">Retry</text>
+<text x="206" y="394" font-weight="400" font-size="19.5" fill="#e4e6ed" text-anchor="middle">No duplicates were found.</text>
+</g>
+</svg>

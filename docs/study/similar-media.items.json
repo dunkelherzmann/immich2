@@ -1,0 +1,79 @@
+{
+  "study": "similar-media.md",
+  "slug": "similar-media",
+  "items": [
+    {
+      "id": "1",
+      "title": "Group exact phone copies",
+      "lens": "adapt",
+      "target": {
+        "repo": "immich2",
+        "area": "mobile/lib/immich2/utilities"
+      },
+      "cost": "Low, indexed hashes",
+      "fault": {
+        "what": "Review loads server groups only",
+        "evidence": "mobile/lib/immich2/utilities/duplicates.dart:20"
+      },
+      "licence": "Original Android implementation, AGPL-3.0. No copied source.",
+      "verdict": "take-now",
+      "reason": "Reuse known content checksums",
+      "kind": "app-feature",
+      "outward": false
+    },
+    {
+      "id": "2",
+      "title": "Compare phone picture fingerprints",
+      "lens": "adapt",
+      "target": {
+        "repo": "immich2",
+        "area": "mobile/lib/immich2/utilities"
+      },
+      "cost": "Medium, decode thumbnails",
+      "fault": {
+        "what": "Review loads server groups only",
+        "evidence": "mobile/lib/immich2/utilities/duplicates.dart:20"
+      },
+      "licence": "Original Android implementation, AGPL-3.0. No copied source.",
+      "verdict": "take-now",
+      "reason": "Flag likely re-encodings",
+      "kind": "app-feature",
+      "outward": false
+    },
+    {
+      "id": "3",
+      "title": "Sample phone video timelines",
+      "lens": "transform",
+      "target": {
+        "repo": "immich2",
+        "area": "mobile/lib/immich2/utilities"
+      },
+      "cost": "Higher, multiple frame decodes",
+      "fault": {
+        "what": "CLIP input is a preview",
+        "evidence": "server/src/services/smart-info.service.ts:103"
+      },
+      "licence": "Original Android implementation, AGPL-3.0. No copied source.",
+      "verdict": "take-now",
+      "reason": "Compare more than the preview",
+      "kind": "app-feature",
+      "outward": false
+    },
+    {
+      "id": "4",
+      "title": "Suppress transfers or dispose of visual matches",
+      "lens": "transform",
+      "target": {
+        "repo": "immich2",
+        "area": "mobile/lib/immich2/utilities"
+      },
+      "cost": "High risk of data loss",
+      "fault": "none",
+      "licence": "Original Android implementation, AGPL-3.0. No copied source.",
+      "verdict": "reject",
+      "reason": "Different originals may look alike",
+      "kind": "app-feature",
+      "outward": false
+    }
+  ]
+}

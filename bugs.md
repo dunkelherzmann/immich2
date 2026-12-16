@@ -1,0 +1,84 @@
+# Bugs
+
+Bugs dunkelherzmann reports and bugs found in testing (marked *found in testing*), oldest first. Ticked in the change that fixes them.
+
+- [x] 2026-12-06 (Android) *found in testing*: **The update banner links to the official app's Play Store page.** When the server is newer than the app, "update" opens `play.google.com/…id=app.alextran.immich` (`constants.dart:46`, used by `server_update_notification.dart:32`), an app that isn't Immich². It should show no store link, or point to Immich²'s own releases. Immich² has no releases to point to, so "App update is available" now shows no button; "Server update is available" keeps View (the server's releases).
+- [x] 2026-12-06 (Android) *found in testing*: **Server → phone: unreadable photos shown as "not fingerprinted yet" when the page opens again.** After a finished scan that couldn't read some phone photos, reopening the page said they "aren't fingerprinted yet… Scan again to finish them", which a scan can't do. The page now remembers how many the last scan couldn't read.
+- [x] 2026-12-06 (Android) *found in testing*: **Server → phone: Retry hidden after an unreachable server when an earlier result exists.** The Scan step closed after the error, so its Retry button was out of sight. The Scan step now stays open with Retry.
+- [x] 2026-12-06 (Android) *found in design review*: **Server → phone: an unreachable server still showed the earlier result as done.** The Scan step kept its filled ✓ and "Found N assets" above the Retry button. While the scan has failed, the step now shows as not done with no result line, Download disabled; the saved result shows again once a scan works.
+- [x] 2026-12-06 (Android) *found in design review*: **Server → phone: the Preview went blank once everything was downloaded.** It read "Not on this phone (0)" over an empty page. It now closes and the page says "No assets to show", the done toast still in sight.
+- [x] 2026-12-06 (Android) *found in design review*: **Server → phone: the done toast split "DCIM/Immich2" across two lines.** The folder name now stays on one line.
+- [x] 2026-12-06 (Android) *found in testing*: **A photo deleted on the server stays listed in Server → phone.** After a force delete on the test server (the server recorded it for sync), upstream's remote sync left it in the phone's copy of the server's list, so the scan still counted it. Downloading it reports "No longer on the server" and drops it. Not the app, and not the server: the phone received the delete and the server recorded that it had, then the test emulator was killed 2 s later, before the phone had written the change to disk. Killing the emulator loses its last seconds of writes, and the server never sends a delete twice. `scripts/emulator.sh` now flushes the phone's disk before every stop and survives its run being killed; `scripts/emulator-stop-test.sh` checks it, and the device test checks that a deleted photo drops out of the next scan.
+- [x] 2026-12-07 (scripts) *found in testing*: **The parity test can't install Immich² over a copy signed with another key.** `scripts/immich2-parity-test.sh` installed its debug-signed release build with `adb install -r`, which Android refuses (INSTALL_FAILED_UPDATE_INCOMPATIBLE) when a release signed with Immich²'s own key is on the emulator. It now uninstalls each app first (`install_fresh`, `scripts/immich2_adb.sh`); `scripts/immich2-reinstall-test.sh` checks it.
+- [x] 2026-12-07 (Android) *found in review*: **Server → phone mixed English into translated pages.** Its 22 new strings were in English only, so in every other language the page showed them in English beside upstream's translated text. They are now translated into all 76 languages upstream translates, in upstream's own terms for each, and the name check fails when a language misses one or changes its placeholders or paths.
+- [x] 2026-12-16 (Android) **A stale download selection can enqueue a file already on the phone.** Recheck before transfer and before saving, including recovery after a restart.
+- [x] 2026-12-16 (Android) **A truncated file can reach the gallery.** Verify the temporary original against the server checksum before saving.
+- [x] 2026-12-16 (Android) **Incomplete gallery reads can make local files look missing.** Pause automatic copies if access, indexing or fingerprinting is incomplete.
+- [x] 2026-12-16 (scripts) **An inherited device serial could target a real phone in emulator tests.** Require the dedicated AVD and the Android emulator property before any reset or uninstall.
+- [x] 2026-12-16 (Android) **Opening Server → phone while a disabled sync reads preferences can leave an empty page.** Wait for the check before refreshing.
+- [x] 2026-12-16 (build) **Two queued Mac builds could lose the signing key link.** Hold the Mac slot through setup, signature verification and copying the APK.
+- [x] 2026-12-16 (Android) **Queued downloads could use cellular after Wi-Fi dropped.** Apply photo and video constraints to the native tasks, including live pairs.
+- [x] 2026-12-16 (Android) **An album selection saved during sync could be ignored.** Save the new scope and stop scheduling the old one.
+- [x] 2026-12-16 (Android) **A later batch could copy an item removed or archived mid-run.** Use refreshed membership after every batch.
+- [x] 2026-12-16 (Android) **A lost transfer callback could leave the dashboard busy forever.** Bound each wait and honor worker cancellation.
+- [x] 2026-12-16 (Android) **Repeated transfer failures could block later items and resave a mismatched copy.** Attempt each eligible ID once per pass and remember failed post-save verification.
+- [x] 2026-12-16 (Android) **A file added by another app during sync could download twice.** Recheck fingerprints and gallery coverage between batches.
+- [x] 2026-12-16 (Android) **Deleted albums kept the switch on after clearing all visible selections.** Save only visible IDs.
+- [x] 2026-12-16 (Android) **Switching off during queue preparation could still submit the old selection.** Recheck cancellation before registering tasks.
+- [x] 2026-12-16 (Android) **A rejected temporary file could show a saved-copy warning.** Show download failure when nothing reached the gallery.
+- [x] 2026-12-16 (Android) **Two View details links opened different screens.** Label download activity separately from the remaining files.
+- [x] 2026-12-16 (Android) **The download screen gave upload advice.** Use the app battery settings and explain the destination folders.
+- [x] 2026-12-16 (Android) **Restarting could save a duplicate before checking the gallery.** Refresh and fingerprint local files before publishing recovered transfers.
+- [x] 2026-12-16 (Android) **Two live photos could download the same motion video twice.** Share the transfer and its result by checksum.
+- [x] 2026-12-16 (Android) **A live photo retry checked the still's size even when only the video was missing.** Count each missing part once and allow room for the largest temporary copy.
+- [x] 2026-12-16 (Android) **A matching file added during an active transfer could be saved twice.** Refresh the gallery before publishing, including files outside backup albums.
+- [x] 2026-12-16 (Android) **A malformed filename could leave unrelated downloads waiting forever.** Normalize invalid names and undo registration if task creation fails.
+- [x] 2026-12-16 (Android) **The video attached to a live photo could come from an excluded asset.** Check ownership, visibility, trash and library status on every motion lookup.
+- [x] 2026-12-16 (tests) **The skipped map theme tests failed before building the map.** Initialize their settings and verify the theme assertions.
+- [x] 2026-12-16 (Android) **An offline album check reported a failed download.** Identify the failed server connection before Retry.
+- [x] 2026-12-16 (Android) **Manual downloads failed after an unreadable file warning.** Allow the informed choice while checking access and refreshing the gallery.
+- [x] 2026-12-16 (Android) **Restarting could queue the same motion video twice.** Compare active transfers by checksum across different stills.
+- [x] 2026-12-16 (Android) **Download totals included skipped copies.** Count only files actually saved when another app adds the same original during a transfer.
+- [x] 2026-12-16 (Android) **Spaces between leading dots could create a hidden album.** Strip the whole prefix before saving to DCIM.
+- [x] 2026-12-16 (Android) **Resolving duplicates could share the original through another album.** Move only the confirmed copies to Trash and clear the duplicate marker separately.
+- [x] 2026-12-16 (Android) **The Spanish Trash button showed a formatting error.** Show the translated Trash label and the number of selected copies.
+- [x] 2026-12-16 (Android) **Review large files failed with HTTP 400.** The server rejected a Boolean query parameter. Read sizes from synced metadata.
+- [x] 2026-12-16 (Android) **Partner videos could displace every owned file in Review large files.** Filter by owner before sorting and limiting the list.
+- [x] 2026-12-16 (Android) **Activity showed completion for rejected downloads.** Wait for verification and gallery publication before reporting success.
+- [x] 2026-12-16 (Android) **A download from a previous account could reach the gallery after sign-out.** Check the originating account before saving an active or recovered transfer.
+- [x] 2026-12-16 (Android) **The Pixel saved only two of five completed downloads.** Serialize gallery checks and writes. Retry incomplete scans before publishing.
+- [x] 2026-12-16 (Android) **Review large files could show deleted originals.** Confirm current server IDs and trash state before showing synced files.
+- [x] 2026-12-16 (Android) **Utilities lost the grouped panel and location grid.** Restore the approved layout and document the upstream row spacing.
+- [x] 2026-12-16 (Android) **Editing one location showed a plural confirmation.** Use the translated edit action for one photo.
+- [x] 2026-12-16 (Android) **Manual scans hid a missing live photo video after saving the still.** Offer the missing video without copying the still again.
+- [x] 2026-12-16 (Android) **A photo locked on another device could appear in Review large files.** Check current server visibility for every candidate.
+- [x] 2026-12-16 (tests) **A cold emulator could fail before reading the gallery.** Allow MediaStore up to 15 seconds to mount the volume. Stop on an empty response before touching any fixture.
+- [x] 2026-12-16 (Android) **Download cleanup trusted server IDs in temporary paths.** Use local random folders and reject unexpected paths and symbolic links during recovery.
+- [x] 2026-12-16 (Android) **Album scans skipped files ending in .mp.** Match only the uppercase .MP motion marker.
+- [x] 2026-12-16 (Android) **Utilities showed an unlabeled spinner and a vague connection error.** Announce loading and explain when the server is unreachable.
+- [x] 2026-12-16 (Android) **Screen readers could not distinguish duplicate choices.** Speak the filename with the choice.
+- [x] 2026-12-16 (Android) **Review large files missed a test video on the Pixel.** Omit conflicting empty filters from the visibility request.
+- [x] 2026-12-16 (Android) **Changing albums offline showed the previous selection's totals and remaining files.** Keep the album picker and clear stale results until the new selection loads.
+- [x] 2026-12-16 (Android) **A queued download could stay in temporary storage after switching off automatic restore.** Recover completed transfers on startup even with no albums selected.
+- [x] 2026-12-16 (Android) **Switching Wi-Fi endpoints could discard a completed download.** Bind recovery to the login URL and account.
+- [x] 2026-12-16 (Android) **An incomplete gallery scan could lose a verified transfer during recovery.** Keep the file and retry the scan even with automatic restore off.
+- [x] 2026-12-16 (Android) **Finishing a batch could hide a photo edit from Backup.** Keep the current fingerprint when a file changes during a download.
+- [x] 2026-12-16 (Android) **The Spanish restore title was cut off at 130% text size.** Fit the complete title beside the gear.
+- [x] 2026-12-16 (Android) **A live photo could wait for Wi-Fi when the restricted part was already on the phone.** Apply cellular preferences to missing parts.
+- [x] 2026-12-16 (Android) **A failed gallery update could hide later edits until restart.** Release the temporary checksum reservation after indexing fails.
+- [x] 2026-12-16 (Android) **A failed transfer record cleanup could prevent indexing recovered originals.** Continue indexing the saved files and allow restoring an edited original again.
+- [x] 2026-12-16 (Android) **Emulator login skipped server validation.** The restore test set only the active endpoint. The account check then correctly refused to save the five selected files. Use the same validation as the login screen.
+- [x] 2026-12-16 (Android) **Review duplicates marked every file Keep.** Display the server's suggested keeper when opening each group.
+- [x] 2026-12-16 (Android) **Retry could reset a manually selected keeper.** Preserve choices when the same files are still in the group.
+- [x] 2026-12-16 (Android) **Large batches could use stale keepers after the first 500 discards.** Recheck before each request.
+- [x] 2026-12-16 (Android) **A new duplicate detected during a bulk move could disappear from review.** Preserve groups that gain a new member.
+- [x] 2026-12-16 (Android) **Manual duplicate review could also clear new matches.** Recheck the remaining group before clearing its marker.
+- [x] 2026-12-16 (Android) **Scan missed external libraries on the owner's timeline.** Include visible assets while excluding deleted, hidden and other owners' items.
+- [x] 2026-12-16 (Android) **Oversized server previews could exhaust memory.** Limit the stream before decoding.
+- [x] 2026-12-16 (Android) **Cancelled video scans could delay the next scan.** Interrupt native hashing and sampling.
+- [x] 2026-12-16 (Android) **External library path hashes could be mistaken for content hashes.** Use visual evidence only for external originals.
+- [x] 2026-12-16 (Android) **The remote switch and Scan touch targets shared an edge.** Separate them by 8 dp.
+- [x] 2026-12-16 (Android) **An unreadable first copy prevented visual matching of its readable twin.** Try another copy after a failed sample.
+- [ ] 2026-12-16 (Android) **The partial scan message omits the unit.** "Failed · 1" counts assets. Spell out the unit in each locale.
+
+- [x] 2026-12-16 **A project note contained a private test address.** Refer to local configuration in the release source. Older public commits retain their original contents.

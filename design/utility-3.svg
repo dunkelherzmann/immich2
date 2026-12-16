@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="648" font-family="Arial,sans-serif">
+<g transform="translate(0 0)">
+<rect x="0" y="0" width="412" height="648" rx="0" fill="#fbf8ff"/>
+<rect x="0" y="0" width="412" height="68" rx="0" fill="#ecf0fa"/>
+<path transform="translate(16 22)" d="M20 12H3m8-8-8 8 8 8" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64" y="41" font-weight="500" font-size="20" fill="#191c22" text-anchor="start">Duplicates</text>
+<text x="399" y="639" font-weight="500" font-size="11" fill="#234f94" text-anchor="end">U3</text>
+<text x="206" y="117" font-weight="500" font-size="16" fill="#191c22" text-anchor="middle">2 / 8</text>
+<text x="24" y="117" font-weight="400" font-size="14" fill="#234f94" text-anchor="start">Previous</text>
+<text x="336" y="117" font-weight="400" font-size="14" fill="#234f94" text-anchor="start">Next</text>
+<rect x="16" y="148" width="186" height="294" rx="16" fill="#ecf0fa"/>
+<svg x="24" y="156" width="170" height="134" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="0" width="160" height="110" rx="4" fill="#f3c492"/>
+<circle cx="110" cy="27" r="13" fill="#fff5da"/><path fill="#bd806d" d="M0 65 L46 24 88 71 132 42 160 61V110H0Z"/><path fill="#563948" d="M0 60 Q38 98 88 72 T160 70V110H0Z"/></svg>
+<text x="30" y="325" font-weight="400" font-size="15" fill="#191c22" text-anchor="start">Dune.jpg</text>
+<text x="30" y="353" font-weight="400" font-size="14" fill="#191c22" text-anchor="start">5.4 MB</text>
+<rect x="24" y="378" width="170" height="52" rx="26" fill="#234f94"/>
+<text x="109.0" y="409" font-weight="600" font-size="15" fill="#fbf8ff" text-anchor="middle">✓  Keep</text>
+<rect x="210" y="148" width="186" height="294" rx="16" fill="#ecf0fa"/>
+<svg x="218" y="156" width="170" height="134" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="0" width="160" height="110" rx="4" fill="#f3c492"/>
+<circle cx="110" cy="27" r="13" fill="#fff5da"/><path fill="#bd806d" d="M0 65 L46 24 88 71 132 42 160 61V110H0Z"/><path fill="#563948" d="M0 60 Q38 98 88 72 T160 70V110H0Z"/></svg>
+<text x="224" y="325" font-weight="400" font-size="15" fill="#191c22" text-anchor="start">Dune-2.jpg</text>
+<text x="224" y="353" font-weight="400" font-size="14" fill="#191c22" text-anchor="start">1.2 MB</text>
+<rect x="218" y="378" width="170" height="52" rx="26" fill="#ecf0fa"/>
+<text x="303.0" y="409" font-weight="600" font-size="15" fill="#234f94" text-anchor="middle">Trash</text>
+<rect x="16" y="468" width="186" height="52" rx="26" fill="#ecf0fa"/>
+<text x="109.0" y="499" font-weight="600" font-size="15" fill="#234f94" text-anchor="middle">Keep All</text>
+<rect x="210" y="468" width="186" height="52" rx="26" fill="#ecf0fa"/>
+<text x="303.0" y="499" font-weight="600" font-size="15" fill="#234f94" text-anchor="middle">Stack</text>
+<rect x="16" y="534" width="380" height="52" rx="26" fill="#234f94"/>
+<text x="206.0" y="565" font-weight="600" font-size="15" fill="#fbf8ff" text-anchor="middle">Trash (1)</text>
+</g>
+<g transform="translate(420 0)">
+<rect x="0" y="0" width="412" height="648" rx="0" fill="#121318"/>
+<rect x="0" y="0" width="412" height="68" rx="0" fill="#222733"/>
+<path transform="translate(16 22)" d="M20 12H3m8-8-8 8 8 8" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64" y="43.1" font-weight="500" font-size="26.0" fill="#e4e6ed" text-anchor="start">Duplicates</text>
+<text x="399" y="639" font-weight="500" font-size="14.3" fill="#afccff" text-anchor="end">U3</text>
+<text x="206" y="117" font-weight="500" font-size="20.8" fill="#e4e6ed" text-anchor="middle">2 / 8</text>
+<text x="24" y="117" font-weight="400" font-size="18.2" fill="#afccff" text-anchor="start">Previous</text>
+<text x="336" y="117" font-weight="400" font-size="18.2" fill="#afccff" text-anchor="start">Next</text>
+<rect x="16" y="148" width="186" height="294" rx="16" fill="#222733"/>
+<svg x="24" y="156" width="170" height="134" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="0" width="160" height="110" rx="4" fill="#f3c492"/>
+<circle cx="110" cy="27" r="13" fill="#fff5da"/><path fill="#bd806d" d="M0 65 L46 24 88 71 132 42 160 61V110H0Z"/><path fill="#563948" d="M0 60 Q38 98 88 72 T160 70V110H0Z"/></svg>
+<text x="30" y="325" font-weight="400" font-size="19.5" fill="#e4e6ed" text-anchor="start">Dune.jpg</text>
+<text x="30" y="353" font-weight="400" font-size="18.2" fill="#e4e6ed" text-anchor="start">5.4 MB</text>
+<rect x="24" y="378" width="170" height="52" rx="26" fill="#afccff"/>
+<text x="109.0" y="410.5" font-weight="600" font-size="19.5" fill="#121318" text-anchor="middle">✓  Keep</text>
+<rect x="210" y="148" width="186" height="294" rx="16" fill="#222733"/>
+<svg x="218" y="156" width="170" height="134" viewBox="0 0 160 110" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="0" width="160" height="110" rx="4" fill="#f3c492"/>
+<circle cx="110" cy="27" r="13" fill="#fff5da"/><path fill="#bd806d" d="M0 65 L46 24 88 71 132 42 160 61V110H0Z"/><path fill="#563948" d="M0 60 Q38 98 88 72 T160 70V110H0Z"/></svg>
+<text x="224" y="325" font-weight="400" font-size="19.5" fill="#e4e6ed" text-anchor="start">Dune-2.jpg</text>
+<text x="224" y="353" font-weight="400" font-size="18.2" fill="#e4e6ed" text-anchor="start">1.2 MB</text>
+<rect x="218" y="378" width="170" height="52" rx="26" fill="#222733"/>
+<text x="303.0" y="410.5" font-weight="600" font-size="19.5" fill="#afccff" text-anchor="middle">Trash</text>
+<rect x="16" y="468" width="186" height="52" rx="26" fill="#222733"/>
+<text x="109.0" y="500.5" font-weight="600" font-size="19.5" fill="#afccff" text-anchor="middle">Keep All</text>
+<rect x="210" y="468" width="186" height="52" rx="26" fill="#222733"/>
+<text x="303.0" y="500.5" font-weight="600" font-size="19.5" fill="#afccff" text-anchor="middle">Stack</text>
+<rect x="16" y="534" width="380" height="52" rx="26" fill="#afccff"/>
+<text x="206.0" y="566.5" font-weight="600" font-size="19.5" fill="#121318" text-anchor="middle">Trash (1)</text>
+</g>
+</svg>

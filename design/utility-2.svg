@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="832" height="360" font-family="Arial,sans-serif">
+<g transform="translate(0 0)">
+<rect x="0" y="0" width="412" height="360" rx="0" fill="#fbf8ff"/>
+<rect x="0" y="0" width="412" height="68" rx="0" fill="#ecf0fa"/>
+<path transform="translate(16 22)" d="M20 12H3m8-8-8 8 8 8" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64" y="41" font-weight="500" font-size="20" fill="#191c22" text-anchor="start">Utilities</text>
+<text x="399" y="351" font-weight="500" font-size="11" fill="#234f94" text-anchor="end">U2</text>
+<rect x="16" y="92" width="380" height="220" rx="20" fill="#ecf0fa"/>
+<path transform="translate(32 124)" d="M4 7h12v14H4z M8 3h12v14" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="141" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Review duplicates</text>
+<path transform="translate(32 190)" d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M7 17l4-6 3 3 3-4" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="207" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Review large files</text>
+<path transform="translate(32 256)" d="M12 1v5m0 12v5M1 12h5m12 0h5M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M11 12h2" stroke="#234f94" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="273" font-weight="500" font-size="15" fill="#191c22" text-anchor="start">Manage location</text>
+</g>
+<g transform="translate(420 0)">
+<rect x="0" y="0" width="412" height="360" rx="0" fill="#121318"/>
+<rect x="0" y="0" width="412" height="68" rx="0" fill="#222733"/>
+<path transform="translate(16 22)" d="M20 12H3m8-8-8 8 8 8" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="64" y="43.1" font-weight="500" font-size="26.0" fill="#e4e6ed" text-anchor="start">Utilities</text>
+<text x="399" y="351" font-weight="500" font-size="14.3" fill="#afccff" text-anchor="end">U2</text>
+<rect x="16" y="92" width="380" height="220" rx="20" fill="#222733"/>
+<path transform="translate(32 124)" d="M4 7h12v14H4z M8 3h12v14" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="142.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Review duplicates</text>
+<path transform="translate(32 190)" d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6 M7 17l4-6 3 3 3-4" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="208.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Review large files</text>
+<path transform="translate(32 256)" d="M12 1v5m0 12v5M1 12h5m12 0h5M4 12a8 8 0 1 1 16 0 8 8 0 1 1-16 0M11 12h2" stroke="#afccff" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="274.5" font-weight="500" font-size="19.5" fill="#e4e6ed" text-anchor="start">Manage location</text>
+</g>
+</svg>

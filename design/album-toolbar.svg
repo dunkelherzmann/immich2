@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="412" height="72" font-family="Arial,sans-serif"><rect width="100%" height="100%" fill="#121318"/>
+<text x="19" y="44" text-anchor="start" font-size="27" fill="#afccff" font-weight="600">immich²</text>
+<g transform="translate(240 24)">
+<rect x="0" y="0" width="19" height="7" rx="2" fill="#afccff" stroke="none"/>
+<rect x="3" y="2" width="3" height="3" rx="1" fill="#07325b" stroke="none"/>
+<rect x="0" y="10" width="19" height="7" rx="2" fill="#afccff" stroke="none"/>
+<rect x="3" y="12" width="3" height="3" rx="1" fill="#07325b" stroke="none"/>
+<path d="M23 8v14m-5-5 5 5 5-5" fill="none" stroke="#afccff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M307 44h-3a7 7 0 0 1-1-14 10 10 0 0 1 19 3 6 6 0 0 1-1 11h-4M312 47V33m-5 5 5-5 5 5" fill="none" stroke="#afccff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="351" y="16" width="40" height="40" rx="20" fill="#345980" stroke="none"/>
+<text x="371" y="42" text-anchor="middle" font-size="17" fill="#e4e6ed" font-weight="500">A</text>
+</svg>
