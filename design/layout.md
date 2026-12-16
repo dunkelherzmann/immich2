@@ -1,8 +1,7 @@
 # Immich²: layout of Restore from Server (mockup)
 
-dunkelherzmann's rule (2026-12-06): "No☰, immich2 should be an immich clone + server to phone sync, keep original ui and
-original wording". So the rest of the app is upstream's v3.4.2 layout, unchanged (`SPECIFICATION.md` §1), and Server →
-phone is built only from upstream's own widgets, icons and strings. There is no ☰, no ⋮ of our own and no house style.
+Restore from Server uses Immich v3.4.2's widgets, icons and labels. Keep the existing navigation and
+put the download button beside Backup on the Photos toolbar.
 
 Mockup: `server-to-phone-<state>-<light|dark>.png` (412×915 dp at 2x), all states side by side in
 `server-to-phone-overview-<light|dark>.png`. Source: `server-to-phone-mockup.py`, rendered by
@@ -115,10 +114,9 @@ New (`immich2_` keys), each with its nearest upstream string:
 | No longer on the server | `download_notfound`: Download not found |
 | Saved, but the file differs from the server's copy | `download_failed`: Download failed |
 
-## Decided (dunkelherzmann, 2026-12-06)
+## Storage
 
-- No ☰: closed by his words above. Upstream's UI and wording everywhere.
-- Server albums recreated under `DCIM/<album>`; no-album items in `DCIM`.
+Save each album under `DCIM/<album>` and files without an album directly in `DCIM`.
 
 ## Album downloads on Android
 

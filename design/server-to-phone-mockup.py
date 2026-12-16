@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Mockup of Immich²'s "Server → phone" page (SPECIFICATION.md §3) in upstream Immich v3.4.2's own look.
 
-dunkelherzmann's rule: Immich² keeps upstream's UI and wording, so every part here is an upstream widget (Settings cards,
+Immich² keeps upstream's UI and wording, so every part here is an upstream widget (Settings cards,
 the account dialog, Free Up Space's intro box and Stepper, CleanupPreview's timeline, the multiselect pill and
 bottom sheet, the download button and Download page, ImmichToast), measured from upstream's source and the runtime
 pictures in the study (.investigation/runtime/*.png). Writes one SVG per state and theme

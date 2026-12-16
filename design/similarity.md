@@ -32,4 +32,4 @@ Label the evidence on each pair. Use Identical files, Similar photos, Similar vi
 
 Reuse the pager and wrapping comparison in [Utilities U3](utility-references.md) and `mobile/lib/immich2/utilities/duplicates.dart`. Keep touch targets at least 48 dp, 8 dp apart. Wrap long names, allow vertical scrolling and stack narrow columns at large type. Use the Android theme in both modes.
 
-dunkelherzmann requested exact and similar photos and videos. Krokiet's `src/connect_scan/` separates media tools. Keep their evidence distinct in one phone view. Immich's `i18n/en.json` supplies Scan, Matches, Checksum, Preview, Previous and Next. The separate read-only view keeps these suggestions clear of Immich's server actions.
+Show exact duplicates and similar photos and videos on one screen. Label the reason for each match. Krokiet separates its media tools in `src/connect_scan/`. Immich's `i18n/en.json` supplies Scan, Matches, Checksum, Preview, Previous and Next. The separate read-only view keeps these suggestions clear of Immich's server actions.

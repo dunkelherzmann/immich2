@@ -54,7 +54,7 @@ New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upst
 | Download | `immich2/server_to_phone/download.service.dart`, `download_paths.dart`; Kotlin `app/alextran/immich/immich2/Immich2MediaStore.kt` | Queue on upstream's download transport, saving into MediaStore, verification (§4, §5); folder names and album → folder; the taken date kept in MediaStore |
 | Settings | `immich2/server_to_phone/settings.dart` | Include archived, when the last scan finished and how many phone photos it couldn't read, as rows of upstream's settings table (`settingsEntity`) under `immich2*` keys; upstream's `SettingsRepository` reads only its own `SettingsKey` names and skips them, so `settings_key.dart` stays untouched |
 | State | `immich2/server_to_phone/server_to_phone.provider.dart` | The scan (permission check, upstream's remote and local sync, `hashAll()`, `getMissing`), its result and warnings, shared by the page and the Preview; leaving both cancels a running scan. The last result is read again from the database when the page opens |
-| Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3, dunkelherzmann's rule); mockup in `design/` |
+| Page | `immich2/server_to_phone/server_to_phone_settings.dart` | A Settings section page built like upstream's `widgets/settings/free_up_space_settings.dart`, from upstream widgets and strings (`SPECIFICATION.md` §3); mockup in `design/` |
 | Preview | `immich2/server_to_phone/server_to_phone_preview.page.dart` (`@RoutePage()`) | The list, like upstream's `CleanupPreview` but on upstream's `Timeline` with a fading sliver app bar; selection and the Download action from upstream's multiselect and bottom sheet; Download calls the download service's `checkSpace` (not enough room: a toast, the selection kept), ends the selection and awaits `download`: saved and gone items leave the list (an empty list closes the Preview), a file that differs shows an error toast; progress through upstream's download page and notification |
 
 ### The engine's interface (what the page builds on)
@@ -185,11 +185,11 @@ Individual downloads in `services/download.service.dart` use the DCIM root too.
    - **Limited access** (Android 14's "selected photos only", `READ_MEDIA_VISUAL_USER_SELECTED` without
      `READ_MEDIA_IMAGES`/`VIDEO`): MediaStore returns only the chosen items, so local sync misses real copies and the
      list over-reports. The scan refuses to run under limited access and asks for full access (spec §3.7). Source:
-     W1's study, `docs/study/local-library-and-matching.md` §4.
+     `docs/study/local-library-and-matching.md` §4.
    - **Skipped files**: local sync drops MediaStore rows whose file path doesn't exist
      (`android/.../sync/MessagesImplBase.kt:166`: removed SD card, cloud-backed files), which can hide real copies.
      The scan counts those skips and shows a warning above the list (spec §3.7). Not yet tried on a device.
-   - **Hash bytes vs upload bytes** (W1's study, `backup-flow.md` §11, inference): the hasher reads the original
+   - **Hash bytes vs upload bytes** (`backup-flow.md` §11, inference): the hasher reads the original
      through its content URI while upload reads the file path; if they ever differ (location redaction), checksums
      won't match. The download's fingerprint check (spec §3.5, "file differs") would surface it; still to be tried on
      a device.
@@ -198,7 +198,7 @@ Individual downloads in `services/download.service.dart` use the DCIM root too.
 
 - **MediaStore**, through photo_manager's `saveImageWithPath` / `saveVideo` (as upstream's download), with
   `relativePath` = `DCIM` by default.
-- **Server albums recreated** (always, dunkelherzmann's request): an asset in a server album goes to
+- **Server albums recreated**: an asset in a server album goes to
   `DCIM/<album name>`; one in no album to `DCIM`. The album comes from `RemoteAlbumAssetEntity` joined
   to `RemoteAlbumEntity` for the asset's own albums (owned or shared with the user); with several, the first by
   `RemoteAlbumEntity.createdAt` (stable across scans), saved once. Folder names: characters MediaStore or FAT refuse
@@ -221,8 +221,7 @@ Individual downloads in `services/download.service.dart` use the DCIM root too.
   temporary folder; it retries 3 times ("Waiting to retry") and posts upstream's notification ("Downloading media",
   "Download finished", configured like upstream's groups in `utils/bootstrap.dart`). Its status and progress updates are
   passed on to upstream's `DownloadService` callbacks, so upstream's download button and page (`downloadStateProvider`)
-  show and cancel them, with no edit to upstream. Like upstream's own download it has no Wi-Fi or charging rule
-  (dunkelherzmann's rule: no settings upstream lacks).
+  show and cancel them, with no edit to upstream. Like upstream's own download it has no Wi-Fi or charging rule.
 - Live photos on Android: the still and the motion video are saved as two files in the same folder, the video
   checked against its own (hidden) server asset's checksum (upstream's Android download keeps only the still). An
   Android motion photo (".MP" in its name) carries its video inside the still, so only the still is downloaded, as

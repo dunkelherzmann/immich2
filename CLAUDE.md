@@ -1,21 +1,18 @@
 # Immich² (immich2): notes for agents
 
-Immich² is dunkelherzmann's Android spin of the Immich mobile app (upstream v3.4.2, AGPL-3.0). It does everything the
+Immich² is my Android fork of the Immich mobile app (upstream v3.4.2, AGPL-3.0). It does everything the
 official app does. Server → phone mirrors Backup for selected server albums and keeps the manual scan.
 See `SPECIFICATION.md`. Only run reset and uninstall tests behind `require_test_emulator` on immich2-test.
 How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The study of the official app (W1's lane):
 `docs/study/`.
 
-## dunkelherzmann's rule: upstream's UI and wording
+## Interface and wording
 
-*"No☰, immich2 should be an immich clone + server to phone sync, keep original ui and original wording"* (2026-12-06).
+Keep Immich's screens and wording. Use the Immich² name and put Restore from Server next to Backup.
+Reuse Immich's widgets and strings. Add a string only if Immich has no label for the action.
+Don't add a separate menu.
 
-- Every screen, layout, icon and string stays upstream's. The only change to them is the name, **Immich²** (below).
-- New things (Server → phone and anything later) go where the official app keeps the same kind of thing, are built
-  from upstream's own widgets, and use upstream's own strings (`i18n/en.json` keys) wherever one exists; new
-  `immich2_` keys only for what upstream has no words for.
-- No ☰ or ⋮ menu, settings or options of Immich²'s own beyond what the feature needs and upstream has a kind of.
-  dunkelherzmann's general phone ☰ rule does not apply to this app.
+Write project text in my voice. Describe the app directly. Use `dunkelherzmann` when attribution is needed.
 
 ## The repo
 
@@ -23,8 +20,8 @@ How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The stu
   visible in each image against the Android app. Early mockups show an obsolete download folder.
 
 - Land through `land.sh` on the local origin in ~/Git after checks and review. Keep GitHub publishing blocked
-  unless dunkelherzmann explicitly requests it. Keep upstream fetch-only.
-- Each requested Immich² GitHub push includes the latest signed Android APK as a full GitHub Release unless dunkelherzmann asks for source only. Use the verified build for the current source or rebuild if it is stale. Keep older releases and avoid duplicating an existing release. Verify the signer, tag, uploaded APK and SHA256SUMS.txt. Include installation steps and caveats following Remixer, then refresh the profile README.
+  unless I explicitly request it. Keep upstream fetch-only.
+- Each requested Immich² GitHub push includes the latest signed Android APK as a full GitHub Release unless I ask for source only. Use the verified build for the current source or rebuild if it is stale. Keep older releases and avoid duplicating an existing release. Verify the signer, tag, uploaded APK and SHA256SUMS.txt. Include installation steps and caveats following Remixer, then refresh the profile README.
 - In Codex, ask a fresh Reviewer to include the full reviewed commit SHA in the top-level `head` field of its first JSON verdict. `land.sh` reads that field through `review-check.py`.
 - **Licence:** AGPL-3.0, like upstream. Keep upstream's copyright, `LICENSE` and the credit on the licences page
   (`mobile/lib/constants/immich2.dart`, `kAppLegalese`).
@@ -98,7 +95,7 @@ scripts/emulator.sh -- scripts/immich2-reinstall-test.sh APK  # install_fresh re
 - Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM and
   `-gpu host` on Linux (emulator 37.3.10's default renderer there crashes on Flutter's drawing), beside HDM's `hdm-test` and
   `crew-test`, which it never touches.
-- **Test data only:** a local test server with test accounts and free test media. Never dunkelherzmann's own Immich server,
+- **Test data only:** a local test server with test accounts and free test media. Never my personal Immich server,
   account or library.
 - Test servers (test accounts and test media only):
   - **Immich² test server**: Immich v3.4.2 in Colima (`colima start`, then `docker-compose up -d` in
@@ -118,6 +115,6 @@ scripts/emulator.sh -- scripts/immich2-reinstall-test.sh APK  # install_fresh re
 
 - W1 (study) writes only `docs/study/`; W2 (source and server) owns the rest of this phase: `scripts/`,
   `docs/design/`, `SPECIFICATION.md`, `enhancements.md`, `bugs.md`, this file. Each feature is built in a worktree
-  of its own, once dunkelherzmann has approved its spec and its mockup in `design/`.
-- Trackers: every request of dunkelherzmann's at the end of `enhancements.md`, every bug at the end of `bugs.md`, never
+  of its own, once I approve its spec and its mockup in `design/`.
+- Trackers: each request at the end of `enhancements.md`, every bug at the end of `bugs.md`, never
   reordered, ticked in the change that ships it.

@@ -1,26 +1,21 @@
 # Immich² specification
 
-Immich² is an Android app for Immich photo servers. It is a spin of the official Immich mobile app (upstream
-**v3.4.2**, github.com/immich-app/immich, AGPL-3.0): it does everything the official app does, and adds **Restore from Server**
-and three library utilities. Pick server albums for automatic downloads or choose individual originals.
+I wanted to download photos and videos from my Immich server without changing how I use Immich on Android.
+I kept the screens and wording from [Immich v3.4.2](https://github.com/immich-app/immich/tree/v3.4.2)
+and put **Restore from Server** next to **Backup** on the Photos toolbar. There's no extra menu.
 
-**dunkelherzmann's rule** (2026-12-06, his words): *"No☰, immich2 should be an immich clone + server to phone sync, keep
-original ui and original wording".* Keep upstream's screens and wording, with the Immich² name and the new
-toolbar button dunkelherzmann requested on 2026-12-16. Restore from Server (§3) is placed where the official
-app keeps the same kind of thing, built from upstream's own widgets, and uses upstream's own strings wherever one
-exists. No ☰ or menu of Immich²'s own.
+Use Restore from Server to keep selected albums on your phone or download individual originals.
+It uses Immich's own controls and labels wherever they fit. See [the layout](design/layout.md)
+and [how downloads work](docs/design/two-way-sync.md).
 
-Status: **approved** (dunkelherzmann, 2026-12-06: "Approve all four": the look, the new wording in `design/layout.md` §
-Strings, the 2-step stepper with a separate Preview page, and the way back through upstream's Delete from device or
-the phone's gallery). §1–3 describe the app as built; §3's mockup and layout are in `design/` (`design/layout.md`,
-Designer PASS). How the code fits: `docs/design/two-way-sync.md`.
+Immich² also includes three library utilities. Like Immich, it's licensed under AGPL-3.0.
 
 ## 1. Everything the official app does
 
 Immich² keeps every feature of the official v3.4.2 Android app, unchanged: logging in to an Immich server (password,
 OAuth, passkeys), the timeline, albums, sharing, partners, search, map, memories, people, the locked folder, the
 viewer and editor, trash, favourites and archive, the home-screen widgets, local network switching, "Free up space",
-and the settings. The full list, with screens, is in the study (`docs/study/`, W1).
+and the settings. The full list, with screens, is in [the feature inventory](docs/study/feature-inventory.md).
 
 **Backup and upload are unchanged:** which albums are backed up, background and foreground backup, the Wi-Fi,
 cellular and charging rules, and how duplicates are skipped (by checksum) work exactly as in the official app. Restore from Server
@@ -50,7 +45,7 @@ Immich² works with an unmodified Immich server (v3.4.x); it needs nothing on th
 - A check (`scripts/immich2_name.py check`, run by `scripts/check.sh`) fails the build's checks when any text the app
   shows still names the app "Immich" alone.
 
-## 3. Restore from Server (new)
+## 3. Restore from Server
 
 The album dashboard follows Backup in reverse. The manual scan follows Free Up Space. There is
 no ☰ or ⋮ menu of Immich²'s own. Words in "quotes" below are upstream's own strings where upstream has one (its key in
@@ -149,9 +144,8 @@ upstream's "Assets to remove ({count})"):
 **Download** saves the chosen items into the phone's gallery, through upstream's own download (the same one as the
 viewer's "Download" [`download`]):
 
-- **Where (dunkelherzmann: "immich2 should recreate the albums on the server in the phone"):** each downloaded item that
-  belongs to a server album is saved into a phone album of the same name: the folder `DCIM/<album name>`,
-  which the phone's gallery shows as that album. Items in no server album go to `DCIM` itself. Existing copies stay where they are.
+- **Where files go.** Each server album has a matching folder on the phone. For example, photos in Travel
+  go in `DCIM/Travel/`. Files without an album go directly in `DCIM/`.
   - An item in several server albums is saved **once**, in its first album (the oldest of them, by when it was made on the server),
     with no duplicate copies. The notes (§3.2) say so (*new*): "A photo in several albums is saved once, in the first
     one."
@@ -159,8 +153,6 @@ viewer's "Download" [`download`]):
   - Album names that aren't valid folder names are made safe (characters Android refuses, such as `/`, replaced;
     leading dots and trailing spaces removed; an empty result becomes "Album"), and two server albums with the same
     name get a suffix: `Trip`, `Trip (2)`.
-  - **Commander defaults dunkelherzmann can change:** first album only (not a copy per album), no moving of photos already
-    on the phone, and the folder-name rules above.
 - **What:** the original file, byte for byte [`download_original`]. For a photo edited on the server, the original
   (unedited) file is downloaded. A live photo downloads its still and its video.
 - **Date:** the copy keeps the photo's taken date, so the phone's gallery sorts it where it belongs.

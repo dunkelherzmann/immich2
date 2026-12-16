@@ -1,6 +1,6 @@
 # Server → phone: the upstream part behind each element
 
-Every element is an upstream Immich v3.4.2 widget, reused (dunkelherzmann's rule: upstream's UI and wording). Paths are under
+I reused Immich v3.4.2's widgets and wording. Paths are under
 `mobile/lib/` unless they start with `packages/`; `runtime/` is the study's `.investigation/runtime/`. Strings:
 `layout.md` § Strings.
 
@@ -28,14 +28,14 @@ Every element is an upstream Immich v3.4.2 widget, reused (dunkelherzmann's rule
 
 ## Album download sketches
 
-dunkelherzmann supplied the Photos and Backup screens and requested the matching Android flow. The source for these controls is in this checkout.
+The Photos toolbar and Backup screen provide the controls for restoring albums.
 
 | ID | Element | Source and decision |
 | --- | --- | --- |
-| A1 | Server → phone | dunkelherzmann's annotated Photos header fixes the position. His server and down arrow replace the example cloud. |
+| A1 | Server → phone | Place the drive with the down arrow immediately to the left of Backup. |
 | A2 | Server albums and Select | Follow the selection card in `pages/backup/backup.page.dart` with server albums as the source. |
 | A3 | Total, On this phone, Remaining | Keep Backup's three figures. The middle count includes copies already in the gallery. |
-| A4 | Enable automatic downloads and Scan | Reverse the requested Backup switch. Keep the approved manual Scan reachable below it. |
+| A4 | Enable automatic downloads and Scan | Use the Backup switch for downloads. Keep Scan available. |
 | A5 | Server album list | Follow the list view in `pages/backup/backup_album_selection.page.dart`. Checkboxes and Save let users change several albums before applying them. |
 
 ### Touch targets on Android

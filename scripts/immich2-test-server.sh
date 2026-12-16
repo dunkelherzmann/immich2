@@ -5,7 +5,7 @@
 #   scripts/immich2-test-server.sh up     start it (made the first time: test account, test media, albums)
 #   scripts/immich2-test-server.sh down   stop it (its data stays)
 # Test account and test media only: test-account.env and media/ are copied once from the Mac's
-# ~/.local/share/immich2-test-server. Never dunkelherzmann's own server, nor Gallery Syncher's pod (immich-test, port 2283).
+# ~/.local/share/immich2-test-server. Never use my personal server or Gallery Syncher's pod (immich-test, port 2283).
 # The first run uploads media/ (with the Mac server's taken dates) and makes the Mac server's albums: "Trip" (test-1, test-2, test-video), "Home/Garden"
 # (test-1, test-3) and "trip" (test-4); test-5 and test-6 are in no album.
 set -euo pipefail

@@ -63,7 +63,6 @@ Immich Android v3.4.2. Paths are relative to `mobile/`; `K/` stands for
 ## Building blocks for the spec (suggestions, not decisions)
 
 - Reuse `downloadAllAssets` (queue, notifications, progress page, MediaStore save) rather than a new downloader.
-- Consider `edited=false` so the saved file matches the server checksum and merges. dunkelherzmann decides which version he
-  wants: edited or original.
+- Use `edited=false` to download the original so its checksum matches the server copy.
 - After download, make sure the target folder gets hashed, so the item leaves the "missing" list without needing a
   backup selection.

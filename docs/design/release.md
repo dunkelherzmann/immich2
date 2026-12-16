@@ -53,6 +53,7 @@ doesn't block its debug-signed build.
 
 ## Installing
 
-Installing it on dunkelherzmann's phone is his step: `adb install mobile/build/immich2-release.apk` with the phone plugged in
-(USB debugging on), or copy the file to the phone and open it (Android asks once to allow installs from that app).
+To install on your phone, copy the APK to it and open the file. Android may ask for permission to install
+apps from that source. With USB debugging enabled, you can also connect the phone and run
+`adb install mobile/build/immich2-release.apk`.
 Check its SHA-256 against the one the build printed first.

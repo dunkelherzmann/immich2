@@ -53,7 +53,7 @@ The investigation records each finding with its evidence. This table shows which
 | fnd_10 | The trigger-delay slider value doesn't reach the native worker | [backup-flow.md](backup-flow.md) §1; [feature-inventory.md](feature-inventory.md) §4 |
 | fnd_11 | Viewing and downloading server-only photos; the saved file isn't linked back | [remote-only-assets.md](remote-only-assets.md) |
 | fnd_12 | Every place the name shows, and the ids that clash with the official app | [app-name.md](app-name.md) |
-| fnd_13 | At runtime the APK reaches a v3.4.2 server; after dunkelherzmann's login the badges, download, merge and backup run behaved as the source says | This page, "Runtime" |
+| fnd_13 | I tested the APK against a v3.4.2 server. Badges, downloads, merging and backup matched the code. | This page, "Runtime" |
 
 ## Open unknowns
 
@@ -78,8 +78,7 @@ settled in `SPECIFICATION.md`.
    worker. Needed for the download feature, which must hash every folder.
 7. **Whose photos count**: should partners' photos and other owners' shared-album photos count as "server photos"
    in the missing list? Settled: only the user's own photos (spec §3.3).
-8. **Edited or original**: which version does dunkelherzmann want saved on the phone for a photo edited on the server? Settled:
-   the original (spec §3.5), the only version that can match the server checksum.
+8. **Edited or original?** Restore downloads the original (spec §3.5), the only version that can match the server checksum.
 
 ## How the evidence was gathered
 
@@ -101,8 +100,7 @@ settled in `SPECIFICATION.md`.
 
 The official APK was installed on an Android 16 arm64 emulator and pointed at a v3.4.2 test server. Before login it
 showed the server-URL step, then the email and password form, and its pre-login Settings list matched the source
-(fnd_3, fnd_13). dunkelherzmann logged in once himself (the agent never types a password) and chose "Allow all" for photo
-access. Then these scenarios ran:
+(fnd_3, fnd_13). I signed in and chose "Allow all" for photo access. Here's what I saw.
 
 | Scenario | What happened [R] |
 |---|---|

@@ -1,6 +1,6 @@
 # Enhancements
 
-dunkelherzmann's requests for Immich², in his words, oldest first. Ticked in the change that ships them.
+Changes in chronological order. I check them off as they ship.
 
 - [ ] 2026-12-06 (Android): **Immich², an Android spin of the Immich app.** Everything the official v3.4.2 Immich app does, with the phone-to-server upload and backup working exactly as before.
 - [x] 2026-12-06 (Android): **Two-way gallery sync: server → phone.** On request, list the server's photos and videos that are not on the phone and offer to download the chosen ones.
@@ -18,13 +18,13 @@ dunkelherzmann's requests for Immich², in his words, oldest first. Ticked in th
 - [x] 2026-12-16 (Android) **Run the library utilities inside Immich².** Use the signed-in session without opening a browser or requiring a second login.
 - [x] 2026-12-16 (Android) **Limit Utilities to three tools.** Leave out Workflows and the Download section.
 - [x] 2026-12-16 (Android) **Rename Server → phone to Restore from Server.** Use the same name throughout the app and translate it in each supported language.
-- [x] 2026-12-16 (Android) **Copy the signed Pixel APK to the dunkelherzmann NAS Downloads folder.** Verified the copy of `immich2-3.4.2-restore-964dce5d.apk` by SHA-256.
+- [x] 2026-12-16 (Android) **Copy the signed Pixel APK to my NAS Downloads folder.** Verified the copy of `immich2-3.4.2-restore-964dce5d.apk` by SHA-256.
 - [x] 2026-12-16 (Android) **Suggest the best duplicate and resolve groups in bulk.** Match Immich's automatic choice and offer Deduplicate All and Keep All.
-- [x] 2026-12-16 (Android) **Put the down arrow inside the server icon.** The inset arrow is on the toolbar and restore switch. dunkelherzmann replaced the two-drive reference with option 2 below.
-- [x] 2026-12-16 (Android) **Remove the contour around the restore arrow.** Draw a new icon, show dunkelherzmann the preview and wait for approval before using it.
+- [x] 2026-12-16 (Android) **Put the down arrow inside the server icon.** The inset arrow is on the toolbar and restore switch. I replaced the two-drive reference with option 2 below.
+- [x] 2026-12-16 (Android) **Remove the contour around the restore arrow.** Draw a new icon, show me the preview and wait for approval before using it.
 - [x] 2026-12-16 (Android) **Match Backup sizing.** Match the server and its arrow to the visible size of the upload cloud and arrow.
 - [x] 2026-12-16 (Android) **Redesign the entire restore icon.** Supersedes the original two-drive reference. Show new designs alongside Backup before applying one.
-- [x] 2026-12-16 (Android) **Use option 2.** dunkelherzmann chose the sloped drive with an inset arrow above a single status light.
+- [x] 2026-12-16 (Android) **Use option 2.** I chose the sloped drive with an inset arrow above a single status light.
 - [x] 2026-12-16 **Push the landed Immich² changes to GitHub and update the profile README.** No release requested.
 
 - [x] 2026-12-16 (Android) **Find exact and similar photos and videos.** Compare Krokiet and Immich in three lenses and flag potential copies across formats and sizes in Review duplicates.
@@ -37,3 +37,5 @@ dunkelherzmann's requests for Immich², in his words, oldest first. Ticked in th
 - [x] 2026-12-16 (Android) **Use com.dnklhrzmnn.immich2 as the app ID.** Update builds, tests, documentation and any pictures showing the ID.
 
 - [x] 2026-12-16 (docs) **Show Restore from Server in the signed Android build.** Capture the album picker entry point, counts after selection and manual scan screen.
+
+- [x] 2026-12-17 (docs) **Write the spec and project notes in my voice.** Describe the app directly and use `dunkelherzmann` for credit.
