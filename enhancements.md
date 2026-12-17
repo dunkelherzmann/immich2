@@ -44,4 +44,4 @@ Changes in chronological order. I check them off as they ship.
 
 - [x] 2026-12-17 (Android) **Update itself from GitHub.** "make immich2 capable of checking for updates on my github profile and to update itself using the latest newest release available on my github"
 
-- [ ] 2026-12-15 (all) **Normalize the repo to /core, /windows, /linux, /macos and /android.** Never applied here: branch chore/platform-layout (878441107) did not land. Waits on my call, because moving upstream's mobile/ makes every upstream merge conflict.
+- [x] 2026-12-15 (all) **Normalize the repo to /core, /windows, /linux, /macos and /android.** The app is in `android/` and the Rust library in `core/` ("Use our own coding conventions"). Git follows the move when an upstream release is merged; `docs/upstream-merge.md` says how.

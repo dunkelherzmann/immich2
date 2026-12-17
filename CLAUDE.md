@@ -61,7 +61,7 @@ server", "Buy Immich", "My Immich", the `immich://` scheme) and stays.
 scripts/build-android.sh            # codegen when missing, name check, debug APK (under the "mac" slot)
 scripts/build-android.sh --codegen  # regenerate everything first (after i18n, drift, pigeon or route changes)
 scripts/build-android.sh --release  # arm64 release APK signed with Immich²'s key: android/build/immich2-release.apk
-scripts/check.sh                    # name check + upstream's mobile unit tests (flutter test, under the "mac" slot)
+scripts/check.sh                    # name check, Flutter unit tests, debug APK (under the "mac" slot)
 scripts/check.sh --quick            # name check only
 scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; --get-apk brings the APK back)
 scripts/immich2-device-test.sh                    # Server → phone on the Mac's emulator
