@@ -43,3 +43,5 @@ Changes in chronological order. I check them off as they ship.
 - [x] 2026-12-17 (Android) **Move Immich² onto upstream's new release.** Immich² now follows Immich v3.4.3, upstream's newest stable release (v4.0.0 is still a release candidate). The version reads 3.4.3-immich2.
 
 - [x] 2026-12-17 (Android) **Update itself from GitHub.** "make immich2 capable of checking for updates on my github profile and to update itself using the latest newest release available on my github"
+
+- [ ] 2026-12-15 (all) **Normalize the repo to /core, /windows, /linux, /macos and /android.** Never applied here: branch chore/platform-layout (878441107) did not land. Waits on my call, because moving upstream's mobile/ makes every upstream merge conflict.
