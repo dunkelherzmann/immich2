@@ -16,7 +16,10 @@ git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git fetch -q upstream "
 
 log=$(git rev-parse --git-dir)/immich2-upstream-merge.log
 git -c merge.directoryRenames=true -c merge.renameLimit=0 merge --no-ff --no-commit "$tag" >"$log" 2>&1 || true
-git rev-parse -q --verify MERGE_HEAD >/dev/null || { echo "$tag: nothing to merge"; exit 0; }
+if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  grep -q "Already up to date" "$log" && { echo "$tag: already merged"; exit 0; }
+  cat "$log" >&2; echo "$tag: git did not start the merge" >&2; exit 1
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
