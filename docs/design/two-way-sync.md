@@ -145,6 +145,14 @@ Upstream integration points (see also §8):
   View, the Immich server's releases.
 - `android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.3-immich2
   (`docs/design/release.md`).
+- `pages/common/settings.page.dart` (after What's new, in both layouts): `Immich2UpdateCard`, the Check for updates
+  row ("Updating itself" below).
+- `pages/common/tab_shell.page.dart` (`initState`): the daily check at start, `immich2CheckForUpdates(byHand: false)`.
+- `android/.../MainActivity.kt` (`registerPlugins`): `Immich2Installer.setUp`, the APK checks and Android's installer.
+- `android/app/src/main/AndroidManifest.xml`: `REQUEST_INSTALL_PACKAGES`, so Android lets the app hand an update to
+  its installer once the user allows installs from Immich².
+- `android/app/build.gradle` (release build type): the release number from `IMMICH2_RELEASE_NUMBER` after
+  `-immich2` (`3.4.3-immich2.2`), so the update check knows which release it is.
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys, translated in `mobile/i18n-immich2/<language>.json` for every language upstream translates, which
   `immich2_name.py i18n` merges into the copy codegen reads (upstream's `i18n/*.json` stay untouched).
@@ -307,3 +315,25 @@ The standard viewer's `services/download.service.dart` also saves new originals 
 Existing folders stay where they are.
 
 The Android foreground engine in MainActivity.kt registers MediaFingerprint for manual, read-only duplicate scans. See design/similarity.md. It has no background sync hooks.
+
+## Updating itself
+
+`SPECIFICATION.md`, "Updating itself". The code is in `immich2/update/`, with no upstream code reused or changed beyond
+the hooks above:
+
+- `release.dart`: the pure parts, unit-tested in `test/medium/immich2/update_test.dart` against a stubbed GitHub
+  answer and installer: the tag compare (`v3.4.3-immich2.2` → 3, 4, 3, 2; a tag without `-immich2`, such as
+  upstream's, is never newer), GitHub's answer, the one `.apk` asset, and `immich2CheckApk`: the SHA-256 GitHub
+  publishes (when it does), the package `com.dnklhrzmnn.immich2` and the running app's own, and the same set of
+  signing certificates as the running app.
+- `update.service.dart`: asks `api.github.com/repos/dunkelherzmann/immich2/releases/latest` (GET only, a User-Agent
+  naming the app), downloads the APK into the app's own cache while hashing it, checks it, and deletes it whatever
+  happens. When it last checked and the skipped version are rows of upstream's settings table, as in §2.
+- `update_dialog.dart`: the Settings row, the check at start (release builds, once a day) and the dialogs, as
+  Immich's `ConfirmDialog`.
+- Kotlin `immich2/Immich2Installer.kt`: reads an APK's or the running app's package and certificates (SHA-256 of each
+  current signer, `GET_SIGNING_CERTIFICATES`, or `GET_SIGNATURES` where Android reads none from an archive), and
+  installs through a `PackageInstaller` session whose status comes back to a receiver registered at run time, so the
+  manifest needs no receiver. Android's own prompts (allowing installs from Immich², then the update) are the user's.
+- On the emulator: `scripts/immich2-update-test.sh` against `scripts/immich2_update_mock.py`, a local stand-in for
+  the releases API, with test builds that ask it instead of GitHub (`IMMICH2_UPDATE_URL`).

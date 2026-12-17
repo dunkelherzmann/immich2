@@ -127,11 +127,17 @@ def dump():
 PKG = None
 
 
+def launch():
+    """Starts PKG's launcher activity. (`monkey` exits 251 without starting it on the Android 16 image.)"""
+    activity = sh(f"cmd package resolve-activity --brief {PKG}").strip().splitlines()[-1]
+    sh(f"am start -n {activity} >/dev/null 2>&1")
+
+
 def home():
     """The app from a cold start, on its Photos tab."""
     sh(f"am force-stop {PKG}")
     time.sleep(1)
-    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1")
+    launch()
     if not find(r"Photos\nTab 1 of 4", timeout=40):
         raise StepMissing("Photos tab after launch")
     settle(3)
@@ -222,7 +228,7 @@ TOUR = [
 
 def login(out):
     """From cleared data: the server step, then the login form, then signed in."""
-    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1")
+    launch()
     if not find("Next", timeout=40):
         raise StepMissing("server URL step")
     settle(2)

@@ -230,3 +230,37 @@ Preview labels visual candidates across formats and resolutions. Compare several
 Offer an explicit option to include remote thumbnails for the signed-in owner's timeline. Remote videos use a
 single preview and duration. Count a phone original and its server backup once. Show progress and failures,
 support cancellation, and keep matches separate from server actions and transfer eligibility.
+
+## Updating itself
+
+Immich² updates itself from the releases on [my GitHub](https://github.com/dunkelherzmann/immich2/releases), with
+the wording and steps of Herb's Download Manager's Check for Updates. Pictures: `design/update-*.png`, layout in
+`design/update.md`; the code is in `docs/design/two-way-sync.md`, "Updating itself".
+
+- **When.** Once a day when the app starts, and whenever **Check for updates** is tapped. That row is the last one in
+  Settings, under What's new, and shows the app's own version ("Immich² 3.4.3-immich2"). It asks GitHub's public API
+  for the newest release (`/repos/dunkelherzmann/immich2/releases/latest`), sending only the address and a
+  User-Agent naming the app and its version. The app reads GitHub; it never writes to it. A debug build never checks
+  by itself.
+- **Newer only.** A release is newer when its tag (`v3.4.4-immich2`, `v3.4.3-immich2.2`) names a higher version than
+  the app's: first the upstream version, then the release number after `-immich2` (none counts as 0). Tags without
+  `-immich2`, and a repository with no release yet, count as up to date. A check by hand that finds nothing says
+  "Immich² 3.4.3-immich2 is the newest version" and "Checked just now on GitHub.", with **OK**.
+- **Found.** "Immich² 3.4.4-immich2 is available", "You have 3.4.3-immich2.", the release's notes under "What's new",
+  and **Skip this version** · **Later** · **Update**. Later asks again at the next day's check. Skip this version
+  isn't offered again at start, but a later version is, and a check by hand still offers it.
+- **Update** downloads the release's `.apk` (the only one; a release with none or several says so and downloads
+  nothing), showing "Downloading Immich² 3.4.4-immich2" with "12.4 MB of 98.6 MB" and **Cancel**. Then it checks the
+  file: its SHA-256 against the one GitHub publishes for it (for every file uploaded since June 2025), its package against `com.dnklhrzmnn.immich2` (this
+  app's own), and its signing certificate against the running app's. Only then does it hand the file to Android's
+  installer. The first time, Android asks to allow installs from Immich² (`REQUEST_INSTALL_PACKAGES`); then it asks
+  to install the update. Android closes the app, replaces it and keeps its login and settings.
+- **Refused.** Any failed check throws the file away and leaves the app as it is, under "The update couldn't be
+  checked", with **Show release page** · **OK**: "The downloaded file's SHA-256 doesn't match the one GitHub
+  publishes, …", "The downloaded app is com.example, not Immich², …", "The downloaded app isn't signed with
+  Immich²'s key, …", each ending "so it was thrown away and this copy is unchanged." A network failure says "The
+  update couldn't be downloaded", and an install Android stops says "Android didn't install the update", each with
+  the reason and "This copy is unchanged." Cancelling Android's own prompt just closes it.
+- A release is built for this with its number: `scripts/build-android.sh --release --release-number 2` makes
+  `3.4.3-immich2.2` for the tag `v3.4.3-immich2.2` (`docs/design/release.md`).
+- Kept in upstream's settings table under `immich2Update*` keys: when it last checked and the skipped version.

@@ -66,7 +66,10 @@ android {
     }
 
     release {
-      versionNameSuffix '-immich2'
+      // Immich²: a release's number after -immich2 (3.4.3-immich2.2 for the tag v3.4.3-immich2.2), so the update
+      // check knows which release it is (docs/design/release.md)
+      def immich2Release = System.getenv('IMMICH2_RELEASE_NUMBER') ?: ''
+      versionNameSuffix immich2Release ? "-immich2.${immich2Release}" : '-immich2'
       def hasKeystore = file("../key.jks").exists() && file("../key.jks").length() > 0
       signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
       proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

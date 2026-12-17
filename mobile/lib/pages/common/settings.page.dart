@@ -6,6 +6,7 @@ import 'package:immich_mobile/data/store.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/immich2/server_to_phone/album_dashboard.dart';
+import 'package:immich_mobile/immich2/update/update_dialog.dart';
 import 'package:immich_mobile/providers/auth.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
 import 'package:immich_mobile/widgets/settings/advanced_settings.dart';
@@ -137,6 +138,7 @@ class _MobileLayout extends ConsumerWidget {
         onTap: () => context.pushRoute(const WhatsNewRoute()),
       ),
     );
+    settings.add(const Immich2UpdateCard()); // Immich²: Check for updates
     return ListView(padding: const EdgeInsets.only(top: 10.0, bottom: 60), children: [...settings]);
   }
 }
@@ -173,6 +175,7 @@ class _TabletLayout extends HookConsumerWidget {
                   onTap: () => context.pushRoute(const WhatsNewRoute()),
                 ),
               ),
+              const SliverToBoxAdapter(child: Immich2UpdateCard(asListTile: true)), // Immich²
             ],
           ),
         ),

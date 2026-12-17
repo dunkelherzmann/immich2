@@ -5,6 +5,10 @@
 #   scripts/build-android.sh --codegen  regenerate everything first (after changing i18n, drift, pigeon or routes)
 #   scripts/build-android.sh --release  the arm64 release APK (com.dnklhrzmnn.immich2), signed with Immich²'s own
 #                                       key: mobile/build/immich2-release.apk (docs/design/release.md)
+#   scripts/build-android.sh --release --release-number 2   the same, reporting 3.4.3-immich2.2: the number of the
+#                                       release it is built for (tag v3.4.3-immich2.2); none for v3.4.3-immich2
+#   IMMICH2_UPDATE_URL=URL scripts/build-android.sh --release   a test build that asks URL, not GitHub, for updates
+#                                       (scripts/immich2-update-test.sh); never published
 # The release key stays outside the repo, in $IMMICH2_KEY_DIR (default ~/.local/share/immich2-release): key.jks and
 # key.env (IMMICH2_KEY_ALIAS, IMMICH2_STORE_PASSWORD, IMMICH2_KEY_PASSWORD). The passwords reach Gradle through its
 # environment, never argv or a file in the repo.
@@ -12,12 +16,19 @@ set -euo pipefail
 . "$(dirname "$0")/env.sh"
 cd "$IMMICH2_ROOT"
 codegen= release=
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --codegen) codegen=1 ;;
     --release) release=1 ;;
-    *) echo "usage: scripts/build-android.sh [--codegen] [--release]" >&2; exit 2 ;;
+    --release-number)
+      case "${2:-}" in
+        [1-9] | [1-9][0-9] | [1-9][0-9][0-9]) export IMMICH2_RELEASE_NUMBER="$2" ;;
+        *) echo "build-android: --release-number takes a number from 1 to 999" >&2; exit 2 ;;
+      esac
+      shift ;;
+    *) echo "usage: scripts/build-android.sh [--codegen] [--release [--release-number N]]" >&2; exit 2 ;;
   esac
+  shift
 done
 if [ -n "$codegen" ] || [ ! -f mobile/lib/generated/codegen_loader.g.dart ] || [ ! -d mobile/generated/openapi ]; then
   scripts/codegen.sh
@@ -34,7 +45,8 @@ fi
 # release can lose its symlink when the preceding release exits.
 if [ "$IMMICH2_OS" = Darwin ] && [ -z "${SLOT_HELD:-}" ] && [ -f "$SLOT" ]; then
   exec python3 "$SLOT" run mac --gb 8 --who "immich2 release build" -- \
-    env SLOT_HELD=mac "$IMMICH2_ROOT/scripts/build-android.sh" --release
+    env SLOT_HELD=mac "$IMMICH2_ROOT/scripts/build-android.sh" --release \
+    ${IMMICH2_RELEASE_NUMBER:+--release-number "$IMMICH2_RELEASE_NUMBER"}
 fi
 
 key_dir="${IMMICH2_KEY_DIR:-$HOME/.local/share/immich2-release}"
@@ -62,7 +74,9 @@ if [ -e "$link" ] || [ -L "$link" ]; then
 fi
 ln -sf "$key_dir/key.jks" "$link"
 trap 'rm -f "$IMMICH2_ROOT/mobile/android/key.jks"' EXIT
-flutter build apk --release --target-platform android-arm64
+defines=()
+[ -z "${IMMICH2_UPDATE_URL:-}" ] || defines=(--dart-define="IMMICH2_UPDATE_URL=$IMMICH2_UPDATE_URL")
+flutter build apk --release --target-platform android-arm64 ${defines[@]+"${defines[@]}"}
 rm -f "$link"
 
 apk=build/app/outputs/flutter-apk/app-release.apk

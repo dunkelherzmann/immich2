@@ -16,6 +16,15 @@ How an Immich² APK for a real phone is built and signed. Builds for tests stay 
 - **Signed with Immich²'s own key** (RSA 4096, PKCS12, valid 10,000 days, subject `CN=Immich2`; certificate SHA-256
   `B6:BC:6A:7E:71:B4:3E:12:B3:F4:61:A6:1B:67:5B:44:26:D9:AB:05:B3:A2:55:73:2C:57:4B:3F:80:C1:45:56`).
 
+## The release number and updates
+
+The app updates itself from the newest GitHub release (`SPECIFICATION.md`, "Updating itself"), comparing the tag
+with its own version. A release published as `v3.4.3-immich2.N` is built with its number,
+`scripts/build-android.sh --release --release-number N`, so the APK reports `3.4.3-immich2.N` (build.gradle reads
+`IMMICH2_RELEASE_NUMBER`); the first release of an upstream version, `v3.4.3-immich2`, has none. An APK whose number
+is lower than its tag's would offer its own release again. Each release has exactly one `.apk` asset, signed with
+the key below: the app installs nothing else.
+
 ## The key
 
 - Kept outside the repo, in `~/.local/share/immich2-release/` (folder mode 700, files 600) on the Mac and on the
