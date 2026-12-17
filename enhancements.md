@@ -41,3 +41,5 @@ Changes in chronological order. I check them off as they ship.
 - [x] 2026-12-17 (docs) **Write the spec and project notes in my voice.** Describe the app directly and use `dunkelherzmann` for credit.
 
 - [x] 2026-12-17 (Android) **Move Immich² onto upstream's new release.** Immich² now follows Immich v3.4.3, upstream's newest stable release (v4.0.0 is still a release candidate). The version reads 3.4.3-immich2.
+
+- [ ] 2026-12-15 (all) **Normalize the repo to /core, /windows, /linux, /macos and /android.** Never applied here: branch chore/platform-layout (878441107) did not land. Waits on my call, because moving upstream's mobile/ makes every upstream merge conflict.
