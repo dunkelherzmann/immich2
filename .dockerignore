@@ -28,7 +28,7 @@ e2e/
 fastlane/
 machine-learning/
 misc/
-mobile/
+android/
 
 packages/sdk/build/
 

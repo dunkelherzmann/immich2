@@ -2,14 +2,14 @@
 # install_fresh (scripts/immich2_adb.sh) over a copy signed with another key: it must end with the new copy installed.
 # Signs a copy of an Immich² APK with two throwaway keys made here, installs the first, then install_fresh the second.
 #   scripts/emulator.sh -- scripts/immich2-reinstall-test.sh [APK]    APK: any Immich² APK for the emulator's ABI
-#                                                                       (default: the release build in mobile/build/app)
+#                                                                       (default: the release build in android/build/app)
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
 . "$(dirname "$0")/immich2_adb.sh"
 [ -n "${ANDROID_SERIAL:-}" ] || { echo "reinstall test: run it under scripts/emulator.sh" >&2; exit 2; }
 require_test_emulator
 readonly ANDROID_SERIAL
-apk=${1:-$IMMICH2_ROOT/mobile/build/app/outputs/flutter-apk/app-release.apk}
+apk=${1:-$IMMICH2_ROOT/android/build/app/outputs/flutter-apk/app-release.apk}
 [ -f "$apk" ] || { echo "reinstall test: $apk is missing" >&2; exit 2; }
 pkg=com.dnklhrzmnn.immich2
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)

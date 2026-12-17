@@ -15,10 +15,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 W, H = 412, 915
-_fonts = HERE.parent / "mobile/fonts/GoogleSans"
+_fonts = HERE.parent / "android/fonts/GoogleSans"
 if not _fonts.exists():
-    _fonts = Path.home() / "Projects/immich2/mobile/fonts/GoogleSans"
-FONT_DIR = "../mobile/fonts/GoogleSans" if (HERE.parent / "mobile/fonts/GoogleSans").exists() else _fonts.as_uri()
+    _fonts = Path.home() / "Projects/immich2/android/fonts/GoogleSans"
+FONT_DIR = "../android/fonts/GoogleSans" if (HERE.parent / "android/fonts/GoogleSans").exists() else _fonts.as_uri()
 
 TOKENS = {
     "light": dict(primary="#4150AF", onPrimary="#FFFFFF", primaryContainer="#DFE0FF",
@@ -545,7 +545,7 @@ def immich_toast(t, kind, msg):
 
 def wordmark(t, x, y, h, kind):
     """Upstream's wordmark image (design/immich-<kind>-<theme>.png) followed by Immich2Mark, the ² at the letters'
-    top (mobile/lib/widgets/common/immich2_mark.dart)."""
+    top (android/lib/widgets/common/immich2_mark.dart)."""
     theme = "dark" if t["dark"] else "light"
     ratio = 3038 / 742 if kind == "logo-inline" else 2587 / 645
     w = h * ratio

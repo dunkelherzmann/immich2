@@ -1,4 +1,4 @@
-# Link against minSdk (mobile/android/app/build.gradle) instead of the API 35 that native_toolchain_rust picks.
+# Link against minSdk (android/android/app/build.gradle) instead of the API 35 that native_toolchain_rust picks.
 [target.aarch64-linux-android]
 rustflags = ["-C", "link-arg=--target=aarch64-linux-android26"]
 

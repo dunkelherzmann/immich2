@@ -58,13 +58,13 @@ jobs:
               - 'pnpm-lock.yaml'
               - 'mise.toml'
             mobile:
-              - 'mobile/**'
+              - 'android/**'
               - 'open-api/**'
               - 'i18n/**'
-              - 'native/**'
+              - 'core/**'
               - 'mise.toml'
             native:
-              - 'native/**'
+              - 'core/**'
               - 'mise.toml'
             machine-learning:
               - 'machine-learning/**'
@@ -106,8 +106,8 @@ jobs:
             ~/.cargo/bin
             ~/.cargo/registry
             ~/.cargo/git
-            native/target
-          key: native-rust-${{ runner.os }}-${{ hashFiles('native/crates/native_core_ffi/rust-toolchain.toml', 'native/mise.lock', 'native/Cargo.lock') }}
+            core/target
+          key: native-rust-${{ runner.os }}-${{ hashFiles('core/crates/native_core_ffi/rust-toolchain.toml', 'core/mise.lock', 'core/Cargo.lock') }}
           restore-keys: |
             native-rust-${{ runner.os }}-
 
@@ -115,16 +115,16 @@ jobs:
         uses: immich-app/devtools/actions/use-mise@caac7f7e4298458a14238959504f411fc6cc7f06 # use-mise-action-v3.2.3
         with:
           github_token: ${{ steps.token.outputs.token }}
-          working_directory: ./native
+          working_directory: ./core
 
       - name: Check formatting
-        run: mise //native:fmt
+        run: mise //core:fmt
 
       - name: Run clippy
-        run: mise //native:lint
+        run: mise //core:lint
 
       - name: Run tests
-        run: mise //native:test
+        run: mise //core:test
 
       - name: Save Rust Cache
         id: cache-rust-save
@@ -137,7 +137,7 @@ jobs:
             ~/.cargo/bin
             ~/.cargo/registry
             ~/.cargo/git
-            native/target
+            core/target
           key: ${{ steps.cache-rust-restore.outputs.cache-primary-key }}
 
   script-unit-tests:
@@ -755,7 +755,7 @@ jobs:
             ~/.cargo/bin
             ~/.cargo/registry
             ~/.cargo/git
-          key: mobile-rust-${{ runner.os }}-${{ hashFiles('native/crates/native_core_ffi/rust-toolchain.toml', 'mobile/mise.lock', 'native/Cargo.lock') }}
+          key: mobile-rust-${{ runner.os }}-${{ hashFiles('core/crates/native_core_ffi/rust-toolchain.toml', 'android/mise.lock', 'core/Cargo.lock') }}
           restore-keys: |
             mobile-rust-${{ runner.os }}-
 
@@ -763,16 +763,16 @@ jobs:
         uses: immich-app/devtools/actions/use-mise@caac7f7e4298458a14238959504f411fc6cc7f06 # use-mise-action-v3.2.3
         with:
           github_token: ${{ steps.token.outputs.token }}
-          working_directory: ./mobile
+          working_directory: ./android
 
       - name: Install dependencies
-        run: mise //mobile:install:ci
+        run: mise //android:install:ci
 
       - name: Perform codegen
-        run: mise //mobile:codegen
+        run: mise //android:codegen
 
       - name: Run tests
-        run: mise //mobile:test
+        run: mise //android:test
 
       - name: Save Rust Cache
         id: cache-rust-save
@@ -1130,8 +1130,8 @@ jobs:
 #       uses: actions/cache@v3
 #       with:
 #         path: |
-#           ./mobile/build/
-#           ./mobile/android/.gradle/
+#           ./android/build/
+#           ./android/android/.gradle/
 #         key: ${{ runner.os }}-flutter-${{ hashFiles('**/*.gradle*', 'pubspec.lock') }}
 #     - name: Setup Android SDK
 #       if: steps.android-sdk.outputs.cache-hit != 'true'
@@ -1148,7 +1148,7 @@ jobs:
 #       if: steps.avd-cache.outputs.cache-hit != 'true'
 #       uses: reactivecircus/android-emulator-runner@v2.27.0
 #       with:
-#         working-directory: ./mobile
+#         working-directory: ./android
 #         cores: 2
 #         api-level: 29
 #         arch: x86_64
@@ -1169,7 +1169,7 @@ jobs:
 #       with:
 #         action: reactivecircus/android-emulator-runner@v2.27.0
 #         with: |
-#           working-directory: ./mobile
+#           working-directory: ./android
 #           cores: 2
 #           api-level: 29
 #           arch: x86_64

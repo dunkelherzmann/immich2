@@ -24,27 +24,30 @@ Write project text in my voice. Describe the app directly. Use `dunkelherzmann` 
 - Each requested Immich² GitHub push includes the latest signed Android APK as a full GitHub Release unless I ask for source only. Use the verified build for the current source or rebuild if it is stale. Keep older releases and avoid duplicating an existing release. Verify the signer, tag, uploaded APK and SHA256SUMS.txt. Include installation steps and caveats following Remixer, then refresh the profile README.
 - In Codex, ask a fresh Reviewer to include the full reviewed commit SHA in the top-level `head` field of its first JSON verdict. `land.sh` reads that field through `review-check.py`.
 - **Licence:** AGPL-3.0, like upstream. Keep upstream's copyright, `LICENSE` and the credit on the licences page
-  (`mobile/lib/constants/immich2.dart`, `kAppLegalese`).
-- **Android only.** The iOS project, `web/`, `server/`, `machine-learning/` and `docs/` (Docusaurus) are upstream's,
-  kept unchanged for reference and easy rebases onto later upstream tags.
+  (`android/lib/constants/immich2.dart`, `kAppLegalese`).
+- **Layout:** the Flutter app (upstream's `mobile/`) is in `android/`, its Gradle project in `android/android/`; the
+  shared Rust library (upstream's `native/`) is in `core/`. Merge a later upstream release as `docs/upstream-merge.md`
+  says: git follows the two moves, so upstream's changes land in `android/` and `core/`.
+- **Android only.** The iOS project (`android/ios/`), `web/`, `server/`, `machine-learning/` and `docs/` (Docusaurus)
+  are upstream's, kept unchanged for reference and easy merges of later upstream tags.
 - **Keep the diff against upstream small:** new code in new files (`immich2` in their names) where possible; edits to
   upstream files only where a hook is needed, each one listed in `docs/design/two-way-sync.md`.
-  Some upstream files have CRLF line endings (`mobile/lib/main.dart`): an edit that saves them as LF turns the whole
+  Some upstream files have CRLF line endings (`android/lib/main.dart`): an edit that saves them as LF turns the whole
   file into diff; keep their endings (`git diff --stat main` shows it).
 
 ## The name
 
 The app calls itself **Immich²** (small squared 2, U+00B2) wherever it shows its own name: launcher label
-(`resValue app_name` in `mobile/android/app/build.gradle`), window title (`kAppName`), the "²" after upstream's
+(`resValue app_name` in `android/android/app/build.gradle`), window title (`kAppName`), the "²" after upstream's
 wordmark images (`Immich2Mark`), licences page, notifications, share subjects, widgets and every translation. Folder,
 package, file and script names use `immich2`. **"Immich" alone means the server or the upstream project** ("Immich
 server", "Buy Immich", "My Immich", the `immich://` scheme) and stays.
 
 - Translations: upstream's `i18n/*.json` stay untouched. `scripts/immich2_name.py i18n` writes a renamed copy to
-  `mobile/build/i18n-immich2/` at codegen time, renaming only the keys in `APP_KEYS` (the app on the phone), with the
+  `android/build/i18n-immich2/` at codegen time, renaming only the keys in `APP_KEYS` (the app on the phone), with the
   name's spellings in other scripts in `TRANSLITERATIONS`. A key the app uses that names Immich must be in `APP_KEYS`
   or `SERVER_KEYS`, or the check fails. Immich²'s own strings are English `immich2_` keys in `i18n/en.json`; their
-  translations, in upstream's own terms for each language, are in `mobile/i18n-immich2/<language>.json` and are merged
+  translations, in upstream's own terms for each language, are in `android/i18n-immich2/<language>.json` and are merged
   into the copy. Every language upstream translates (a non-empty `i18n/<language>.json`) needs every `immich2_` key,
   with the English text's placeholders and paths, or the check fails: a new key is translated in the same change.
 - `scripts/immich2_name.py check` (part of `scripts/check.sh`) fails when any user-facing string in the Dart, Kotlin or
@@ -57,7 +60,7 @@ server", "Buy Immich", "My Immich", the `immich://` scheme) and stays.
 ```bash
 scripts/build-android.sh            # codegen when missing, name check, debug APK (under the "mac" slot)
 scripts/build-android.sh --codegen  # regenerate everything first (after i18n, drift, pigeon or route changes)
-scripts/build-android.sh --release  # arm64 release APK signed with Immich²'s key: mobile/build/immich2-release.apk
+scripts/build-android.sh --release  # arm64 release APK signed with Immich²'s key: android/build/immich2-release.apk
 scripts/check.sh                    # name check + upstream's mobile unit tests (flutter test, under the "mac" slot)
 scripts/check.sh --quick            # name check only
 scripts/linux.sh scripts/check.sh   # the same on the Linux worker (any script; --get-apk brings the APK back)
@@ -81,13 +84,13 @@ scripts/immich2-update-test.sh build && scripts/emulator.sh -- scripts/immich2-u
   first. Killing the emulator process loses the phone's last seconds of writes, an Immich sync step the server already
   counts as received among them, and that step is never sent again.
 
-- Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `mobile/mise.toml`) in `~/.local/share/flutter/3.47.2`;
+- Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `android/mise.toml`) in `~/.local/share/flutter/3.47.2`;
   JDK 21 from Homebrew (`openjdk@21`) on the Mac, `/usr/lib/jvm/java-21-openjdk-amd64` on Linux; the Android SDK in
   `~/Library/Android/sdk` on the Mac, `~/Android/Sdk` on Linux (both shared with Herb's Download Manager: never change
   their packages or AVDs); Rust from rustup (channel pinned by
-  `native/crates/native_core_ffi/rust-toolchain.toml`, built by the `native_core` build hook). No mise needed.
-- Generated code (OpenAPI client in `mobile/generated/`, drift, freezed, router, pigeon, translations in
-  `mobile/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
+  `core/crates/native_core_ffi/rust-toolchain.toml`, built by the `native_core` build hook). No mise needed.
+- Generated code (OpenAPI client in `android/generated/`, drift, freezed, router, pigeon, translations in
+  `android/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
 - **Slots:** heavy runs take the Mac's `mac` slot, Linux runs the `linux` slot, the Mac's emulator the `emulator` slot and
   Linux's emulator `emulator-linux` (after its build phase under `linux`); every Linux run first takes `immich2-linux`
   for the whole run, since each one replaces the one checkout there. All through

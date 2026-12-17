@@ -19,8 +19,8 @@ documentation:
 📱mobile:
   - changed-files:
       - any-glob-to-any-file:
-          - mobile/lib/**
-          - mobile/test/**
+          - android/lib/**
+          - android/test/**
 
 🗄️server:
   - changed-files:

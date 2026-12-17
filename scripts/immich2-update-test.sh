@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Immich² updating itself, on the Mac's test emulator against a local mock of GitHub's releases API
 # (scripts/immich2_update_mock.py), so no real GitHub release is needed or made (SPECIFICATION.md, "Updating itself").
-#   scripts/immich2-update-test.sh build                      the test APKs, in mobile/build/update-test/
-#   scripts/emulator.sh -- scripts/immich2-update-test.sh run  the test (pictures in mobile/build/update-test/shots/)
+#   scripts/immich2-update-test.sh build                      the test APKs, in android/build/update-test/
+#   scripts/emulator.sh -- scripts/immich2-update-test.sh run  the test (pictures in android/build/update-test/shots/)
 # The APKs are release builds signed with Immich²'s own key that ask the mock (IMMICH2_UPDATE_URL), never GitHub:
 # old.apk reports 3.4.3-immich2, new.apk 3.4.3-immich2.1, and foreign.apk is new.apk re-signed with a throwaway key.
 # The run installs old.apk fresh and logs in to the test server: the check at start offers 3.4.3-immich2.1 from the
@@ -11,18 +11,18 @@
 # Test builds only: never copy these APKs to a phone in use or publish them.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
-dir="$IMMICH2_ROOT/mobile/build/update-test"
+dir="$IMMICH2_ROOT/android/build/update-test"
 port=8786
 url="http://127.0.0.1:$port/repos/dunkelherzmann/immich2/releases/latest"
 
 build() {
   mkdir -p "$dir"
   IMMICH2_UPDATE_URL="$url" "$IMMICH2_ROOT/scripts/build-android.sh" --release
-  cp "$IMMICH2_ROOT/mobile/build/immich2-release.apk" "$dir/old.apk"
+  cp "$IMMICH2_ROOT/android/build/immich2-release.apk" "$dir/old.apk"
   IMMICH2_UPDATE_URL="$url" "$IMMICH2_ROOT/scripts/build-android.sh" --release --release-number 1
-  cp "$IMMICH2_ROOT/mobile/build/immich2-release.apk" "$dir/new.apk"
-  # The release APK in mobile/build is a test build now: remove it so nobody mistakes it for a real one.
-  rm -f "$IMMICH2_ROOT/mobile/build/immich2-release.apk"
+  cp "$IMMICH2_ROOT/android/build/immich2-release.apk" "$dir/new.apk"
+  # The release APK in android/build is a test build now: remove it so nobody mistakes it for a real one.
+  rm -f "$IMMICH2_ROOT/android/build/immich2-release.apk"
   # foreign.apk: new.apk signed with a throwaway key made for this build and deleted after it.
   local tools key
   tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)

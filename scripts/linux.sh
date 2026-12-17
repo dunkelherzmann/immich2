@@ -5,8 +5,8 @@
 # v3.4.2 tag, like the Mac's; its generated code stays between runs, as here).
 #   scripts/linux.sh scripts/check.sh                      name check + flutter test on Linux
 #   scripts/linux.sh scripts/build-android.sh [--codegen]  debug APK on Linux
-#   scripts/linux.sh --get-apk scripts/build-android.sh    …and copy it to mobile/build/app-debug-linux.apk here
-#   scripts/linux.sh --get-apk scripts/build-android.sh --release    …the release APK, to mobile/build/immich2-release.apk
+#   scripts/linux.sh --get-apk scripts/build-android.sh    …and copy it to android/build/app-debug-linux.apk here
+#   scripts/linux.sh --get-apk scripts/build-android.sh --release    …the release APK, to android/build/immich2-release.apk
 #   scripts/linux.sh scripts/immich2-device-test.sh       the emulator test on Linux's x86_64 emulator and test server
 # Slots: "immich2-linux" for the whole run, since every run replaces the one checkout there; and "linux", the worker's
 # build slot, while anything builds. Scripts that start the emulator run in two phases: the checkout is sent and the
@@ -14,7 +14,7 @@
 # (IMMICH2_PHASE=run) under "emulator-linux" alone, shared with HDM's runs there. Holding "linux" for a 40-55 minute
 # emulator run kept every other project's check waiting (2026-12-07); leaving it out altogether let the emulator run's
 # Gradle and flutter builds compete with them unannounced. Exits with the script's status; its full log (both phases)
-# is copied to mobile/build/linux-run.log here. Toolchain there (scripts/env.sh): Flutter 3.47.2 in ~/.local/share/flutter,
+# is copied to android/build/linux-run.log here. Toolchain there (scripts/env.sh): Flutter 3.47.2 in ~/.local/share/flutter,
 # OpenJDK 21, the Android SDK in ~/Android/Sdk, Rust from rustup (rust-toolchain.toml's channel).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
@@ -55,17 +55,17 @@ git=(git -C "$IMMICH2_ROOT")
 # Upstream's v3.4.2 tag, which the checkout there already has: the bundle carries only our commits above it.
 base=$("${git[@]}" rev-parse 'v3.4.2^{commit}')
 args=$(printf '%q ' "$@")
-log="$IMMICH2_ROOT/mobile/build/linux-run.log"
-mkdir -p "$IMMICH2_ROOT/mobile/build"
+log="$IMMICH2_ROOT/android/build/linux-run.log"
+mkdir -p "$IMMICH2_ROOT/android/build"
 # The emulator phase runs on the checkout and builds the build phase left there (immich2-linux is held across both).
 if [ "$phase" = run ]; then
   set +e
-  mc-exec linux --cwd "$repo" "IMMICH2_PHASE=run $args >>mobile/build/linux-run.log 2>&1"
+  mc-exec linux --cwd "$repo" "IMMICH2_PHASE=run $args >>android/build/linux-run.log 2>&1"
   status=$?
   set -e
-  mc-exec linux --get "$repo/mobile/build/linux-run.log" "$log" >/dev/null || true
+  mc-exec linux --get "$repo/android/build/linux-run.log" "$log" >/dev/null || true
   tail -n 15 "$log" 2>/dev/null || true
-  echo "linux: $1 exited $status (log: mobile/build/linux-run.log)"
+  echo "linux: $1 exited $status (log: android/build/linux-run.log)"
   exit $status
 fi
 work=$(mktemp -d)
@@ -98,22 +98,22 @@ tar xf .git/immich2-new.tar
 echo \"linux: at \$(git rev-parse --short HEAD)\$(git diff --quiet HEAD || echo ' with changes')\""
 
 set +e
-mc-exec linux --cwd "$repo" "mkdir -p mobile/build && ${phase:+IMMICH2_PHASE=$phase }$args >mobile/build/linux-run.log 2>&1"
+mc-exec linux --cwd "$repo" "mkdir -p android/build && ${phase:+IMMICH2_PHASE=$phase }$args >android/build/linux-run.log 2>&1"
 status=$?
 set -e
-mc-exec linux --get "$repo/mobile/build/linux-run.log" "$log" >/dev/null || true
+mc-exec linux --get "$repo/android/build/linux-run.log" "$log" >/dev/null || true
 if [ "$phase" = build ]; then
-  [ $status = 0 ] || { tail -n 15 "$log" 2>/dev/null || true; echo "linux: $1's build phase exited $status (log: mobile/build/linux-run.log)"; }
+  [ $status = 0 ] || { tail -n 15 "$log" 2>/dev/null || true; echo "linux: $1's build phase exited $status (log: android/build/linux-run.log)"; }
   exit $status
 fi
 tail -n 15 "$log" 2>/dev/null || true
 if [ -n "$get_apk" ] && [ $status = 0 ]; then
   case " $* " in
-    *" --release "*) from=mobile/build/immich2-release.apk to=mobile/build/immich2-release.apk ;;
-    *) from=mobile/build/app/outputs/flutter-apk/app-debug.apk to=mobile/build/app-debug-linux.apk ;;
+    *" --release "*) from=android/build/immich2-release.apk to=android/build/immich2-release.apk ;;
+    *) from=android/build/app/outputs/flutter-apk/app-debug.apk to=android/build/app-debug-linux.apk ;;
   esac
   mc-exec linux --get "$repo/$from" "$IMMICH2_ROOT/$to" >/dev/null
   echo "linux: APK in $to"
 fi
-echo "linux: $1 exited $status (log: mobile/build/linux-run.log)"
+echo "linux: $1 exited $status (log: android/build/linux-run.log)"
 exit $status

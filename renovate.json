@@ -21,7 +21,7 @@
     },
     {
       "matchFileNames": [
-        "mobile/**"
+        "android/**"
       ],
       "groupName": "mobile",
       "matchUpdateTypes": [
@@ -49,8 +49,8 @@
     }
   ],
   "ignorePaths": [
-    "mobile/ios",
-    "mobile/android"
+    "android/ios",
+    "android/android"
   ],
   "ignoreDeps": [
     "http",

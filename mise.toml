@@ -6,13 +6,13 @@ config_roots = [
   "server",
   "packages/cli",
   "deployment",
-  "mobile",
+  "android",
   "e2e",
   "web",
   "docs",
   ".github",
   "machine-learning",
-  "native",
+  "core",
 ]
 
 [tools]
@@ -85,7 +85,7 @@ sources = [
   "patch/*",
   "bin/generate-dart-sdk.sh",
 ]
-outputs = ["../mobile/generated/openapi/"]
+outputs = ["../android/generated/openapi/"]
 run = "bash ./bin/generate-dart-sdk.sh"
 
 [tasks.open-api]

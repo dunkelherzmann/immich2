@@ -33,7 +33,7 @@ avd=immich2-test image="system-images;android-36;google_apis;$abi"
 avdmanager list avd -c | grep -qx "$avd" || echo no | avdmanager create avd -n "$avd" -k "$image" -d pixel_8 >/dev/null
 port=5584
 export ANDROID_SERIAL=emulator-$port
-mkdir -p "$IMMICH2_ROOT/mobile/build"
+mkdir -p "$IMMICH2_ROOT/android/build"
 # Every stop flushes the phone's disk first ("sync"), then shuts the emulator down. Killing it outright loses what the
 # phone wrote in its last seconds, though the server may already have been told: an Immich sync it acknowledged, then
 # lost, is never sent again (bugs.md, the deleted photo still listed).
@@ -49,10 +49,10 @@ if emulator_listed; then stop_emulator; fi
 # (stopping a task kills the whole group, the emulator with it).
 detach() { python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' "$@"; }
 detach emulator -avd "$avd" -port $port ${gpu[@]+"${gpu[@]}"} -no-window -no-audio -no-boot-anim -no-snapshot \
-  >"$IMMICH2_ROOT/mobile/build/emulator.log" 2>&1 &
+  >"$IMMICH2_ROOT/android/build/emulator.log" 2>&1 &
 emu_pid=$!
 # The guard: if this run is killed before its trap can stop the emulator, it stops it (flushed) once the run is gone.
-running="$IMMICH2_ROOT/mobile/build/emulator.running.$$"
+running="$IMMICH2_ROOT/android/build/emulator.running.$$"
 : >"$running"
 detach bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done
   [ -e "$2" ] || exit 0
@@ -62,7 +62,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 for _ in $(seq 1 120); do
   [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
-  kill -0 $emu_pid 2>/dev/null || { tail -5 "$IMMICH2_ROOT/mobile/build/emulator.log" >&2; exit 1; }
+  kill -0 $emu_pid 2>/dev/null || { tail -5 "$IMMICH2_ROOT/android/build/emulator.log" >&2; exit 1; }
   sleep 2
 done
 [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { echo "emulator: didn't boot" >&2; exit 1; }

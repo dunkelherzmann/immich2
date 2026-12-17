@@ -14,7 +14,7 @@ if [ "${IMMICH2_PHASE:-}" = build ]; then
   set -a
   . "$HOME/.local/share/immich2-test-server/test-account.env"
   set +a
-  cd "$IMMICH2_ROOT/mobile"
+  cd "$IMMICH2_ROOT/android"
   flutter build apk --debug -t integration_test/immich2_server_to_phone_test.dart \
     --dart-define=IMMICH2_TEST_URL="$IMMICH2_TEST_URL" \
     --dart-define=IMMICH2_TEST_EMAIL="$IMMICH2_TEST_EMAIL" \
@@ -49,7 +49,7 @@ build_slot() {
   shift
   if [ "$IMMICH2_OS" = Darwin ]; then python3 "$SLOT" run mac --gb 8 --who "$who" -- "$@"; else "$@"; fi
 }
-cd "$IMMICH2_ROOT/mobile"
+cd "$IMMICH2_ROOT/android"
 
 # Query only exact fixture paths. Never delete a directory or use a pattern for deletion.
 # A previous build may have put the same fixtures one level deeper in DCIM/Immich2.

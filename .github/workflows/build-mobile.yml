@@ -77,10 +77,10 @@ jobs:
           github-token: ${{ steps.token.outputs.token }}
           filters: |
             mobile:
-              - 'mobile/**'
+              - 'android/**'
               - 'open-api/**'
               - 'i18n/**'
-              - 'native/**'
+              - 'core/**'
           force-filters: |
             - '.github/workflows/build-mobile.yml'
           force-events: 'workflow_call,workflow_dispatch'
@@ -119,7 +119,7 @@ jobs:
             ~/.cargo/bin
             ~/.cargo/registry
             ~/.cargo/git
-          key: build-mobile-rust-${{ runner.os }}-${{ hashFiles('native/crates/native_core_ffi/rust-toolchain.toml', 'native/Cargo.lock') }}
+          key: build-mobile-rust-${{ runner.os }}-${{ hashFiles('core/crates/native_core_ffi/rust-toolchain.toml', 'core/Cargo.lock') }}
           restore-keys: |
             build-mobile-rust-${{ runner.os }}-
 
@@ -127,24 +127,24 @@ jobs:
         uses: immich-app/devtools/actions/use-mise@caac7f7e4298458a14238959504f411fc6cc7f06 # use-mise-action-v3.2.3
         with:
           github_token: ${{ steps.token.outputs.token }}
-          working_directory: ./mobile
+          working_directory: ./android
 
       - name: Install Ruby gems
-        working-directory: ./mobile/android
+        working-directory: ./android/android
         run: bundle install
 
       - name: Create the Keystore
         if: ${{ !github.event.pull_request.head.repo.fork }}
         env:
           KEY_JKS: ${{ secrets.KEY_JKS }}
-        working-directory: ./mobile
+        working-directory: ./android
         run: printf "%s" $KEY_JKS | base64 -d > android/key.jks
 
       - name: Create the Play Store key
         if: ${{ !github.event.pull_request.head.repo.fork }}
         env:
           PLAY_STORE_JSON_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
-        working-directory: ./mobile
+        working-directory: ./android
         run: printf "%s" "$PLAY_STORE_JSON_KEY" > android/immich-play-store-key.json
 
       - name: Restore Gradle Cache
@@ -155,7 +155,7 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.android/sdk
-            mobile/android/.gradle
+            android/android/.gradle
           key: build-mobile-gradle-${{ runner.os }}-main
 
       - name: Setup Android SDK
@@ -164,13 +164,13 @@ jobs:
           packages: ''
 
       - name: Install dependencies
-        run: mise //mobile:install:ci
+        run: mise //android:install:ci
 
       - name: Perform codegen
-        run: mise //mobile:codegen
+        run: mise //android:codegen
 
       - name: Build Android App Bundle
-        working-directory: ./mobile
+        working-directory: ./android
         env:
           ALIAS: ${{ secrets.ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -189,7 +189,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-apk-signed
-          path: mobile/build/app/outputs/flutter-apk/*.apk
+          path: android/build/app/outputs/flutter-apk/*.apk
 
       - name: Build and deploy to Google Play
         env:
@@ -198,7 +198,7 @@ jobs:
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           ENVIRONMENT: ${{ inputs.environment || 'development' }}
           RC: ${{ inputs.rc }}
-        working-directory: ./mobile/android
+        working-directory: ./android/android
         run: |
           if [[ "$ENVIRONMENT" == 'production' && "$RC" == 'true' ]]; then
             bundle exec fastlane beta
@@ -236,7 +236,7 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.android/sdk
-            mobile/android/.gradle
+            android/android/.gradle
           key: ${{ steps.cache-gradle-restore.outputs.cache-primary-key }}
 
       - name: Save Rust Cache
@@ -288,7 +288,7 @@ jobs:
             ~/.cargo/bin
             ~/.cargo/registry
             ~/.cargo/git
-          key: build-mobile-rust-${{ runner.os }}-${{ hashFiles('native/crates/native_core_ffi/rust-toolchain.toml', 'native/Cargo.lock') }}
+          key: build-mobile-rust-${{ runner.os }}-${{ hashFiles('core/crates/native_core_ffi/rust-toolchain.toml', 'core/Cargo.lock') }}
           restore-keys: |
             build-mobile-rust-${{ runner.os }}-
 
@@ -296,20 +296,20 @@ jobs:
         uses: immich-app/devtools/actions/use-mise@caac7f7e4298458a14238959504f411fc6cc7f06 # use-mise-action-v3.2.3
         with:
           github_token: ${{ steps.token.outputs.token }}
-          working_directory: ./mobile
+          working_directory: ./android
 
       - name: Install Ruby gems
-        working-directory: ./mobile/ios
+        working-directory: ./android/ios
         run: bundle install
 
       - name: Install dependencies
-        run: mise //mobile:install:ci
+        run: mise //android:install:ci
 
       - name: Perform codegen
-        run: mise //mobile:codegen
+        run: mise //android:codegen
 
       - name: Resolve iOS Swift Packages
-        working-directory: ./mobile
+        working-directory: ./android
         run: flutter build ios --config-only --no-codesign
 
       - name: Create API Key
@@ -317,7 +317,7 @@ jobs:
           API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
           API_KEY_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
           API_KEY_CONTENT: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
-        working-directory: ./mobile/ios
+        working-directory: ./android/ios
         run: |
           mkdir -p ~/.appstoreconnect/private_keys
           echo "$API_KEY_CONTENT" | base64 --decode > ~/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8
@@ -325,7 +325,7 @@ jobs:
       - name: Import Certificate
         env:
           IOS_CERTIFICATE_P12: ${{ secrets.IOS_CERTIFICATE_P12 }}
-        working-directory: ./mobile/ios
+        working-directory: ./android/ios
         run: |
           # Decode certificate
           echo "$IOS_CERTIFICATE_P12" | base64 --decode > certificate.p12
@@ -334,7 +334,7 @@ jobs:
         env:
           KEYCHAIN_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
           CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
-        working-directory: ./mobile/ios
+        working-directory: ./android/ios
         run: |
           # Create keychain
           security create-keychain -p "$KEYCHAIN_PASSWORD" build.keychain
@@ -360,7 +360,7 @@ jobs:
           ENVIRONMENT: ${{ inputs.environment || 'development' }}
           FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: 120
           FASTLANE_XCODEBUILD_SETTINGS_RETRIES: 6
-        working-directory: ./mobile/ios
+        working-directory: ./android/ios
         run: |
           if [[ "$DEPLOY" != 'true' ]]; then
             bundle exec fastlane gha_build_only
@@ -379,7 +379,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ios-release-ipa
-          path: mobile/ios/Runner.ipa
+          path: android/ios/Runner.ipa
 
       - name: Save Rust Cache
         id: cache-rust-save

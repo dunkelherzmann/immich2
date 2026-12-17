@@ -4,7 +4,7 @@
 #   scripts/build-android.sh            codegen if needed, then the debug APK (com.dnklhrzmnn.immich2.debug)
 #   scripts/build-android.sh --codegen  regenerate everything first (after changing i18n, drift, pigeon or routes)
 #   scripts/build-android.sh --release  the arm64 release APK (com.dnklhrzmnn.immich2), signed with Immich²'s own
-#                                       key: mobile/build/immich2-release.apk (docs/design/release.md)
+#                                       key: android/build/immich2-release.apk (docs/design/release.md)
 #   scripts/build-android.sh --release --release-number 2   the same, reporting 3.4.3-immich2.2: the number of the
 #                                       release it is built for (tag v3.4.3-immich2.2); none for v3.4.3-immich2
 #   IMMICH2_UPDATE_URL=URL scripts/build-android.sh --release   a test build that asks URL, not GitHub, for updates
@@ -30,11 +30,11 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if [ -n "$codegen" ] || [ ! -f mobile/lib/generated/codegen_loader.g.dart ] || [ ! -d mobile/generated/openapi ]; then
+if [ -n "$codegen" ] || [ ! -f android/lib/generated/codegen_loader.g.dart ] || [ ! -d android/generated/openapi ]; then
   scripts/codegen.sh
 fi
 python3 scripts/immich2_name.py check
-cd mobile
+cd android
 
 if [ -z "$release" ]; then
   heavy 8 "immich2 build" -- flutter build apk --debug
@@ -66,14 +66,14 @@ done <"$key_dir/key.env"
   echo "release: $key_dir/key.env lacks IMMICH2_KEY_ALIAS, IMMICH2_STORE_PASSWORD or IMMICH2_KEY_PASSWORD" >&2
   exit 1
 }
-# Upstream's build.gradle signs a release with ../key.jks (mobile/android/key.jks, git-ignored) and falls back to the
+# Upstream's build.gradle signs a release with ../key.jks (android/android/key.jks, git-ignored) and falls back to the
 # debug key when it is missing: link the key there for this build only.
 link=android/key.jks
 if [ -e "$link" ] || [ -L "$link" ]; then
   [ "$(readlink "$link")" = "$key_dir/key.jks" ] || { echo "release: $PWD/$link exists and is not our link; move it away" >&2; exit 1; }
 fi
 ln -sf "$key_dir/key.jks" "$link"
-trap 'rm -f "$IMMICH2_ROOT/mobile/android/key.jks"' EXIT
+trap 'rm -f "$IMMICH2_ROOT/android/android/key.jks"' EXIT
 defines=()
 [ -z "${IMMICH2_UPDATE_URL:-}" ] || defines=(--dart-define="IMMICH2_UPDATE_URL=$IMMICH2_UPDATE_URL")
 flutter build apk --release --target-platform android-arm64 ${defines[@]+"${defines[@]}"}
@@ -94,4 +94,4 @@ aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)
 "$aapt" dump badging build/immich2-release.apk | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)' versionName='\([^']*\)'.*/release: \1 \3 (versionCode \2)/p"
 echo "release: signer certificate SHA-256 $got"
 if command -v sha256sum >/dev/null; then sum=$(sha256sum build/immich2-release.apk); else sum=$(shasum -a 256 build/immich2-release.apk); fi
-echo "release: mobile/build/immich2-release.apk SHA-256 ${sum%% *}"
+echo "release: android/build/immich2-release.apk SHA-256 ${sum%% *}"

@@ -33,10 +33,10 @@ jobs:
           github-token: ${{ steps.token.outputs.token }}
           filters: |
             mobile:
-              - 'mobile/**'
+              - 'android/**'
               - 'open-api/**'
               - 'i18n/en.json'
-              - 'native/**'
+              - 'core/**'
           force-filters: |
             - '.github/workflows/static_analysis.yml'
           force-events: 'workflow_dispatch,release'
@@ -50,7 +50,7 @@ jobs:
       contents: read
     defaults:
       run:
-        working-directory: ./mobile
+        working-directory: ./android
     steps:
       - id: token
         uses: immich-app/devtools/actions/create-workflow-token@df46d635b905e618b88fc4c95baa920aeb30b309 # create-workflow-token-action-v3.0.1
@@ -69,23 +69,23 @@ jobs:
         uses: immich-app/devtools/actions/use-mise@caac7f7e4298458a14238959504f411fc6cc7f06 # use-mise-action-v3.2.3
         with:
           github_token: ${{ steps.token.outputs.token }}
-          working_directory: ./mobile
+          working_directory: ./android
 
       - name: Install dependencies
-        run: mise //mobile:install:ci
+        run: mise //android:install:ci
 
       - name: Install dependencies for UI package
         run: flutter pub get --enforce-lockfile
-        working-directory: ./mobile/packages/ui
+        working-directory: ./android/packages/ui
 
       - name: Perform codegen
-        run: mise //mobile:codegen
+        run: mise //android:codegen
 
       - name: Run analyze
-        run: mise //mobile:analyze --full
+        run: mise //android:analyze --full
 
       - name: Run format
-        run: mise //mobile:format
+        run: mise //android:format
 
       # TODO: Re-enable after upgrading custom_lint
       # - name: Run dart custom_lint

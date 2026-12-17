@@ -2,8 +2,9 @@
 
 How Immich²'s "Restore from Server" check fits into upstream's v3.4.3 code. The user-facing behaviour is in
 `SPECIFICATION.md` §3; this file says where the code goes and why. File references are to v3.4.2 (b6b4b80);
-v3.4.3 changed none of `mobile/lib/` or `mobile/android/app/`, so they hold for it too. `mobile/` paths are under
-`mobile/lib/` unless they start with `android/`.
+v3.4.3 changed none of `android/lib/` or `android/android/app/`, so they hold for it too. Paths are under
+`android/lib/` unless they start with `android/` (from the repository's root). Upstream keeps this app in `mobile/`
+and the Rust library in `native/`; `docs/upstream-merge.md` says how its releases are merged.
 
 ## 1. What upstream already has
 
@@ -31,7 +32,7 @@ No new server endpoint is needed: **Immich² works with an unmodified Immich ser
   `RemoteAlbumAssetEntity`.
 - **Local assets**: `LocalAssetEntity` (`data/db/main/table/local/asset.dart:14-42`, MediaStore id, nullable
   `checksum`, indexed), device albums `LocalAlbumEntity` with `backupSelection selected|none|excluded`.
-- **Hashing**: native SHA-1 → base64 (`android/.../sync/MessagesImplBase.kt:407-460`), the same format as the server.
+- **Hashing**: native SHA-1 → base64 (`android/android/.../sync/MessagesImplBase.kt:407-460`), the same format as the server.
   Driven by `domain/services/hash.service.dart:40-146`. **Only assets in albums selected for backup are hashed**
   (`local_album.repository.dart:60-65`, `:247-256`); everything else keeps `checksum = NULL`.
 - **Merged timeline**: `data/db/main/query/merged_asset.drift:10` finds a remote asset's local copy by
@@ -45,7 +46,7 @@ No new server endpoint is needed: **Immich² works with an unmodified Immich ser
 
 ## 2. Where the new code goes
 
-New code lives in new files under `mobile/lib/immich2/server_to_phone/`, so upstream rebases stay easy:
+New code lives in new files under `android/lib/immich2/server_to_phone/`, so upstream rebases stay easy:
 
 | Part | File | Does |
 |---|---|---|
@@ -138,24 +139,24 @@ Upstream integration points (see also §8):
 - `routing/router.dart`: register the Preview page's route with `_authGuard, _duplicateGuard`, as upstream's
   `CleanupPreviewRoute`.
 - `widgets/common/app_bar_dialog/app_bar_dialog.dart` (beside "Free up space", `:96-102`): the "Restore from Server" entry.
-- `android/.../MainActivity.kt` (`registerPlugins`, so the background engine has it too): `Immich2MediaStore.setUp`,
-  the channel that keeps a copy's taken date (§4; code in `android/.../immich2/Immich2MediaStore.kt`).
+- `android/android/.../MainActivity.kt` (`registerPlugins`, so the background engine has it too): `Immich2MediaStore.setUp`,
+  the channel that keeps a copy's taken date (§4; code in `android/android/.../immich2/Immich2MediaStore.kt`).
 - `widgets/common/app_bar_dialog/server_update_notification.dart`: "App update is available" shows no button (upstream's
   Update opened the official app's Play Store page; Immich² has no store page); "Server update is available" keeps
   View, the Immich server's releases.
-- `android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.3-immich2
+- `android/android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.3-immich2
   (`docs/design/release.md`).
 - `pages/common/settings.page.dart` (after What's new, in both layouts): `Immich2UpdateCard`, the Check for updates
   row ("Updating itself" below). On phones it goes in the `ListView`'s children, not through `settings.add`: that list
   is a `List<SettingsCard>` at run time, so adding another widget type throws and leaves the page grey.
 - `pages/common/tab_shell.page.dart` (`initState`): the daily check at start, `immich2CheckForUpdates(byHand: false)`.
-- `android/.../MainActivity.kt` (`registerPlugins`): `Immich2Installer.setUp`, the APK checks and Android's installer.
-- `android/app/src/main/AndroidManifest.xml`: `REQUEST_INSTALL_PACKAGES`, so Android lets the app hand an update to
+- `android/android/.../MainActivity.kt` (`registerPlugins`): `Immich2Installer.setUp`, the APK checks and Android's installer.
+- `android/android/app/src/main/AndroidManifest.xml`: `REQUEST_INSTALL_PACKAGES`, so Android lets the app hand an update to
   its installer once the user allows installs from Immich².
-- `android/app/build.gradle` (release build type): the release number from `IMMICH2_RELEASE_NUMBER` after
+- `android/android/app/build.gradle` (release build type): the release number from `IMMICH2_RELEASE_NUMBER` after
   `-immich2` (`3.4.3-immich2.2`), so the update check knows which release it is.
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
-  `immich2_` keys, translated in `mobile/i18n-immich2/<language>.json` for every language upstream translates, which
+  `immich2_` keys, translated in `android/i18n-immich2/<language>.json` for every language upstream translates, which
   `immich2_name.py i18n` merges into the copy codegen reads (upstream's `i18n/*.json` stay untouched).
 
 Upload selection and transport stay upstream's (§6). The Android worker also checks selected server albums (§8).
@@ -197,7 +198,7 @@ Individual downloads in `services/download.service.dart` use the DCIM root too.
      list over-reports. The scan refuses to run under limited access and asks for full access (spec §3.7). Source:
      `docs/study/local-library-and-matching.md` §4.
    - **Skipped files**: local sync drops MediaStore rows whose file path doesn't exist
-     (`android/.../sync/MessagesImplBase.kt:166`: removed SD card, cloud-backed files), which can hide real copies.
+     (`android/android/.../sync/MessagesImplBase.kt:166`: removed SD card, cloud-backed files), which can hide real copies.
      The scan counts those skips and shows a warning above the list (spec §3.7). Not yet tried on a device.
    - **Hash bytes vs upload bytes** (`backup-flow.md` §11, inference): the hasher reads the original
      through its content URI while upload reads the file path; if they ever differ (location redaction), checksums
@@ -271,7 +272,7 @@ backup treats it as new, as it would any other photo (the same as upstream's own
 
 ## 7. Tests
 
-The unit tests are in `mobile/test/medium/immich2/` (`missing_assets_repository_test.dart`, `hash_all_service_test.dart`,
+The unit tests are in `android/test/medium/immich2/` (`missing_assets_repository_test.dart`, `hash_all_service_test.dart`,
 `download_service_test.dart`); the emulator run is `scripts/immich2-device-test.sh`
 (`integration_test/immich2_server_to_phone_test.dart`), on the Mac's emulator or, through `scripts/linux.sh`, on the
 Linux worker's against its own copy of the test server (`scripts/immich2-test-server.sh`).

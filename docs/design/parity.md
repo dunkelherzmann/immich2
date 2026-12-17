@@ -26,7 +26,7 @@ on the left.
 
 ```bash
 scripts/linux.sh scripts/emulator.sh -- scripts/immich2-parity-test.sh
-mc-exec linux --get '~/Projects/immich2/mobile/build/parity.tar' mobile/build/parity.tar
+mc-exec linux --get '~/Projects/immich2/android/build/parity.tar' android/build/parity.tar
 ```
 
 ## Result (2026-12-07, Linux emulator, Android 36)

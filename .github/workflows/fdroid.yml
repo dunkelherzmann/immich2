@@ -18,7 +18,7 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name }}
           persist-credentials: false
-          sparse-checkout: mobile/pubspec.yaml
+          sparse-checkout: android/pubspec.yaml
           sparse-checkout-cone-mode: false
 
       - name: Update F-Droid repo
@@ -27,7 +27,7 @@ jobs:
           RELEASE: ${{ toJSON(github.event.release) }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          VERSION_CODE=$(yq '.version' mobile/pubspec.yaml | cut -d+ -f2)
+          VERSION_CODE=$(yq '.version' android/pubspec.yaml | cut -d+ -f2)
           export VERSION_CODE
 
           NEW_ENTRY=$(yq -P '

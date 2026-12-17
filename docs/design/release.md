@@ -10,7 +10,7 @@ How an Immich² APK for a real phone is built and signed. Builds for tests stay 
 - **Application ID `com.dnklhrzmnn.immich2`**, no suffix, so it installs beside the official app
   (`app.alextran.immich`) and beside a debug build of Immich² (`….debug`).
 - **Version 3.4.3-immich2**, version code 3040399 (upstream's `pubspec.yaml`). The `-immich2` suffix is the release
-  build type's `versionNameSuffix` in `mobile/android/app/build.gradle`; upstream's version check (`SemVer`) reads it as
+  build type's `versionNameSuffix` in `android/android/app/build.gradle`; upstream's version check (`SemVer`) reads it as
   3.4.3, as it reads a debug build's 3.4.3-DEBUG. The version code stays upstream's: the application ID differs from
   the official app's, so the two never compete for updates.
 - **Signed with Immich²'s own key** (RSA 4096, PKCS12, valid 10,000 days, subject `CN=Immich2`; certificate SHA-256
@@ -33,20 +33,20 @@ the key below: the app installs nothing else.
 - The two copies are each other's backup. **Losing the key means a later Immich² can't update the installed one:** the
   phone would have to uninstall it first, which drops its local settings and login (photos on the phone and the server
   stay).
-- Never in git (`mobile/android/.gitignore` ignores `**/*.jks` and `key.properties`), argv or a log.
+- Never in git (`android/android/.gitignore` ignores `**/*.jks` and `key.properties`), argv or a log.
 
 ## How the build signs it
 
-Upstream's `build.gradle` already signs a release with `mobile/android/key.jks` and the passwords in the environment
+Upstream's `build.gradle` already signs a release with `android/android/key.jks` and the passwords in the environment
 (`ALIAS`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD`), and quietly falls back to the debug key when the file is
 missing. `scripts/build-android.sh --release`:
 
 1. stops if `key.jks` or a `key.env` line is missing;
-2. exports the three values to Gradle's environment, links `mobile/android/key.jks` to the key for the build and
+2. exports the three values to Gradle's environment, links `android/android/key.jks` to the key for the build and
    removes the link afterwards, even when the build fails;
 3. builds, then compares the APK's signer certificate (`apksigner verify --print-certs`) with the key's, so a build
    signed with the debug key fails;
-4. copies the APK to `mobile/build/immich2-release.apk` and prints its package, version, certificate and SHA-256.
+4. copies the APK to `android/build/immich2-release.apk` and prints its package, version, certificate and SHA-256.
 
 On the Linux worker: `scripts/linux.sh --get-apk scripts/build-android.sh --release` builds it there (about 6 minutes)
 and brings the APK back to the same path on the Mac.
@@ -64,5 +64,5 @@ doesn't block its debug-signed build.
 
 To install on your phone, copy the APK to it and open the file. Android may ask for permission to install
 apps from that source. With USB debugging enabled, you can also connect the phone and run
-`adb install mobile/build/immich2-release.apk`.
+`adb install android/build/immich2-release.apk`.
 Check its SHA-256 against the one the build printed first.

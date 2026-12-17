@@ -1,6 +1,6 @@
 # Sourced by the other scripts: the pinned toolchain for building Immich² from source, on the Mac or on the Linux
 # worker (scripts/linux.sh runs the scripts there).
-# Flutter is pinned by mobile/mise.toml (3.47.2) and lives in ~/.local/share/flutter/<version>, outside the repo;
+# Flutter is pinned by android/mise.toml (3.47.2) and lives in ~/.local/share/flutter/<version>, outside the repo;
 # the JDK (21) and the Android SDK and NDK are the ones each machine already has (shared with HDM, never changed here).
 FLUTTER_VERSION=3.47.2
 export FLUTTER_ROOT="$HOME/.local/share/flutter/$FLUTTER_VERSION"

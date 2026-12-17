@@ -51,7 +51,7 @@ The album dashboard follows Backup in reverse. The manual scan follows Free Up S
 no ☰ or ⋮ menu of Immich²'s own. Words in "quotes" below are upstream's own strings where upstream has one (its key in
 `i18n/en.json` in brackets); the few new ones, for what upstream has no words for, are marked *new* and go to
 `i18n/en.json` under `immich2_` keys, translated into every language upstream translates, in upstream's own terms for
-that language (`mobile/i18n-immich2/`).
+that language (`android/i18n-immich2/`).
 
 ### 3.1 Where it is
 

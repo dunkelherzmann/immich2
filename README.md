@@ -108,7 +108,7 @@ expected.
 scripts/build-android.sh
 ```
 
-The APK is then in `mobile/build/app/outputs/flutter-apk/app-debug.apk`.
+The APK is then in `android/build/app/outputs/flutter-apk/app-debug.apk`.
 
 ## Credits and licence
 

@@ -11,7 +11,7 @@ every other "Immich" means the server or the project ("Immich server", "Buy Immi
 Some languages write the name in their own script (Kannada, Tamil, Malayalam, ...): TRANSLITERATIONS lists them.
 
 Immich²'s own strings (`immich2_` keys) are in English in i18n/en.json; their translations live in
-mobile/i18n-immich2/<language>.json and are merged into the copy. Every language upstream translates (a non-empty
+android/i18n-immich2/<language>.json and are merged into the copy. Every language upstream translates (a non-empty
 i18n/<language>.json) must have every one of them, with the English text's placeholders, or the check fails.
 """
 import json
@@ -22,8 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 I18N = ROOT / "i18n"
-MOBILE = ROOT / "mobile"
-OWN_I18N = MOBILE / "i18n-immich2"
+APP = ROOT / "android"
+OWN_I18N = APP / "i18n-immich2"
 OWN_PREFIX = "immich2_"
 NAME = "Immich²"
 
@@ -180,7 +180,7 @@ def _own_problems():
         if f.name == "en.json" or not json.loads(f.read_text(encoding="utf-8")):
             continue  # English holds the originals; an empty upstream file shows English everywhere
         own = _own(f.name)
-        where = f"mobile/i18n-immich2/{f.name}"
+        where = f"android/i18n-immich2/{f.name}"
         for k in own:
             if k not in own_en:
                 problems.append(f"{where}: {k} is not an {OWN_PREFIX} key of i18n/en.json")
@@ -197,11 +197,11 @@ def _own_problems():
 
 # Dart and Android sources the app shows text from; generated code is checked through the i18n rewrite instead.
 _SOURCE_GLOBS = [
-    ("mobile/lib", "**/*.dart"),
-    ("mobile/android/app/src/main/kotlin", "**/*.kt"),
-    ("mobile/android/app/src/main/res", "values*/*.xml"),
-    ("mobile/android/app", "build.gradle"),
-    ("mobile/android/app/src", "*/AndroidManifest.xml"),
+    ("android/lib", "**/*.dart"),
+    ("android/android/app/src/main/kotlin", "**/*.kt"),
+    ("android/android/app/src/main/res", "values*/*.xml"),
+    ("android/android/app", "build.gradle"),
+    ("android/android/app/src", "*/AndroidManifest.xml"),
 ]
 # String literals that name the server or the project, or are not shown to people (file:line text → reason).
 _SOURCE_ALLOWED = [
@@ -258,7 +258,7 @@ def _i18n_problems():
 
 def _used_keys():
     words = set()
-    for path in (MOBILE / "lib").glob("**/*.dart"):
+    for path in (APP / "lib").glob("**/*.dart"):
         if "generated" in path.parts:
             continue
         words.update(re.findall(r"[a-z][a-z0-9_]+", path.read_text(encoding="utf-8")))
@@ -267,9 +267,9 @@ def _used_keys():
 
 def check() -> int:
     problems = _own_problems() + _i18n_problems() + _source_problems()
-    gradle = (MOBILE / "android/app/build.gradle").read_text(encoding="utf-8")
+    gradle = (APP / "android/app/build.gradle").read_text(encoding="utf-8")
     if f'resValue "string", "app_name", "{NAME}"' not in gradle:
-        problems.append(f"mobile/android/app/build.gradle: app_name is not {NAME}")
+        problems.append(f"android/android/app/build.gradle: app_name is not {NAME}")
     for p in problems:
         print(p)
     print(f"name check: {'FAILED, ' + str(len(problems)) + ' place(s)' if problems else 'ok'}")

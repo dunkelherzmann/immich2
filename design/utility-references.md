@@ -1,6 +1,6 @@
 # Utilities sources
 
-Utilities follows the order of the three tools in Immich web and uses Immich's Android controls. Source paths below refer to the checked-in Immich v3.4.2 files. Android paths start at `mobile/lib/`, web pages at `web/src/routes/(user)/utilities/`. All labels use `i18n/en.json`. These are source references only.
+Utilities follows the order of the three tools in Immich web and uses Immich's Android controls. Source paths below refer to the checked-in Immich v3.4.2 files. Android paths start at `android/lib/`, web pages at `web/src/routes/(user)/utilities/`. All labels use `i18n/en.json`. These are source references only.
 
 | Picture | Shipped reference and terms | Decision |
 |---|---|---|

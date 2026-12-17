@@ -86,7 +86,7 @@ run = "dart run build_runner watch"
 
 [tasks."codegen:native"]
 description = "Generate the C header and the ffigen bindings for the native core"
-dir = "../native/native_core"
+dir = "../core/native_core"
 run = [
   "cargo build -p native_core_ffi",
   "flutter pub get",

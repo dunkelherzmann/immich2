@@ -1135,7 +1135,7 @@ packages:
   native_core:
     dependency: "direct main"
     description:
-      path: "../native/native_core"
+      path: "../core/native_core"
       relative: true
     source: path
     version: "0.0.0"

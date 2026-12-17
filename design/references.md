@@ -1,7 +1,7 @@
 # Server → phone: the upstream part behind each element
 
 I reused Immich v3.4.2's widgets and wording. Paths are under
-`mobile/lib/` unless they start with `packages/`; `runtime/` is the study's `.investigation/runtime/`. Strings:
+`android/lib/` unless they start with `packages/`; `runtime/` is the study's `.investigation/runtime/`. Strings:
 `layout.md` § Strings.
 
 | # | Element (frame) | Upstream part it reuses | Changed |

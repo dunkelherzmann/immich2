@@ -40,7 +40,7 @@ dependencies:
   http: ^1.6.0
   image_picker: ^1.2.3
   native_core:
-    path: ../native/native_core
+    path: ../core/native_core
   immich_ui:
     path: './packages/ui'
   intl: ^0.20.2

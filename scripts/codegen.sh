@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Generates everything upstream keeps out of git (mobile/mise.toml's codegen task, without mise):
+# Generates everything upstream keeps out of git (android/mise.toml's codegen task, without mise):
 # the Dart OpenAPI client, build_runner output (drift, freezed, router), drift schema tests, pigeon and translations.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
@@ -10,16 +10,16 @@ TEMPLATE_DIR=$(mktemp -d); trap 'rm -rf "$TEMPLATE_DIR"' EXIT
 gen author template -g dart -o "$TEMPLATE_DIR" >/dev/null
 patch --no-backup-if-mismatch -u "$TEMPLATE_DIR/api.mustache" <./templates/mobile/api.mustache.patch
 patch --no-backup-if-mismatch -u "$TEMPLATE_DIR/serialization/native/native_class.mustache" <./templates/mobile/serialization/native/native_class.mustache.patch
-rm -rf ../mobile/generated/openapi
-gen generate -g dart -i ./immich-openapi-specs.json -o ../mobile/generated/openapi -t "$TEMPLATE_DIR" --additional-properties=useOptional=true >/dev/null
+rm -rf ../android/generated/openapi
+gen generate -g dart -i ./immich-openapi-specs.json -o ../android/generated/openapi -t "$TEMPLATE_DIR" --additional-properties=useOptional=true >/dev/null
 for p in api_client.dart:lib/api_client.dart api.dart:lib/api.dart pubspec_immich_mobile.yaml:pubspec.yaml \
   asset_edit_action_item_dto.dart:lib/model/asset_edit_action_item_dto.dart \
   asset_edit_action_item_response_dto.dart:lib/model/asset_edit_action_item_response_dto.dart \
   passkey_authentication_finish_dto.dart:lib/model/passkey_authentication_finish_dto.dart; do
-  patch --no-backup-if-mismatch -u "../mobile/generated/openapi/${p#*:}" <"./patch/${p%%:*}.patch"
+  patch --no-backup-if-mismatch -u "../android/generated/openapi/${p#*:}" <"./patch/${p%%:*}.patch"
 done
-rm ../mobile/generated/openapi/analysis_options.yaml
-cd "$IMMICH2_ROOT/mobile"
+rm ../android/generated/openapi/analysis_options.yaml
+cd "$IMMICH2_ROOT/android"
 flutter pub get
 node ./scripts/build_runner_patch.mjs
 dart run drift_dev make-migrations

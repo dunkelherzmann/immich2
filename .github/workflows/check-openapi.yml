@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'open-api/**'
-      - 'mobile/lib/utils/openapi_patching.dart'
+      - 'android/lib/utils/openapi_patching.dart'
       - '.github/workflows/check-openapi.yml'
 
 concurrency:
@@ -46,10 +46,10 @@ jobs:
         uses: immich-app/devtools/actions/use-mise@caac7f7e4298458a14238959504f411fc6cc7f06 # use-mise-action-v3.2.3
         with:
           github_token: ${{ github.token }}
-          working_directory: ./mobile
+          working_directory: ./android
 
       - name: Install dependencies
-        run: mise //mobile:install:ci
+        run: mise //android:install:ci
 
       - name: Fetch base spec from main
         run: |
@@ -58,7 +58,7 @@ jobs:
             -o /tmp/base-spec.json
 
       - name: Check newly-required fields have a backward-compat patch
-        working-directory: ./mobile
+        working-directory: ./android
         env:
           OPENAPI_BASE_SPEC: /tmp/base-spec.json
           OPENAPI_REVISION_SPEC: ../open-api/immich-openapi-specs.json

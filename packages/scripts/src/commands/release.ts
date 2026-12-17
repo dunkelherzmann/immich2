@@ -28,9 +28,9 @@ const Files = {
     Upgrading: join(root, 'docs/docs/install/upgrading.md'),
   },
   Mobile: {
-    Pubspec: join(root, 'mobile/pubspec.yaml'),
-    Fastfile: join(root, 'mobile/android/fastlane/Fastfile'),
-    InfoPlist: join(root, 'mobile/ios/Runner/Info.plist'),
+    Pubspec: join(root, 'android/pubspec.yaml'),
+    Fastfile: join(root, 'android/android/fastlane/Fastfile'),
+    InfoPlist: join(root, 'android/ios/Runner/Info.plist'),
   },
 };
 
