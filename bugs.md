@@ -82,3 +82,5 @@ Bugs in the order I find them. A checked box means the fix has shipped.
 - [ ] 2026-12-16 (Android) **The partial scan message omits the unit.** "Failed · 1" counts assets. Spell out the unit in each locale.
 
 - [x] 2026-12-16 **A project note contained a private test address.** Refer to local configuration in the release source. Older public commits retain their original contents.
+
+- [ ] 2026-12-17 (Android) **The suggested keeper looks unselected in Review duplicates.** When a group has one keeper, its Keep button is greyed out because it can't be switched off. On the emulator (v3.4.3-immich2, English and Spanish) the copy Immich picked looks disabled, while the copies to trash show only plain "Trash" text. Immich web marks them with a green Keep and a red Trash. Show the keeper as chosen; the Designer decides the look.
