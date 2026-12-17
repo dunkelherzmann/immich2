@@ -13,7 +13,7 @@ Herb's Download Manager's Software Update. The pictures come from the emulator r
 | `update-4-downloading-*.png` | "Downloading Immich² 3.4.3-immich2.1", a progress bar, "12.4 MiB of 98.6 MiB" and **Cancel**; then "Checking the download" |
 | `update-2-refused-*.png` | "The update couldn't be checked", with why (here, another signing key), **Show release page** · **OK** |
 | `update-5-android-allow-*.png`, `update-6-android-update-*.png` | Android's own prompts: allowing installs from Immich² (only the first time), then updating it |
-| `update-es-*.png` | The row, the check, the offer and the refusal in Spanish: **Buscar actualizaciones**, "Buscando una versión más reciente en GitHub…", "Immich² 3.4.3-immich2.1 está disponible", "No se pudo comprobar la actualización" with **Aceptar** |
-| `update-7-newest-*.png` | A check by hand that finds nothing: "Immich² 3.4.3-immich2.1 is the newest version", "Checked just now on GitHub.", **OK** | <!-- humanize: ok (the picture's version) -->
+| `update-es-*.png` | The row, the check, the offer and the refusal in Spanish: **Buscar actualizaciones**, "Buscando una versión más reciente en GitHub…", "Immich² 3.4.3-immich2.1 está disponible", "No se pudo comprobar la actualización" with **Aceptar** | <!-- humanize: ok (the app's Spanish strings) -->
+| `update-7-newest-*.png` | A check by hand that finds nothing: the newest-version answer, here for 3.4.3-immich2.1, and "Checked just now on GitHub.", with **OK** |
 
 At start the offer appears only when a newer version wasn't skipped; nothing else shows at start.
