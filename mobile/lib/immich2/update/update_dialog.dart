@@ -35,6 +35,7 @@ class Immich2UpdateCard extends ConsumerWidget {
     if (asListTile) {
       return ListTile(
         title: Text(context.t.immich2_check_for_updates),
+        subtitle: Text(context.t.immich2_update_current(version: version)),
         leading: const Icon(Icons.system_update_outlined),
         onTap: onTap,
       );
@@ -382,7 +383,8 @@ Future<void> _alert(BuildContext context, {required String title, required Strin
               ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(context.t.ok, style: button),
+              // ConfirmDialog's OK: "OK", "Aceptar" (upstream's plain `ok` is "Ok", and "Sí" in Spanish).
+              child: Text(context.t.backup_controller_page_background_battery_info_ok, style: button),
             ),
           ],
         );

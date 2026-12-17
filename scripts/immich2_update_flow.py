@@ -7,6 +7,7 @@
     immich2_update_flow.py update OUTDIR    Settings ▸ Check for updates offers the release; Update downloads,
                                             checks and hands it to Android, which asks to allow installs from
                                             Immich² and then to update it
+    immich2_update_flow.py spanish OUTDIR   the Settings row, the offer and the refusal again, in Spanish
     immich2_update_flow.py newest OUTDIR    after the update: still signed in; Check for updates says it's the newest
 Pictures of each screen, light and dark, go to OUTDIR.
 """
@@ -51,9 +52,10 @@ def refused(out):
         p.sh(f"pm grant {PKG} android.permission.{perm}")
     p.sh("cmd uimode night no")
     before = version()
-    p.login(out)
-    # The check at start: a release build checks once a day, and this one never has.
-    need(r"Immich² 3\.4\.3-immich2\.1 is available", "the offer at start", timeout=40)
+    # The check at start (a release build checks once a day, and this one never has) can cover the Photos tab.
+    offer = r"Immich² 3\.4\.3-immich2\.1 is available"
+    p.login(out, signed_in=rf"Photos\nTab 1 of 4|{offer}")
+    need(offer, "the offer at start", timeout=40)
     p.settle(2)
     p.shoot(out, "update-1-offer")
     p.tap("Update")
@@ -63,11 +65,30 @@ def refused(out):
     if not p.find(r".*isn.t signed with Immich².s key.*", timeout=3):
         p.dump()
         raise SystemExit("update test: the refusal doesn't name the signing key")
-    p.tap("Ok")
+    p.tap("OK")
     after = version()
     if after != before:
         raise SystemExit(f"update test: the refused update changed the app ({before} → {after})")
     print(f"refused: an APK signed with another key was refused; still {after}", flush=True)
+
+
+def allow_installs():
+    """Android's Install unknown apps page: turns on Allow from this source, then goes back if Android doesn't."""
+    need(r"Allow from this source", "Android's Allow from this source switch", timeout=10)
+    for _ in range(3):
+        switches = [n for _, _, n in p.nodes() if n.get("class", "").endswith("Switch")]
+        if switches and switches[0].get("checked") == "true":
+            break
+        row = [c for label, c, n in p.nodes() if n.get("clickable") == "true" and n.get("class", "").endswith("View")
+               and abs(c[1] - p.find(r"Allow from this source", timeout=3)[1]) < 40]
+        p.tap_at(*(row[0] if row else p.find(r"Allow from this source", timeout=3)))
+        p.settle(2)
+        if not p.find(r"Install unknown apps", timeout=1):
+            return  # Android went back to its installer by itself
+    else:
+        p.dump()
+        raise SystemExit("update test: Allow from this source didn't turn on")
+    p.back()
 
 
 def update(out):
@@ -75,10 +96,14 @@ def update(out):
     settings_row()
     p.shoot(out, "update-3-settings")
     p.tap(r"Check for updates\n.*")
+    need(r"Checking GitHub for a newer version…", "the checking dialog", timeout=5)
+    p.shoot(out, "update-0-checking")
     need(r"Immich² 3\.4\.3-immich2\.1 is available", "the offer from Settings")
+    p.settle(2)  # a tap while the dialog is still opening is lost
     p.tap("Update")
-    if p.find(r"Downloading Immich² .*", timeout=10):
-        p.shoot(out, "update-4-downloading")
+    # The moving progress bar keeps uiautomator from reading the screen, so the picture is taken by time.
+    time.sleep(4)
+    p.shoot(out, "update-4-downloading")
     # Android's own prompts: first allowing installs from Immich² (once), then the update itself.
     end = time.time() + 180
     allowed = False
@@ -88,8 +113,7 @@ def update(out):
         if not allowed and re.search(r"isn.t allowed to install unknown apps|not allowed to install unknown apps", text):
             p.shoot(out, "update-5-android-allow")
             p.tap("Settings")
-            p.tap(r"Allow from this source", timeout=10)
-            p.back()
+            allow_installs()
             allowed = True
             continue
         if re.search(r"Do you want to update this app\?|update this app", text, re.I):
@@ -110,6 +134,38 @@ def update(out):
     print(f"update: {before} → {after} through Android's installer", flush=True)
 
 
+def spanish(out):
+    """The Settings row, the offer and the refusal in Spanish (Android's per-app language), then back to English."""
+    p.sh(f"cmd locale set-app-locales {PKG} --locales es-ES")
+    try:
+        p.sh(f"am force-stop {PKG}")
+        p.launch()
+        need(r"Fotos\n.*", "the Photos tab in Spanish", timeout=40)
+        p.settle(3)
+        p.tap(r"Sesión iniciada como.*")
+        p.tap("Ajustes")
+        for _ in range(3):
+            if p.find(r"Buscar actualizaciones\n.*", timeout=3):
+                break
+            p.swipe_up()
+        need(r"Buscar actualizaciones\nImmich² .*", "the Spanish Check for updates row")
+        p.shoot(out, "update-es-1-settings")
+        p.tap(r"Buscar actualizaciones\n.*")
+        need(r"Buscando una versión más reciente en GitHub…", "the Spanish checking dialog", timeout=5)
+        p.shoot(out, "update-es-0-checking")
+        need(r"Immich² 3\.4\.3-immich2\.1 está disponible", "the Spanish offer")
+        p.settle(1)
+        p.shoot(out, "update-es-2-offer")
+        p.tap("Actualizar")
+        need(r"No se pudo comprobar la actualización", "the Spanish refusal", timeout=120)
+        p.settle(1)
+        p.shoot(out, "update-es-3-refused")
+        p.tap("Aceptar")
+    finally:
+        p.sh(f"cmd locale set-app-locales {PKG} --locales en-US")
+    print("spanish: the row, the offer and the refusal in Spanish", flush=True)
+
+
 def newest(out):
     p.home()  # still signed in: Photos opens without the login form
     settings_row()
@@ -119,12 +175,13 @@ def newest(out):
     need(r"Immich² 3\.4\.3-immich2\.1 is the newest version", "the up-to-date answer")
     p.settle(1)
     p.shoot(out, "update-7-newest")
-    p.tap("Ok")
+    p.tap("OK")
     print("newest: signed in after the update, and the check says it's the newest", flush=True)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("refused", "update", "newest"):
+    steps = {"refused": refused, "spanish": spanish, "update": update, "newest": newest}
+    if len(sys.argv) != 3 or sys.argv[1] not in steps:
         raise SystemExit(__doc__)
     os.makedirs(sys.argv[2], exist_ok=True)
-    {"refused": refused, "update": update, "newest": newest}[sys.argv[1]](sys.argv[2])
+    steps[sys.argv[1]](sys.argv[2])

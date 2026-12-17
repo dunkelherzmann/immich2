@@ -146,7 +146,8 @@ Upstream integration points (see also §8):
 - `android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.3-immich2
   (`docs/design/release.md`).
 - `pages/common/settings.page.dart` (after What's new, in both layouts): `Immich2UpdateCard`, the Check for updates
-  row ("Updating itself" below).
+  row ("Updating itself" below). On phones it goes in the `ListView`'s children, not through `settings.add`: that list
+  is a `List<SettingsCard>` at run time, so adding another widget type throws and leaves the page grey.
 - `pages/common/tab_shell.page.dart` (`initState`): the daily check at start, `immich2CheckForUpdates(byHand: false)`.
 - `android/.../MainActivity.kt` (`registerPlugins`): `Immich2Installer.setUp`, the APK checks and Android's installer.
 - `android/app/src/main/AndroidManifest.xml`: `REQUEST_INSTALL_PACKAGES`, so Android lets the app hand an update to

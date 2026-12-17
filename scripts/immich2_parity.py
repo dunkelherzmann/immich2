@@ -31,7 +31,8 @@ def sh(cmd):
 def nodes():
     """The screen's elements: (label, bounds centre, node), label = text or content-desc."""
     for _ in range(3):
-        out = sh("uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml")
+        # A dump fails while the screen keeps moving (a progress bar): remove the last one so it isn't read again.
+        out = sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml >/dev/null 2>&1; cat /sdcard/u.xml 2>/dev/null; true")
         if "<hierarchy" in out:
             break
         time.sleep(1)
@@ -226,8 +227,8 @@ TOUR = [
 ]
 
 
-def login(out):
-    """From cleared data: the server step, then the login form, then signed in."""
+def login(out, signed_in=r"Photos\nTab 1 of 4"):
+    """From cleared data: the server step, then the login form, then signed in (SIGNED_IN appears)."""
     launch()
     if not find("Next", timeout=40):
         raise StepMissing("server URL step")
@@ -244,7 +245,8 @@ def login(out):
     type_into(1, os.environ["IMMICH2_TEST_PASSWORD"])
     back()
     tap("Login")
-    if not find(r"Photos\nTab 1 of 4", timeout=60):
+    if not find(signed_in, timeout=60):
+        dump()
         raise StepMissing("Photos tab after login")
 
 

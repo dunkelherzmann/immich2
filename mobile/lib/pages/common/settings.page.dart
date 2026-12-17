@@ -138,8 +138,11 @@ class _MobileLayout extends ConsumerWidget {
         onTap: () => context.pushRoute(const WhatsNewRoute()),
       ),
     );
-    settings.add(const Immich2UpdateCard()); // Immich²: Check for updates
-    return ListView(padding: const EdgeInsets.only(top: 10.0, bottom: 60), children: [...settings]);
+    // Immich²: Check for updates, after the list (its runtime type is List<SettingsCard>, so add() would throw).
+    return ListView(
+      padding: const EdgeInsets.only(top: 10.0, bottom: 60),
+      children: [...settings, const Immich2UpdateCard()],
+    );
   }
 }
 

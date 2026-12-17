@@ -37,9 +37,10 @@ build() {
 }
 
 mock_pid=
+# mock APK [OPTION...]: the release answer waits 10 s, so the test can take pictures of the app checking.
 mock() {
   [ -z "$mock_pid" ] || { kill "$mock_pid" 2>/dev/null || true; wait "$mock_pid" 2>/dev/null || true; }
-  python3 "$IMMICH2_ROOT/scripts/immich2_update_mock.py" --port "$port" --tag v3.4.3-immich2.1 --apk "$1" \
+  python3 "$IMMICH2_ROOT/scripts/immich2_update_mock.py" --port "$port" --tag v3.4.3-immich2.1 --delay 10 --apk "$@" \
     2>>"$dir/mock.log" &
   mock_pid=$!
   sleep 1
@@ -63,7 +64,8 @@ run() {
   install_fresh "$dir/old.apk" com.dnklhrzmnn.immich2
   mock "$dir/foreign.apk"
   python3 "$IMMICH2_ROOT/scripts/immich2_update_flow.py" refused "$shots"
-  mock "$dir/new.apk"
+  python3 "$IMMICH2_ROOT/scripts/immich2_update_flow.py" spanish "$shots"
+  mock "$dir/new.apk" --rate 3000000  # about 35 s for the APK, to take pictures of the download
   python3 "$IMMICH2_ROOT/scripts/immich2_update_flow.py" update "$shots"
   python3 "$IMMICH2_ROOT/scripts/immich2_update_flow.py" newest "$shots"
   # The app asked only the mock, and only for the release and its APK.

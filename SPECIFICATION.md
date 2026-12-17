@@ -250,7 +250,7 @@ the wording and steps of Herb's Download Manager's Check for Updates. Pictures: 
   and **Skip this version** · **Later** · **Update**. Later asks again at the next day's check. Skip this version
   isn't offered again at start, but a later version is, and a check by hand still offers it.
 - **Update** downloads the release's `.apk` (the only one; a release with none or several says so and downloads
-  nothing), showing "Downloading Immich² 3.4.4-immich2" with "12.4 MB of 98.6 MB" and **Cancel**. Then it checks the
+  nothing), showing "Downloading Immich² 3.4.4-immich2" with "12.4 MiB of 98.6 MiB" and **Cancel**. Then it checks the
   file: its SHA-256 against the one GitHub publishes for it (for every file uploaded since June 2025), its package against `com.dnklhrzmnn.immich2` (this
   app's own), and its signing certificate against the running app's. Only then does it hand the file to Android's
   installer. The first time, Android asks to allow installs from Immich² (`REQUEST_INSTALL_PACKAGES`); then it asks

@@ -42,4 +42,4 @@ Changes in chronological order. I check them off as they ship.
 
 - [x] 2026-12-17 (Android) **Move Immich² onto upstream's new release.** Immich² now follows Immich v3.4.3, upstream's newest stable release (v4.0.0 is still a release candidate). The version reads 3.4.3-immich2.
 
-- [ ] 2026-12-17 (Android) **Update itself from GitHub.** "make immich2 capable of checking for updates on my github profile and to update itself using the latest newest release available on my github"
+- [x] 2026-12-17 (Android) **Update itself from GitHub.** "make immich2 capable of checking for updates on my github profile and to update itself using the latest newest release available on my github"
