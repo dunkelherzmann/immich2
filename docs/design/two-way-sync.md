@@ -1,7 +1,8 @@
 # Restore from Server
 
-How Immich²'s "Restore from Server" check fits into upstream's v3.4.2 code. The user-facing behaviour is in
-`SPECIFICATION.md` §3; this file says where the code goes and why. File references are to v3.4.2 (b6b4b80); `mobile/`
+How Immich²'s "Restore from Server" check fits into upstream's v3.4.3 code. The user-facing behaviour is in
+`SPECIFICATION.md` §3; this file says where the code goes and why. File references are to v3.4.2 (b6b4b80); v3.4.3 changed none of `mobile/lib/` or
+`mobile/android/`, so they hold for it too. `mobile/`
 paths are under `mobile/lib/` unless they start with `android/`.
 
 ## 1. What upstream already has
@@ -142,7 +143,7 @@ Upstream integration points (see also §8):
 - `widgets/common/app_bar_dialog/server_update_notification.dart`: "App update is available" shows no button (upstream's
   Update opened the official app's Play Store page; Immich² has no store page); "Server update is available" keeps
   View, the Immich server's releases.
-- `android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.2-immich2
+- `android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.3-immich2
   (`docs/design/release.md`).
 - `scripts/immich2_name.py` `APP_KEYS` if a new translation names the app; new strings go to `i18n/en.json` under
   `immich2_` keys, translated in `mobile/i18n-immich2/<language>.json` for every language upstream translates, which

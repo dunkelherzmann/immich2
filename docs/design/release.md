@@ -9,9 +9,9 @@ How an Immich² APK for a real phone is built and signed. Builds for tests stay 
   arm64, and one ABI keeps the APK smaller.
 - **Application ID `com.dnklhrzmnn.immich2`**, no suffix, so it installs beside the official app
   (`app.alextran.immich`) and beside a debug build of Immich² (`….debug`).
-- **Version 3.4.2-immich2**, version code 3040299 (upstream's `pubspec.yaml`). The `-immich2` suffix is the release
+- **Version 3.4.3-immich2**, version code 3040399 (upstream's `pubspec.yaml`). The `-immich2` suffix is the release
   build type's `versionNameSuffix` in `mobile/android/app/build.gradle`; upstream's version check (`SemVer`) reads it as
-  3.4.2, as it reads a debug build's 3.4.2-DEBUG. The version code stays upstream's: the application ID differs from
+  3.4.3, as it reads a debug build's 3.4.3-DEBUG. The version code stays upstream's: the application ID differs from
   the official app's, so the two never compete for updates.
 - **Signed with Immich²'s own key** (RSA 4096, PKCS12, valid 10,000 days, subject `CN=Immich2`; certificate SHA-256
   `B6:BC:6A:7E:71:B4:3E:12:B3:F4:61:A6:1B:67:5B:44:26:D9:AB:05:B3:A2:55:73:2C:57:4B:3F:80:C1:45:56`).

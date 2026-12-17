@@ -1,7 +1,7 @@
 # Immich² specification
 
 I wanted to download photos and videos from my Immich server without changing how I use Immich on Android.
-I kept the screens and wording from [Immich v3.4.2](https://github.com/immich-app/immich/tree/v3.4.2)
+I kept the screens and wording from [Immich v3.4.3](https://github.com/immich-app/immich/tree/v3.4.3)
 and put **Restore from Server** next to **Backup** on the Photos toolbar. There's no extra menu.
 
 Use Restore from Server to keep selected albums on your phone or download individual originals.
@@ -12,7 +12,7 @@ Immich² also includes three library utilities. Like Immich, it's licensed under
 
 ## 1. Everything the official app does
 
-Immich² keeps every feature of the official v3.4.2 Android app, unchanged: logging in to an Immich server (password,
+Immich² keeps every feature of the official v3.4.3 Android app, unchanged: logging in to an Immich server (password,
 OAuth, passkeys), the timeline, albums, sharing, partners, search, map, memories, people, the locked folder, the
 viewer and editor, trash, favourites and archive, the home-screen widgets, local network switching, "Free up space",
 and the settings. The full list, with screens, is in [the feature inventory](docs/study/feature-inventory.md).

@@ -6,7 +6,7 @@
 
 <p align="center">
   <img alt="Android" src="https://img.shields.io/badge/Android-3a3a3a?style=flat-square&logo=android&logoColor=white">
-  <img alt="Based on v3.4.2" src="https://img.shields.io/badge/based%20on-v3.4.2-3a3a3a?style=flat-square">
+  <img alt="Based on v3.4.3" src="https://img.shields.io/badge/based%20on-v3.4.3-3a3a3a?style=flat-square">
   <img alt="AGPL-3.0 licence" src="https://img.shields.io/badge/licence-AGPL--3.0-3a3a3a?style=flat-square">
 </p>
 
@@ -82,7 +82,7 @@ Automatic downloads consider only the albums you selected.
 
 ## What's the same
 
-Immich² is a clone of the official Immich v3.4.2 Android app. It has the same screens, the same wording and the same
+Immich² is a clone of the official Immich v3.4.3 Android app. It has the same screens, the same wording and the same
 features: the timeline, albums, sharing, search, the map, memories, the viewer and editor, widgets and settings.
 **Backup works exactly as before.** It works with a normal Immich server (v3.4.x), with nothing to install or change
 there.

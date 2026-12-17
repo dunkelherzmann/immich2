@@ -39,3 +39,5 @@ Changes in chronological order. I check them off as they ship.
 - [x] 2026-12-16 (docs) **Show Restore from Server in the signed Android build.** Capture the album picker entry point, counts after selection and manual scan screen.
 
 - [x] 2026-12-17 (docs) **Write the spec and project notes in my voice.** Describe the app directly and use `dunkelherzmann` for credit.
+
+- [x] 2026-12-17 (Android) **Move Immich² onto upstream's new release.** Immich² now follows Immich v3.4.3, upstream's newest stable release (v4.0.0 is still a release candidate). The version reads 3.4.3-immich2.

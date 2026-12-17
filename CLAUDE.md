@@ -1,6 +1,6 @@
 # Immich² (immich2): notes for agents
 
-Immich² is my Android fork of the Immich mobile app (upstream v3.4.2, AGPL-3.0). It does everything the
+Immich² is my Android fork of the Immich mobile app (upstream v3.4.3, AGPL-3.0). It does everything the
 official app does. Server → phone mirrors Backup for selected server albums and keeps the manual scan.
 See `SPECIFICATION.md`. Only run reset and uninstall tests behind `require_test_emulator` on immich2-test.
 How the new feature fits upstream's code: `docs/design/two-way-sync.md`. The study of the official app (W1's lane):
