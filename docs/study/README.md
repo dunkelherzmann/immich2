@@ -5,8 +5,8 @@ This folder records how the official Immich Android app, v3.4.2, works. Immich²
 it for two things. First, the spin must keep upload and backup exactly as the official app does them. Second, it
 must add a way to list the server's photos that are not on the phone and download the chosen ones.
 
-The paths in this study are upstream's at tag commit b6b4b80. In this repository `mobile/` is now `android/` and
-`native/` is `core/`.
+The paths in this study are upstream's at tag commit b6b4b80, where the app is in `mobile/` and the Rust library in
+`native/`. This repository keeps them in `android/` and `core/`.
 
 ## Summary
 
