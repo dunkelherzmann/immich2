@@ -99,8 +99,8 @@ scripts/immich2-update-test.sh build && scripts/emulator.sh -- scripts/immich2-u
   `~/.agents/library/owner-preferences/scripts/slot.py run RESOURCE -- COMMAND` (the scripts do it). **Never run
   `./gradlew --stop`** or kill another project's Gradle daemon or emulator: HDM's workers share both.
 - Emulator: AVD `immich2-test` (Android 36, Google APIs, Pixel 8), headless: arm64 on the Mac, x86_64 with KVM and
-  `-gpu host` on Linux (emulator 37.3.10's default renderer there crashes on Flutter's drawing), beside HDM's `hdm-test` and
-  `crew-test`, which it never touches.
+  `-gpu swiftshader_indirect` on Linux (needs no display; emulator 37.3.10's default renderer there crashes on
+  Flutter's drawing), beside HDM's `hdm-test` and `crew-test`, which it never touches.
 - **Test data only:** a local test server with test accounts and free test media. Never my personal Immich server,
   account or library.
 - Test servers (test accounts and test media only):
