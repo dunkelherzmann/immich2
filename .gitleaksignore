@@ -1,0 +1,25 @@
+# Upstream Immich test fixtures and example keys (public in immich-app/immich), not secrets.
+411a7dcb4cc73db204c62d9d4382d15f83426bee:e2e/src/specs/server/api/server.e2e-spec.ts:generic-api-key:8
+411a7dcb4cc73db204c62d9d4382d15f83426bee:machine-learning/ann/export/env.yaml:generic-api-key:14
+411a7dcb4cc73db204c62d9d4382d15f83426bee:machine-learning/ann/export/env.yaml:generic-api-key:180
+411a7dcb4cc73db204c62d9d4382d15f83426bee:mobile/test/domain/services/log_service_test.dart:generic-api-key:210
+411a7dcb4cc73db204c62d9d4382d15f83426bee:mobile/test/domain/services/log_service_test.dart:generic-api-key:221
+411a7dcb4cc73db204c62d9d4382d15f83426bee:packages/e2e-auth-server/test-keys.ts:private-key:1
+411a7dcb4cc73db204c62d9d4382d15f83426bee:server/src/services/auth.service.spec.ts:generic-api-key:79
+411a7dcb4cc73db204c62d9d4382d15f83426bee:server/src/services/passkey.service.spec.ts:generic-api-key:327
+411a7dcb4cc73db204c62d9d4382d15f83426bee:server/src/services/passkey.service.spec.ts:generic-api-key:328
+411a7dcb4cc73db204c62d9d4382d15f83426bee:server/src/services/passkey.service.spec.ts:generic-api-key:560
+411a7dcb4cc73db204c62d9d4382d15f83426bee:server/test/medium/specs/services/user.service.spec.ts:generic-api-key:20
+411a7dcb4cc73db204c62d9d4382d15f83426bee:web/src/routes/link/+page.ts:generic-api-key:39
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:e2e/src/specs/server/api/server.e2e-spec.ts:generic-api-key:8
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:machine-learning/ann/export/env.yaml:generic-api-key:14
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:machine-learning/ann/export/env.yaml:generic-api-key:180
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:mobile/test/domain/services/log_service_test.dart:generic-api-key:210
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:mobile/test/domain/services/log_service_test.dart:generic-api-key:221
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:packages/e2e-auth-server/test-keys.ts:private-key:1
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:server/src/services/auth.service.spec.ts:generic-api-key:79
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:server/src/services/passkey.service.spec.ts:generic-api-key:327
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:server/src/services/passkey.service.spec.ts:generic-api-key:328
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:server/src/services/passkey.service.spec.ts:generic-api-key:560
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:server/test/medium/specs/services/user.service.spec.ts:generic-api-key:20
+cb89f2b4dea6cc034f7a1e1055ba4817bfef0923:web/src/routes/link/+page.ts:generic-api-key:39
