@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if [ -n "$codegen" ] || [ ! -f android/lib/generated/codegen_loader.g.dart ] || [ ! -d android/generated/openapi ]; then
+if [ -n "$codegen" ] || [ ! -f android/generated/.immich2-codegen-done ]; then  # codegen.sh writes the stamp last
   scripts/codegen.sh
 fi
 python3 scripts/immich2_name.py check

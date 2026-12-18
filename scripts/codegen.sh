@@ -3,6 +3,9 @@
 # the Dart OpenAPI client, build_runner output (drift, freezed, router), drift schema tests, pigeon and translations.
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
+# The stamp, written last, says a run finished: check.sh and build-android.sh rerun codegen without it.
+STAMP="$IMMICH2_ROOT/android/generated/.immich2-codegen-done"
+rm -f "$STAMP"
 cd "$IMMICH2_ROOT/open-api"
 # openapi-generator-cli, pinned like the root mise.toml (2.42.0; it fetches the generator jar openapitools.json names).
 gen() { npx --yes @openapitools/openapi-generator-cli@2.42.0 "$@"; }
@@ -34,4 +37,5 @@ dart run easy_localization:generate -S build/i18n-immich2
 dart format lib/generated/codegen_loader.g.dart >/dev/null
 dart run bin/generate_keys.dart
 dart format lib/generated/translations.g.dart >/dev/null
+touch "$STAMP"
 echo "codegen: done"
