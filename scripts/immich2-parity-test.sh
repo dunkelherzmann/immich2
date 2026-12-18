@@ -15,7 +15,7 @@ set -euo pipefail
 if [ "$IMMICH2_OS" = Linux ]; then platform=android-x64; else platform=android-arm64; fi
 build() {
   (cd "$IMMICH2_ROOT/android"
-   [ -f lib/generated/codegen_loader.g.dart ] || "$IMMICH2_ROOT/scripts/codegen.sh"
+   [ -f generated/.immich2-codegen-done ] || "$IMMICH2_ROOT/scripts/codegen.sh"
    flutter build apk --release --target-platform "$platform")
 }
 if [ "${IMMICH2_PHASE:-}" = build ]; then build; exit 0; fi
