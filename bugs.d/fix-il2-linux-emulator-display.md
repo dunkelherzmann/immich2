@@ -1,1 +1,0 @@
-- [x] 2026-12-18 (Linux) **The device test fails on the Linux emulator since the worker rebooted.** Runs started through Master Control have no display, so the emulator's host renderer can't start and the test reports "emulator: didn't boot". The Linux emulator now uses SwiftShader, which needs no display.
