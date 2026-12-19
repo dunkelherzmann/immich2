@@ -15,12 +15,13 @@ patch --no-backup-if-mismatch -u "$TEMPLATE_DIR/api.mustache" <./templates/mobil
 patch --no-backup-if-mismatch -u "$TEMPLATE_DIR/serialization/native/native_class.mustache" <./templates/mobile/serialization/native/native_class.mustache.patch
 rm -rf ../android/generated/openapi
 gen generate -g dart -i ./immich-openapi-specs.json -o ../android/generated/openapi -t "$TEMPLATE_DIR" --additional-properties=useOptional=true >/dev/null
-for p in api_client.dart:lib/api_client.dart api.dart:lib/api.dart pubspec_immich_mobile.yaml:pubspec.yaml \
-  asset_edit_action_item_dto.dart:lib/model/asset_edit_action_item_dto.dart \
-  asset_edit_action_item_response_dto.dart:lib/model/asset_edit_action_item_response_dto.dart \
-  passkey_authentication_finish_dto.dart:lib/model/passkey_authentication_finish_dto.dart; do
-  patch --no-backup-if-mismatch -u "../android/generated/openapi/${p#*:}" <"./patch/${p%%:*}.patch"
-done
+# The client's patches are the ones upstream's bin/generate-dart-sdk.sh applies, read from it so a release that adds or
+# drops one needs no edit here.
+patches=$(sed -n 's#^patch --no-backup-if-mismatch -u \.\./android/generated/openapi/\([^ ]*\) <\./patch/\([^ ]*\)$#\1 \2#p' bin/generate-dart-sdk.sh)
+[ -n "$patches" ] || { echo "codegen: no client patches found in open-api/bin/generate-dart-sdk.sh" >&2; exit 1; }
+while read -r target patchfile; do
+  patch --no-backup-if-mismatch -u "../android/generated/openapi/$target" <"./patch/$patchfile"
+done <<<"$patches"
 rm ../android/generated/openapi/analysis_options.yaml
 cd "$IMMICH2_ROOT/android"
 flutter pub get
