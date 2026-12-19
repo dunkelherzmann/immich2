@@ -26,7 +26,7 @@ rename limit. It leaves the merge uncommitted.
 Our history starts at a cut made on 2026-12-18 and shares no commit with upstream, so git can't find a merge base by
 itself. The commit that last merged upstream carries an `Upstream-Tag: v4.0.0` trailer. For its own run, the script
 grafts that tag onto that commit as an extra parent, and makes it a parent of the new tag too, under a replace-ref base
-that no other git command reads. The old tag is then the merge base, so the result is the new tag plus our edits since
+that no other git command reads. Each run keeps its grafts under its own process ID and drops only those, so two runs in two worktrees don't remove each other's. The old tag is then the merge base, so the result is the new tag plus our edits since
 the old one. Without the second graft git picks an older common ancestor (v4 branched off before v3.4.x) and keeps
 upstream files that v3.4.3 had and v4.0.0 dropped. The grafts go at the end, and so does the merge state: commit the result with one parent
 and the trailer `Upstream-Tag: <the tag merged>`, so upstream's older history stays out. Without a trailer, say which
@@ -42,7 +42,8 @@ Then:
 1. Resolve what it lists, then run `scripts/immich2-upstream-merge.sh --check OLD_TAG NEW_TAG`. It lists every
    upstream file we had edited whose resolved copy is byte for byte the new tag's (our edit was lost: put it back
    unless upstream's change makes it moot), and every file we never edited whose copy isn't the new tag's (the merge
-   missed an upstream change, deletion or addition: take upstream's copy). The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
+   missed an upstream change, deletion or addition: take upstream's copy). It also names, without failing, each file
+   we had edited that the new tag deleted and the merge kept: keep it only if we still need it. The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
    the CRLF endings of upstream files that have them.
 2. If upstream changed a path that our scripts or docs name, update it. For example, a new folder under `mobile/`
    that `scripts/` builds from.
@@ -78,3 +79,6 @@ v4's removal of the native passkey code among them. Redone with v3.4.3 as the me
 the README). `--check` then flagged one file, the comment in `core/crates/native_core_ffi/rust-toolchain.toml`, where
 upstream's new wording is right (v4 moved Rust to the root `mise.toml`). The branch carries the first try's commit
 `ca3f0e5bd` and the correction after it.
+
+`scripts/immich2-upstream-merge-test.sh` runs the script on a throwaway repo: a run leaves another run's grafts alone,
+and `--check` names a kept edit of a file upstream deleted.

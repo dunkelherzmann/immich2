@@ -5,7 +5,8 @@
 #   scripts/immich2-upstream-merge.sh --from COMMIT=TAG v4.0.0   say which of our commits already holds upstream TAG
 #   scripts/immich2-upstream-merge.sh --check OLD NEW   after resolving, before committing: list upstream files we had
 #     edited (HEAD differs from tag OLD) that now read exactly as tag NEW (our edit lost), and files we never edited
-#     whose resolved copy isn't tag NEW's (an upstream change, deletion or addition dropped)
+#     whose resolved copy isn't tag NEW's (an upstream change, deletion or addition dropped); it also names files we
+#     edited that tag NEW deleted and the merge kept, without failing
 # Our history starts at a cut (2026-12-18) and shares no commits with upstream. The commit that last merged upstream
 # carries an "Upstream-Tag: TAG" trailer; the script grafts TAG onto it as an extra parent, under a replace-ref base only
 # this script reads, so git finds the real merge base. The graft is dropped at the end, and so is the merge state: the
@@ -30,6 +31,7 @@ if [ "${1:-}" = --check ] && [ $# = 3 ]; then
         if (!(p in old)) continue                 # our own file, or one upstream added after the old tag
         if (ours[p] != old[p]) {                  # an upstream file we had edited
           if ((p in nw) && ours[p] != nw[p] && idx[p] == nw[p]) say("our edit lost: " p " (reads as upstream'"'"'s " new ")")
+          if (!(p in nw) && (p in idx)) print "kept our edit of a file upstream deleted: " p " (" new " has no such file: keep it only if we still need it)"
         } else if (!(p in nw)) {                  # unchanged by us, and upstream deleted it
           if (p in idx) say("upstream deletion dropped: " p " (" new " has no such file)")
         } else if (idx[p] != nw[p]) {             # unchanged by us: it must read as the new tag
@@ -53,7 +55,8 @@ fetch_tag() { git rev-parse -q --verify "refs/tags/$1" >/dev/null || git fetch -
 fetch_tag "$tag"
 
 # Graft the last upstream tag merged onto the commit that merged it, seen only through this replace-ref base.
-export GIT_REPLACE_REF_BASE=refs/immich2-upstream-graft/
+# Refs are shared by every worktree: each run keeps its grafts under its own PID and drops only those.
+export GIT_REPLACE_REF_BASE=refs/immich2-upstream-graft/$$/
 graft_refs() { git for-each-ref --format='%(refname)' "$GIT_REPLACE_REF_BASE" | while read -r r; do git update-ref -d "$r"; done; }
 graft_refs
 grafted=
