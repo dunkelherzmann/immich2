@@ -23,6 +23,10 @@ else
   export ANDROID_HOME="$HOME/Android/Sdk"
 fi
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
+# The AV1 decoder (rav1d, in core/) assembles its x86 kernels with nasm; upstream gets it through mise.
+command -v nasm >/dev/null || [ ! -x /opt/homebrew/bin/nasm ] || export PATH="/opt/homebrew/bin:$PATH"
+command -v nasm >/dev/null ||
+  echo "env.sh: nasm is missing (brew install nasm on the Mac, apt install nasm on Linux); the x86_64 build will fail" >&2
 export PATH="$FLUTTER_ROOT/bin:$JAVA_HOME/bin:$HOME/.cargo/bin:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 export FLUTTER_SUPPRESS_ANALYTICS=true
 # The repo root, whichever script sourced this file.
