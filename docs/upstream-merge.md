@@ -41,8 +41,8 @@ Then:
 
 1. Resolve what it lists, then run `scripts/immich2-upstream-merge.sh --check OLD_TAG NEW_TAG`. It lists every
    upstream file we had edited whose resolved copy is byte for byte the new tag's (our edit was lost: put it back
-   unless upstream's change makes it moot), and every file we never edited whose copy isn't the new tag's (an
-   upstream change, deletion or addition was dropped: take upstream's). The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
+   unless upstream's change makes it moot), and every file we never edited whose copy isn't the new tag's (the merge
+   missed an upstream change, deletion or addition: take upstream's copy). The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
    the CRLF endings of upstream files that have them.
 2. If upstream changed a path that our scripts or docs name, update it. For example, a new folder under `mobile/`
    that `scripts/` builds from.
