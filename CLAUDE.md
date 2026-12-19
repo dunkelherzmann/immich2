@@ -91,8 +91,9 @@ scripts/immich2-update-test.sh build && scripts/emulator.sh -- scripts/immich2-u
   `core/crates/native_core_ffi/rust-toolchain.toml`, built by the `native_core` build hook). No mise needed.
 - Generated code (OpenAPI client in `android/generated/`, drift, freezed, router, pigeon, translations in
   `android/lib/generated/`) is not in git; `scripts/codegen.sh` makes it.
-  It writes `android/generated/.immich2-codegen-done` as its last step; the scripts rerun it while that stamp is
-  missing, so a run stopped midway is redone by the next check or build.
+  As its last step it writes a hash of its inputs to `android/generated/.immich2-codegen-done`; the scripts run
+  `codegen.sh --if-stale`, which regenerates when that stamp is missing or the hash differs, so a run stopped midway
+  or generated code from older sources (a checkout kept across an upstream merge) is redone by the next check or build.
 - **Slots:** heavy runs take the Mac's `mac` slot, Linux runs the `linux` slot, the Mac's emulator the `emulator` slot and
   Linux's emulator `emulator-linux` (after its build phase under `linux`); every Linux run first takes `immich2-linux`
   for the whole run, since each one replaces the one checkout there. All through

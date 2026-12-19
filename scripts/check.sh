@@ -10,7 +10,7 @@ python3 scripts/immich2_release_check.py --test
 bash scripts/immich2-upstream-merge-test.sh
 python3 scripts/immich2_name.py check
 [ "${1:-}" = --quick ] && exit 0
-[ -f android/generated/.immich2-codegen-done ] || scripts/codegen.sh  # stamp written by codegen.sh as its last step
+scripts/codegen.sh --if-stale  # regenerates when its inputs changed since the last run (the stamp holds their hash)
 cd android
 heavy 6 "immich2 flutter test" -- flutter test --reporter=compact
 cd "$IMMICH2_ROOT"
