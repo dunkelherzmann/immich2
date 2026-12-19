@@ -45,12 +45,19 @@ class _ActivityCallbacks extends Mock implements DownloadService {
 }
 
 /// background_downloader stand-in: keeps what was queued; the test ends each task by hand.
+/// Holds one task's record cleanup until the test releases it.
+class _Hold {
+  final reached = Completer<void>();
+  final release = Completer<void>();
+}
+
 class _FakeTransport implements Immich2DownloadTransport {
   late void Function(TaskStatusUpdate) onStatus;
   final queued = <DownloadTask>[];
   final deleted = <String>[];
   final leftovers = <Task>[];
   final active = <String>{};
+  final holds = <String, _Hold>{};
 
   Future<Set<String>> Function()? readActive;
 
@@ -87,6 +94,15 @@ class _FakeTransport implements Immich2DownloadTransport {
   Future<void> deleteRecords(List<String> taskIds) async {
     if (failCleanup) {
       throw StateError('test cleanup failure');
+    }
+    for (final id in taskIds) {
+      final hold = holds[id];
+      if (hold != null) {
+        hold.reached.complete();
+        await hold.release.future;
+        // One event-loop turn after the release, as real I/O takes: teardown's microtasks alone would finish the work first.
+        await Future<void>.delayed(Duration.zero);
+      }
     }
     deleted.addAll(taskIds);
     leftovers.removeWhere((task) => taskIds.contains(task.taskId));
@@ -226,6 +242,8 @@ void main() {
           rejectUrl && id == 'b' ? throw StateError('test construction') : '$endpoint/assets/$id/original?edited=false',
       headers: () => const {'x-test': '1'},
     );
+    // Runs before container.dispose: a completion no download waits for still reports to the activity.
+    addTearDown(() => sut.idle);
   });
 
   tearDown(() async {
@@ -757,6 +775,9 @@ void main() {
 
   test('two stills share one motion transfer and an overlapping legacy completion saves it only once', () async {
     await motionAsset('motion', owner, .hidden);
+    // The legacy completion has no batch, so its work outlives the result: hold it until teardown.
+    final legacyCleanup = transport.holds['immich2_b_motion'] = _Hold();
+    addTearDown(legacyCleanup.release.complete);
     final result = sut.download([item('a', livePhotoVideoId: 'motion'), item('b', livePhotoVideoId: 'motion')]);
     await pumpEventQueue();
     expect(transport.queued.map((task) => task.taskId), ['immich2_a', 'immich2_a_motion', 'immich2_b']);
@@ -776,7 +797,8 @@ void main() {
     transport.onStatus(TaskStatusUpdate(motion, TaskStatus.complete));
     transport.onStatus(TaskStatusUpdate(legacy, TaskStatus.complete));
     final done = await result;
-    await pumpEventQueue();
+    // The legacy copy's temporary file is deleted before its record cleanup.
+    await legacyCleanup.reached.future;
     expect(done.statuses, {'a': Immich2DownloadStatus.saved, 'b': Immich2DownloadStatus.saved});
     expect(done.count, 2);
     expect(saver.saves.where((save) => save.isVideo), hasLength(1));

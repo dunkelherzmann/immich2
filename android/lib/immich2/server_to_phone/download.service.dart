@@ -15,6 +15,7 @@ import 'dart:io';
 import 'package:background_downloader/background_downloader.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/constants/enums.dart';
@@ -407,6 +408,14 @@ class Immich2DownloadService {
   Future<void>? _recovery;
   Future<void> get ready => recoverLeftovers();
 
+  // Completions still being saved. A legacy task has no batch, so no download's result waits for its work.
+  int _completing = 0;
+  Completer<void>? _quiet;
+
+  /// Completes once no finished transfer is still being saved and reported through `onStatus`.
+  @visibleForTesting
+  Future<void> get idle => _completing == 0 ? Future.value() : (_quiet ??= Completer<void>()).future;
+
   // A gallery scan during another save can see an unindexed file. It can also cancel the
   // native hasher verifying that save. Serialize publication, leaving native transfers parallel.
   Future<void> _galleryTail = Future.value();
@@ -669,6 +678,7 @@ class Immich2DownloadService {
           return;
         }
         final meta = _TaskMeta.fromJson(update.task.metaData);
+        _completing++;
         final work = () async {
           var status = Immich2DownloadStatus.failed;
           try {
@@ -697,11 +707,18 @@ class Immich2DownloadService {
             _log.warning('After downloading $taskId', error, stack);
           } finally {
             _saving.remove(taskId);
-            if (!_deferred.containsKey(taskId)) {
-              _end(taskId, status);
-              _onStatus?.call(
-                status == Immich2DownloadStatus.saved ? update : TaskStatusUpdate(update.task, TaskStatus.failed),
-              );
+            try {
+              if (!_deferred.containsKey(taskId)) {
+                _end(taskId, status);
+                _onStatus?.call(
+                  status == Immich2DownloadStatus.saved ? update : TaskStatusUpdate(update.task, TaskStatus.failed),
+                );
+              }
+            } finally {
+              if (--_completing == 0) {
+                _quiet?.complete();
+                _quiet = null;
+              }
             }
           }
         }();
