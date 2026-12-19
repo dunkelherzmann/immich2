@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# The Immich² test server on the Linux worker: Immich v3.4.2 in a podman pod "immich2-test" (server, Postgres,
+# The Immich² test server on the Linux worker: Immich v4.0.0 in a podman pod "immich2-test" (server, Postgres,
 # Valkey; machine learning left out), listening on 127.0.0.1:2284 like the Mac's Colima one, so the emulator reaches
-# it at the same http://10.0.2.2:2284. Its data lives in ~/.local/share/immich2-test-server there, outside the repo.
+# it at the same http://10.0.2.2:2284. Its data lives in ~/.local/share/immich2-test-server/v4 there, outside the repo
+# (Postgres 19 can't open the v3.4.2 server's Postgres 14 data, which stays in the folder above it, unused).
 #   scripts/immich2-test-server.sh up     start it (made the first time: test account, test media, albums)
 #   scripts/immich2-test-server.sh down   stop it (its data stays)
 # Test account and test media only: test-account.env and media/ are copied once from the Mac's
@@ -17,9 +18,11 @@ fi
 dir="$HOME/.local/share/immich2-test-server"
 pod=immich2-test
 url=http://127.0.0.1:2284/api
-server=ghcr.io/immich-app/immich-server:v3.4.2
-postgres=ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
-valkey=docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+data="$dir/v4"
+# Upstream v4's docker/docker-compose.yml images.
+server=ghcr.io/immich-app/immich-server:v4.0.0
+postgres=ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:863f1c5e9c787db7f8f3e3317eec2207d64d56e4798ef66b5cc7462f11e5cef4
+valkey=docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
 
 case "${1:-}" in
   down) ! podman pod exists $pod || podman pod stop -t 20 $pod >/dev/null; echo "test server: stopped"; exit 0 ;;
@@ -33,19 +36,23 @@ set -a
 . "$dir/test-account.env"
 set +a
 
+# A pod made for another server version is made again (its containers only; the data stays on disk).
+if podman pod exists $pod && [ "$(podman container inspect -f '{{.ImageName}}' immich2_server 2>/dev/null)" != "$server" ]; then
+  podman pod rm -f -t 20 $pod >/dev/null
+fi
 if ! podman pod exists $pod; then
-  mkdir -p "$dir/library" "$dir/postgres"
-  if [ ! -f "$dir/.env" ]; then
-    (umask 077; printf 'DB_PASSWORD=%s\nDB_USERNAME=postgres\nDB_DATABASE_NAME=immich\n' "$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')" >"$dir/.env")
+  mkdir -p "$data/library" "$data/postgres"
+  if [ ! -f "$data/.env" ]; then
+    (umask 077; printf 'DB_PASSWORD=%s\nDB_USERNAME=postgres\nDB_DATABASE_NAME=immich\n' "$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')" >"$data/.env")
   fi
   podman pod create --name $pod -p 127.0.0.1:2284:2283 >/dev/null
-  podman run -dq --pod $pod --name immich2_postgres --env-file "$dir/.env" \
+  podman run -dq --pod $pod --name immich2_postgres --env-file "$data/.env" \
     -e POSTGRES_USER=postgres -e POSTGRES_DB=immich -e POSTGRES_INITDB_ARGS=--data-checksums \
-    -e "POSTGRES_PASSWORD=$(sed -n 's/^DB_PASSWORD=//p' "$dir/.env")" \
-    -v "$dir/postgres:/var/lib/postgresql/data" $postgres >/dev/null
+    -e "POSTGRES_PASSWORD=$(sed -n 's/^DB_PASSWORD=//p' "$data/.env")" \
+    --shm-size 128m -v "$data/postgres:/var/lib/postgresql/data" $postgres >/dev/null
   podman run -dq --pod $pod --name immich2_redis $valkey >/dev/null
-  podman run -dq --pod $pod --name immich2_server --env-file "$dir/.env" -e DB_HOSTNAME=127.0.0.1 \
-    -e REDIS_HOSTNAME=127.0.0.1 -v "$dir/library:/data" -v /etc/localtime:/etc/localtime:ro $server >/dev/null
+  podman run -dq --pod $pod --name immich2_server --env-file "$data/.env" -e DB_HOSTNAME=127.0.0.1 \
+    -e REDIS_HOSTNAME=127.0.0.1 -v "$data/library:/data" -v /etc/localtime:/etc/localtime:ro $server >/dev/null
 else
   podman pod start $pod >/dev/null
 fi
