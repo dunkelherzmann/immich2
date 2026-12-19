@@ -110,10 +110,11 @@ scripts/immich2-update-test.sh build && scripts/emulator.sh -- scripts/immich2-u
     **127.0.0.1:2284** (the emulator reaches it at `http://10.0.2.2:2284`). Test account: email
     `test@immich2.test`, password in `~/.local/share/immich2-test-server/test-account.env` (never copied into the repo
     or a message); test pictures in `media/` there.
-  - **Immich² test server on Linux**: the same server, account, media and albums, made and started by
-    `scripts/immich2-test-server.sh up` (podman pod `immich2-test`, also on **127.0.0.1:2284**, so the same
-    `10.0.2.2:2284`; data in `~/.local/share/immich2-test-server` there, whose `test-account.env` and `media/` were
-    copied once from the Mac's). `immich2-device-test.sh` starts it and stops it again.
+  - **Immich² test server on Linux**: the same account, media and albums on **Immich v4.0.0** (the Mac's stays on
+    v3.4.2, so both versions are tested), made and started by `scripts/immich2-test-server.sh up` (podman pod
+    `immich2-test`, also on **127.0.0.1:2284**, so the same `10.0.2.2:2284`; data in
+    `~/.local/share/immich2-test-server/v4` there; `test-account.env` and `media/` in the folder above were copied once
+    from the Mac's). `immich2-device-test.sh` starts it and stops it again.
   - **Gallery Syncher's Linux test server** (its pod `immich-test`, `IMMICH_TEST_URL` in `~/Projects/gallery-syncher/scripts/hosts.env`):
     Use the address in that local file, reached from the Mac or the emulator only through a relay on 127.0.0.1:2283 when a session
     runs one. Its accounts are Gallery Syncher's: don't create or change accounts there.
