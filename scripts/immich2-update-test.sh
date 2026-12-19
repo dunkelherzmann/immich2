@@ -17,12 +17,17 @@ url="http://127.0.0.1:$port/repos/dunkelherzmann/immich2/releases/latest"
 
 build() {
   mkdir -p "$dir"
+  # build-android.sh writes a build that asks the mock to its own path, never immich2-release.apk.
+  local built="$IMMICH2_ROOT/android/build/immich2-update-test.apk"
   IMMICH2_UPDATE_URL="$url" "$IMMICH2_ROOT/scripts/build-android.sh" --release
-  cp "$IMMICH2_ROOT/android/build/immich2-release.apk" "$dir/old.apk"
+  mv "$built" "$dir/old.apk"
   IMMICH2_UPDATE_URL="$url" "$IMMICH2_ROOT/scripts/build-android.sh" --release --release-number 1
-  cp "$IMMICH2_ROOT/android/build/immich2-release.apk" "$dir/new.apk"
-  # The release APK in android/build is a test build now: remove it so nobody mistakes it for a real one.
-  rm -f "$IMMICH2_ROOT/android/build/immich2-release.apk"
+  mv "$built" "$dir/new.apk"
+  # Proof the release check would refuse them.
+  if python3 "$IMMICH2_ROOT/scripts/immich2_release_check.py" "$dir/new.apk" 2>/dev/null; then
+    echo "update test: the release check passed a test build" >&2
+    exit 1
+  fi
   # foreign.apk: new.apk signed with a throwaway key made for this build and deleted after it.
   local tools key
   tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)

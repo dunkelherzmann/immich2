@@ -46,7 +46,13 @@ missing. `scripts/build-android.sh --release`:
    removes the link afterwards, even when the build fails;
 3. builds, then compares the APK's signer certificate (`apksigner verify --print-certs`) with the key's, so a build
    signed with the debug key fails;
-4. copies the APK to `android/build/immich2-release.apk` and prints its package, version, certificate and SHA-256.
+4. refuses an APK that asks anything but GitHub's API for updates (`scripts/immich2_release_check.py`);
+5. copies the APK to `android/build/immich2-release.apk` and prints its package, version, certificate and SHA-256.
+
+A test build for `scripts/immich2-update-test.sh` (`IMMICH2_UPDATE_URL` set) asks a local mock instead. It goes to
+`android/build/immich2-update-test.apk`, never to the release path, and the test moves it into its own folder. Before
+an APK is uploaded to a GitHub release, run `python3 scripts/immich2_release_check.py APK` on it again: it exits 1 for
+a test build.
 
 On the Linux worker: `scripts/linux.sh --get-apk scripts/build-android.sh --release` builds it there (about 6 minutes)
 and brings the APK back to the same path on the Mac.

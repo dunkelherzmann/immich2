@@ -243,28 +243,28 @@ Future<void> _update(BuildContext context, Immich2UpdateService service, Immich2
           ),
           Immich2WrongSigner() => context.t.immich2_update_wrong_signer,
         },
-        page: release.page,
+        page: service.trustedPage(release),
       );
     case Immich2NoApk():
       await _alert(
         context,
         title: context.t.immich2_update_not_checked,
         body: context.t.immich2_update_no_file,
-        page: release.page,
+        page: service.trustedPage(release),
       );
     case Immich2DownloadFailed(:final reason):
       await _alert(
         context,
         title: context.t.immich2_update_not_downloaded,
         body: context.t.immich2_update_unchanged(error: _sentence(reason)),
-        page: release.page,
+        page: service.trustedPage(release),
       );
     case final Object error:
       await _alert(
         context,
         title: context.t.immich2_update_not_downloaded,
         body: context.t.immich2_update_unchanged(error: _sentence('$error')),
-        page: release.page,
+        page: service.trustedPage(release),
       );
     case null:
       break; // cancelled

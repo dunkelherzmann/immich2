@@ -15,9 +15,13 @@ const _theirs = '000000000000000000000000000000000000000000000000000000000000000
 final _apkBytes = utf8.encode('PK not really an apk, the installer is stubbed');
 final _apkSha = sha256.convert(_apkBytes).toString();
 
+const _downloads = 'https://github.com/dunkelherzmann/immich2/releases/download';
+
 String _releaseJson({
   String tag = 'v3.4.4-immich2',
   List<Map<String, Object?>>? assets,
+  String? apkUrl,
+  int? apkSize,
   String body = '## What\'s new\n\n- Updates itself\n* From GitHub\nPlain line',
 }) => jsonEncode({
   'tag_name': tag,
@@ -28,11 +32,11 @@ String _releaseJson({
       [
         {
           'name': 'Immich2-3.4.4-dnklhrzmnn.apk',
-          'browser_download_url': 'https://example.test/Immich2-3.4.4.apk',
-          'size': _apkBytes.length,
+          'browser_download_url': apkUrl ?? '$_downloads/v3.4.4-immich2/Immich2-3.4.4.apk',
+          'size': apkSize ?? _apkBytes.length,
           'digest': 'sha256:$_apkSha',
         },
-        {'name': 'SHA256SUMS.txt', 'browser_download_url': 'https://example.test/SHA256SUMS.txt', 'size': 95},
+        {'name': 'SHA256SUMS.txt', 'browser_download_url': '$_downloads/v3.4.4-immich2/SHA256SUMS.txt', 'size': 95},
       ],
 });
 
@@ -128,6 +132,46 @@ void main() {
     });
   });
 
+  group('where an update may come from', () {
+    test("the APK only from Immich²'s GitHub release downloads", () {
+      expect(immich2TrustedDownload('$_downloads/v4.0.0-immich2/Immich2.apk'), isTrue);
+      for (final url in [
+        'https://example.test/Immich2.apk',
+        'http://github.com/dunkelherzmann/immich2/releases/download/v4.0.0-immich2/Immich2.apk',
+        'https://github.com/someone/immich2/releases/download/v4.0.0-immich2/Immich2.apk',
+        'https://github.com/dunkelherzmann/immich2/releases/download/../../../someone/x/releases/download/a.apk',
+        'https://user@github.com/dunkelherzmann/immich2/releases/download/v4.0.0-immich2/Immich2.apk',
+        'https://github.com.evil.test/dunkelherzmann/immich2/releases/download/v4.0.0-immich2/Immich2.apk',
+        'https://github.com:8443/dunkelherzmann/immich2/releases/download/v4.0.0-immich2/Immich2.apk',
+        'not a url',
+      ]) {
+        expect(immich2TrustedDownload(url), isFalse, reason: url);
+      }
+    });
+
+    test("the release page only on Immich²'s GitHub", () {
+      expect(immich2TrustedPage('https://github.com/dunkelherzmann/immich2/releases/tag/v4.0.0-immich2'), isTrue);
+      for (final url in [
+        'https://evil.test/dunkelherzmann/immich2/',
+        'http://github.com/dunkelherzmann/immich2/releases',
+        'https://github.com/dunkelherzmann/immich2-fake/releases',
+        'intent://github.com/dunkelherzmann/immich2/#Intent;end',
+        'javascript:alert(1)',
+        '',
+      ]) {
+        expect(immich2TrustedPage(url), isFalse, reason: url);
+      }
+    });
+
+    test("a test build pointed at a mock trusts only the mock's address", () {
+      const mock = 'http://127.0.0.1:8786/repos/dunkelherzmann/immich2/releases/latest';
+      expect(immich2TrustedDownload('http://127.0.0.1:8786/download/new.apk', updateUrl: mock), isTrue);
+      expect(immich2TrustedPage('http://127.0.0.1:8786/release/v3.4.3-immich2.1', updateUrl: mock), isTrue);
+      expect(immich2TrustedDownload('http://127.0.0.1:9999/download/new.apk', updateUrl: mock), isFalse);
+      expect(immich2TrustedDownload('$_downloads/v4.0.0-immich2/Immich2.apk', updateUrl: mock), isFalse);
+    });
+  });
+
   group('the APK checks', () {
     const own = Immich2ApkIdentity(kImmich2Package, [_ours]);
     Immich2Refusal? check(Immich2ApkIdentity apk, {Immich2ApkIdentity mine = own, String? published = 'aa'}) =>
@@ -177,18 +221,22 @@ void main() {
     });
     tearDown(() => tmp.deleteSync(recursive: true));
 
-    Immich2UpdateService service(Future<http.Response> Function(http.Request) answer, {String own = '3.4.3-immich2'}) =>
-        Immich2UpdateService(
-          client: MockClient((request) {
-            asked.add(request);
-            return answer(request);
-          }),
-          store: store,
-          installer: installer,
-          ownVersion: () async => own,
-          cacheDir: () async => Directory('${tmp.path}/immich2-update'),
-          url: kImmich2LatestReleaseUrl,
-        );
+    Immich2UpdateService service(
+      Future<http.Response> Function(http.Request) answer, {
+      String own = '3.4.3-immich2',
+      int maxBytes = kImmich2MaxApkBytes,
+    }) => Immich2UpdateService(
+      client: MockClient((request) {
+        asked.add(request);
+        return answer(request);
+      }),
+      store: store,
+      installer: installer,
+      ownVersion: () async => own,
+      cacheDir: () async => Directory('${tmp.path}/immich2-update'),
+      url: kImmich2LatestReleaseUrl,
+      maxBytes: maxBytes,
+    );
 
     Future<http.Response> github(http.Request r, {String json = '', int status = 200, List<int>? apk}) async =>
         r.url.toString() == kImmich2LatestReleaseUrl
@@ -261,7 +309,9 @@ void main() {
     void expectNothingLeft() => expect(Directory('${tmp.path}/immich2-update').existsSync(), isFalse);
 
     test('refuses a file whose SHA-256 differs from the published one, and deletes it', () async {
-      final outcome = await downloadOutcome(service((r) => github(r, apk: [..._apkBytes, 0])));
+      // The published size, other bytes: only the SHA-256 tells.
+      final other = [..._apkBytes.sublist(0, _apkBytes.length - 1), 0];
+      final outcome = await downloadOutcome(service((r) => github(r, apk: other)));
       expect(outcome, isA<Immich2Refused>().having((e) => e.refusal, 'refusal', isA<Immich2Mismatch>()));
       expectNothingLeft();
       expect(installer.installed, isEmpty);
@@ -290,6 +340,58 @@ void main() {
       );
       expect(await downloadOutcome(service((r) => github(r)), json: json), isA<Immich2NoApk>());
       expect(asked, isEmpty);
+    });
+
+    test('an APK somewhere other than our GitHub releases is not downloaded', () async {
+      final outcome = await downloadOutcome(
+        service((r) => github(r)),
+        json: _releaseJson(apkUrl: 'https://example.test/Immich2-3.4.4.apk'),
+      );
+      expect(outcome, isA<Immich2NoApk>());
+      expect(asked, isEmpty);
+    });
+
+    test('the page of a release elsewhere is not offered', () async {
+      final s = service((r) => github(r));
+      expect(s.trustedPage(Immich2Release.fromJson(_releaseJson())), startsWith('https://github.com/dunkelherzmann/'));
+      final elsewhere = jsonDecode(_releaseJson()) as Map<String, dynamic>..['html_url'] = 'https://evil.test/';
+      expect(s.trustedPage(Immich2Release.fromJson(jsonEncode(elsewhere))), isNull);
+    });
+
+    test('a download stops past the published size and leaves nothing', () async {
+      final outcome = await downloadOutcome(
+        service((r) => github(r, apk: [..._apkBytes, ..._apkBytes])),
+        json: _releaseJson(apkSize: _apkBytes.length),
+      );
+      expect(outcome, isA<Immich2DownloadFailed>());
+      expectNothingLeft();
+      expect(installer.installed, isEmpty);
+    });
+
+    test('a download that names no length stops once it passes the published size', () async {
+      final s = Immich2UpdateService(
+        client: MockClient.streaming((request, _) async {
+          asked.add(request);
+          return http.StreamedResponse(Stream.fromIterable([_apkBytes, _apkBytes]), 200);
+        }),
+        store: store,
+        installer: installer,
+        ownVersion: () async => '3.4.3-immich2',
+        cacheDir: () async => Directory('${tmp.path}/immich2-update'),
+        url: kImmich2LatestReleaseUrl,
+      );
+      final outcome = await downloadOutcome(s);
+      expect(outcome, isA<Immich2DownloadFailed>().having((e) => e.reason, 'reason', startsWith('More than')));
+      expectNothingLeft();
+      expect(installer.installed, isEmpty);
+    });
+
+    test('a download with no published size stops past the cap', () async {
+      expect(kImmich2MaxApkBytes, 300 * 1024 * 1024);
+      final s = service((r) => github(r, apk: [..._apkBytes, 0]), maxBytes: _apkBytes.length);
+      final outcome = await downloadOutcome(s, json: _releaseJson(apkSize: 0));
+      expect(outcome, isA<Immich2DownloadFailed>());
+      expectNothingLeft();
     });
 
     test('a failed download says why and leaves nothing', () async {

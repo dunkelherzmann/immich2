@@ -8,6 +8,44 @@ const kImmich2LatestReleaseUrl = 'https://api.github.com/repos/dunkelherzmann/im
 /// The only package an update may carry: this app's release build.
 const kImmich2Package = 'com.dnklhrzmnn.immich2';
 
+/// Where a real build's APKs come from: Immich²'s own GitHub release downloads.
+const kImmich2DownloadPrefix = 'https://github.com/dunkelherzmann/immich2/releases/download/';
+
+/// Where a real build's release pages are: Immich²'s GitHub repository.
+const kImmich2PagePrefix = 'https://github.com/dunkelherzmann/immich2/';
+
+/// The most an APK download may bring when the release names no size (the release APK is about 110 MB).
+const kImmich2MaxApkBytes = 300 * 1024 * 1024;
+
+/// Whether an APK at [url] may be downloaded: only from Immich²'s GitHub releases, or for a test build whose
+/// [updateUrl] points at a mock, only from the mock's own `/download/`.
+bool immich2TrustedDownload(String url, {String updateUrl = kImmich2LatestReleaseUrl}) =>
+    _under(url, updateUrl == kImmich2LatestReleaseUrl ? kImmich2DownloadPrefix : _beside(updateUrl, '/download/'));
+
+/// Whether a release page at [url] may be opened: only on Immich²'s GitHub, or the test build's mock.
+bool immich2TrustedPage(String url, {String updateUrl = kImmich2LatestReleaseUrl}) =>
+    _under(url, updateUrl == kImmich2LatestReleaseUrl ? kImmich2PagePrefix : _beside(updateUrl, '/'));
+
+String? _beside(String updateUrl, String path) {
+  final u = Uri.tryParse(updateUrl);
+  return u == null || !u.hasAuthority ? null : '${u.scheme}://${u.authority}$path';
+}
+
+/// [url] is at or below [prefix]: same scheme, host and port, no user part, no `..` and a path that starts with the
+/// prefix's.
+bool _under(String url, String? prefix) {
+  final u = Uri.tryParse(url);
+  final p = prefix == null ? null : Uri.tryParse(prefix);
+  if (u == null || p == null || !u.hasAuthority || url.contains('..') || url.contains('\\')) {
+    return false;
+  }
+  return u.scheme == p.scheme &&
+      u.userInfo.isEmpty &&
+      u.host == p.host &&
+      u.port == p.port &&
+      u.path.startsWith(p.path);
+}
+
 /// How often the check at start runs.
 const kImmich2CheckEvery = Duration(days: 1);
 

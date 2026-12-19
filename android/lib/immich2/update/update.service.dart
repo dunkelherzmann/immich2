@@ -105,6 +105,9 @@ class Immich2UpdateService {
   final Future<Directory> Function() cacheDir;
   final String url;
 
+  /// The most a download may bring when the release names no size ([kImmich2MaxApkBytes]).
+  final int maxBytes;
+
   Immich2UpdateService({
     required this.client,
     required this.store,
@@ -112,6 +115,7 @@ class Immich2UpdateService {
     required this.ownVersion,
     required this.cacheDir,
     this.url = _updateUrl,
+    this.maxBytes = kImmich2MaxApkBytes,
   });
 
   /// Whether the check at start is due (a day since the last one).
@@ -151,6 +155,9 @@ class Immich2UpdateService {
 
   Future<void> skip(Immich2Release release) => store.setSkipped(release.version);
 
+  /// The release's page, when it is on Immich²'s GitHub (or this test build's mock); null otherwise.
+  String? trustedPage(Immich2Release release) => immich2TrustedPage(release.page, updateUrl: url) ? release.page : null;
+
   /// Downloads the release's APK and checks it. Returns the checked file, ready for [install]; throws
   /// [Immich2NoApk], [Immich2DownloadFailed] or [Immich2Refused], leaving no file behind. Null when cancelled.
   Future<File?> download(
@@ -160,7 +167,7 @@ class Immich2UpdateService {
     required Immich2Cancel cancel,
   }) async {
     final asset = release.apk;
-    if (asset == null) {
+    if (asset == null || !immich2TrustedDownload(asset.url, updateUrl: url)) {
       throw const Immich2NoApk();
     }
     final dir = await cacheDir();
@@ -221,6 +228,11 @@ class Immich2UpdateService {
       return null;
     }
     final total = response.contentLength ?? asset.size;
+    // Never more than the release says the APK is, and never past the cap.
+    final limit = asset.size > 0 && asset.size < maxBytes ? asset.size : maxBytes;
+    if (total > limit) {
+      throw Immich2DownloadFailed('$total bytes, more than $limit');
+    }
     final sink = file.openWrite();
     final hashed = _DigestSink();
     final hasher = sha256.startChunkedConversion(hashed);
@@ -231,6 +243,12 @@ class Immich2UpdateService {
       unawaited(cancel._done.future.then((_) => finished.isCompleted ? null : finished.complete(false)));
       chunks
         ..onData((chunk) {
+          if (done + chunk.length > limit) {
+            if (!finished.isCompleted) {
+              finished.completeError(Immich2DownloadFailed('More than $limit bytes'));
+            }
+            return;
+          }
           sink.add(chunk);
           hasher.add(chunk);
           done += chunk.length;
@@ -238,11 +256,17 @@ class Immich2UpdateService {
         })
         ..onError((Object e) => finished.isCompleted ? null : finished.completeError(e))
         ..onDone(() => finished.isCompleted ? null : finished.complete(true));
-      final complete = await finished.future;
-      await chunks.cancel();
+      final bool complete;
+      try {
+        complete = await finished.future;
+      } finally {
+        await chunks.cancel();
+      }
       if (!complete) {
         return null;
       }
+    } on Immich2DownloadFailed {
+      rethrow;
     } on Exception catch (e) {
       throw Immich2DownloadFailed(_words(e));
     } finally {

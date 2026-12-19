@@ -6,6 +6,7 @@ set -euo pipefail
 . "$(dirname "$0")/env.sh"
 cd "$IMMICH2_ROOT"
 python3 scripts/immich2_name.py --test
+python3 scripts/immich2_release_check.py --test
 python3 scripts/immich2_name.py check
 [ "${1:-}" = --quick ] && exit 0
 [ -f android/generated/.immich2-codegen-done ] || scripts/codegen.sh  # stamp written by codegen.sh as its last step

@@ -8,7 +8,8 @@
 #   scripts/build-android.sh --release --release-number 2   the same, reporting 3.4.3-immich2.2: the number of the
 #                                       release it is built for (tag v3.4.3-immich2.2); none for v3.4.3-immich2
 #   IMMICH2_UPDATE_URL=URL scripts/build-android.sh --release   a test build that asks URL, not GitHub, for updates
-#                                       (scripts/immich2-update-test.sh); never published
+#                                       (scripts/immich2-update-test.sh), written to android/build/immich2-update-test.apk
+#                                       so it never stands where a release APK goes; never published
 # The release key stays outside the repo, in $IMMICH2_KEY_DIR (default ~/.local/share/immich2-release): key.jks and
 # key.env (IMMICH2_KEY_ALIAS, IMMICH2_STORE_PASSWORD, IMMICH2_KEY_PASSWORD). The passwords reach Gradle through its
 # environment, never argv or a file in the repo.
@@ -89,9 +90,17 @@ got=$("$apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificat
   echo "release: $apk is not signed with the key in $key_dir (signer ${got:-none}, key $want)" >&2
   exit 1
 }
-cp "$apk" build/immich2-release.apk
+if [ -n "${IMMICH2_UPDATE_URL:-}" ]; then
+  out=build/immich2-update-test.apk
+else
+  out=build/immich2-release.apk
+  # A release APK must ask GitHub for updates, not a mock (scripts/immich2_release_check.py).
+  rm -f "$out"
+  python3 "$IMMICH2_ROOT/scripts/immich2_release_check.py" "$apk"
+fi
+cp "$apk" "$out"
 aapt=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)
-"$aapt" dump badging build/immich2-release.apk | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)' versionName='\([^']*\)'.*/release: \1 \3 (versionCode \2)/p"
+"$aapt" dump badging "$out" | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)' versionName='\([^']*\)'.*/release: \1 \3 (versionCode \2)/p"
 echo "release: signer certificate SHA-256 $got"
-if command -v sha256sum >/dev/null; then sum=$(sha256sum build/immich2-release.apk); else sum=$(shasum -a 256 build/immich2-release.apk); fi
-echo "release: android/build/immich2-release.apk SHA-256 ${sum%% *}"
+if command -v sha256sum >/dev/null; then sum=$(sha256sum "$out"); else sum=$(shasum -a 256 "$out"); fi
+echo "release: android/$out SHA-256 ${sum%% *}"
