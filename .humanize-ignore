@@ -1,0 +1,12 @@
+# Upstream Immich's own text, merged as it is (docs/upstream-merge.md): not written by us.
+server/
+web/
+e2e/
+machine-learning/
+docs/docs/
+docs/.vale/
+i18n/
+packages/
+android/AGENTS.md
+core/AGENTS.md
+core/README.md

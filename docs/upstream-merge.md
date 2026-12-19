@@ -38,7 +38,7 @@ that three-way merge, and files upstream deleted that we had changed. Nothing is
 Then:
 
 1. Resolve what it lists, then run `scripts/immich2-upstream-merge.sh --check-lost OLD_TAG NEW_TAG`: it lists every
-   upstream file we had edited that now reads exactly as the new tag, where our edit was lost. Put each back unless
+   upstream file we had edited whose resolved copy is byte for byte the new tag's, so our edit was lost. Put each back unless
    upstream's change makes it moot. The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
    the CRLF endings of upstream files that have them.
 2. If upstream changed a path that our scripts or docs name, update it. For example, a new folder under `mobile/`
