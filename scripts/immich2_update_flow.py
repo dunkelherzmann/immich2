@@ -20,6 +20,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import immich2_parity as p  # noqa: E402
 
 PKG = "com.dnklhrzmnn.immich2"
+NEW = os.environ["IMMICH2_TEST_VERSION"] + "-immich2.1"  # the mock's release, set by immich2-update-test.sh
+NEW_RE = re.escape(NEW)
 p.PKG = PKG
 
 
@@ -53,7 +55,7 @@ def refused(out):
     p.sh("cmd uimode night no")
     before = version()
     # The check at start (a release build checks once a day, and this one never has) can cover the Photos tab.
-    offer = r"Immich² 3\.4\.3-immich2\.1 is available"
+    offer = rf"Immich² {NEW_RE} is available"
     p.login(out, signed_in=rf"Photos\nTab 1 of 4|{offer}")
     need(offer, "the offer at start", timeout=40)
     p.settle(2)
@@ -98,7 +100,7 @@ def update(out):
     p.tap(r"Check for updates\n.*")
     need(r"Checking GitHub for a newer version…", "the checking dialog", timeout=5)
     p.shoot(out, "update-0-checking")
-    need(r"Immich² 3\.4\.3-immich2\.1 is available", "the offer from Settings")
+    need(rf"Immich² {NEW_RE} is available", "the offer from Settings")
     p.settle(2)  # a tap while the dialog is still opening is lost
     p.tap("Update")
     # The moving progress bar keeps uiautomator from reading the screen, so the picture is taken by time.
@@ -129,7 +131,7 @@ def update(out):
         if after != before:
             break
         time.sleep(2)
-    if after != "3.4.3-immich2.1":
+    if after != NEW:
         raise SystemExit(f"update test: the app is still {after} (was {before})")
     print(f"update: {before} → {after} through Android's installer", flush=True)
 
@@ -153,7 +155,7 @@ def spanish(out):
         p.tap(r"Buscar actualizaciones\n.*")
         need(r"Buscando una versión más reciente en GitHub…", "the Spanish checking dialog", timeout=5)
         p.shoot(out, "update-es-0-checking")
-        need(r"Immich² 3\.4\.3-immich2\.1 está disponible", "the Spanish offer")
+        need(rf"Immich² {NEW_RE} está disponible", "the Spanish offer")
         p.settle(1)
         p.shoot(out, "update-es-2-offer")
         p.tap("Actualizar")
@@ -169,10 +171,10 @@ def spanish(out):
 def newest(out):
     p.home()  # still signed in: Photos opens without the login form
     settings_row()
-    if not p.find(r"Check for updates\nImmich² 3\.4\.3-immich2\.1", timeout=5):
+    if not p.find(rf"Check for updates\nImmich² {NEW_RE}", timeout=5):
         raise SystemExit("update test: Settings doesn't show the new version")
     p.tap(r"Check for updates\n.*")
-    need(r"Immich² 3\.4\.3-immich2\.1 is the newest version", "the up-to-date answer")
+    need(rf"Immich² {NEW_RE} is the newest version", "the up-to-date answer")
     p.settle(1)
     p.shoot(out, "update-7-newest")
     p.tap("OK")

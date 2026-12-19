@@ -4,8 +4,8 @@
 #   scripts/immich2-update-test.sh build                      the test APKs, in android/build/update-test/
 #   scripts/emulator.sh -- scripts/immich2-update-test.sh run  the test (pictures in android/build/update-test/shots/)
 # The APKs are release builds signed with Immich²'s own key that ask the mock (IMMICH2_UPDATE_URL), never GitHub:
-# old.apk reports 3.4.3-immich2, new.apk 3.4.3-immich2.1, and foreign.apk is new.apk re-signed with a throwaway key.
-# The run installs old.apk fresh and logs in to the test server: the check at start offers 3.4.3-immich2.1 from the
+# old.apk reports V-immich2, new.apk V-immich2.1 (V: upstream's version in android/pubspec.yaml), and foreign.apk is new.apk re-signed with a throwaway key.
+# The run installs old.apk fresh and logs in to the test server: the check at start offers V-immich2.1 from the
 # mock serving foreign.apk, which is refused; then the mock serves new.apk, Settings ▸ Check for updates offers it,
 # and Android installs it over old.apk; the app is still signed in and says it's the newest.
 # Test builds only: never copy these APKs to a phone in use or publish them.
@@ -41,11 +41,14 @@ build() {
   "$tools/aapt" dump badging "$dir/new.apk" | sed -n "s/^package: name='\([^']*\)'.*versionName='\([^']*\)'.*/new.apk: \1 \2/p"
 }
 
+IMMICH2_TEST_VERSION=$(sed -n 's/^version: \([0-9.]*\)+.*/\1/p' "$IMMICH2_ROOT/android/pubspec.yaml")
+export IMMICH2_TEST_VERSION
 mock_pid=
 # mock APK [OPTION...]: the release answer waits 10 s, so the test can take pictures of the app checking.
 mock() {
   [ -z "$mock_pid" ] || { kill "$mock_pid" 2>/dev/null || true; wait "$mock_pid" 2>/dev/null || true; }
-  python3 "$IMMICH2_ROOT/scripts/immich2_update_mock.py" --port "$port" --tag v3.4.3-immich2.1 --delay 10 --apk "$@" \
+  python3 "$IMMICH2_ROOT/scripts/immich2_update_mock.py" --port "$port" --tag "v$IMMICH2_TEST_VERSION-immich2.1" \
+    --name "Immich2-$IMMICH2_TEST_VERSION-dnklhrzmnn.apk" --delay 10 --apk "$@" \
     2>>"$dir/mock.log" &
   mock_pid=$!
   sleep 1

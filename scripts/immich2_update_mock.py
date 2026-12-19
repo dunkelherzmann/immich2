@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A local stand-in for GitHub's releases API, for scripts/immich2-update-test.sh: no real release is needed or made.
 
-    immich2_update_mock.py --port 8786 --tag v3.4.3-immich2.1 --apk NEW.apk [--name Immich2-3.4.3-dnklhrzmnn.apk]
+    immich2_update_mock.py --port 8786 --tag v4.0.0-immich2.1 --apk NEW.apk --name Immich2-4.0.0-dnklhrzmnn.apk
                            [--delay SECONDS] [--rate BYTES_PER_SECOND]
 
 Serves on 127.0.0.1 only (the phone reaches it through `adb reverse`):
@@ -27,7 +27,7 @@ def main() -> int:
     ap.add_argument("--port", type=int, default=8786)
     ap.add_argument("--tag", required=True)
     ap.add_argument("--apk", required=True)
-    ap.add_argument("--name", default="Immich2-3.4.3-dnklhrzmnn.apk")
+    ap.add_argument("--name", required=True)
     ap.add_argument("--notes", default="- Updates itself from GitHub\n- A test release from a local mock")
     ap.add_argument("--delay", type=float, default=0)
     ap.add_argument("--rate", type=int, default=0)
