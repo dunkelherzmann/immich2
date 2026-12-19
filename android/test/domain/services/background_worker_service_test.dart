@@ -15,6 +15,7 @@ import 'package:immich_mobile/domain/services/hash.service.dart';
 import 'package:immich_mobile/domain/services/local_sync.service.dart';
 import 'package:immich_mobile/domain/services/sync_linked_album.service.dart';
 import 'package:immich_mobile/domain/services/sync_stream.service.dart';
+import 'package:immich_mobile/immich2/server_to_phone/album_sync.provider.dart';
 import 'package:immich_mobile/infrastructure/repositories/settings.repository.dart';
 import 'package:immich_mobile/providers/infrastructure/sync.provider.dart';
 import 'package:immich_mobile/providers/user.provider.dart';
@@ -93,6 +94,7 @@ void main() {
         foregroundUploadServiceProvider.overrideWithValue(mockForegroundUploadService),
         backgroundUploadServiceProvider.overrideWithValue(mockBackgroundUploadService),
         syncLinkedAlbumServiceProvider.overrideWithValue(mockSyncLinkedAlbumService),
+        albumSyncProvider.overrideWith((ref) => AlbumSync(ref, null)), // Immich²: no Server → phone step here
       ],
     );
   });

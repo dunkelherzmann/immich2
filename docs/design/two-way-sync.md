@@ -304,6 +304,9 @@ combines retry requests from both directions. Each run checks gallery access, fi
 before scheduling missing originals in batches of twelve. Android may defer background work. A disabled switch
 prevents the next batch. A failed transfer stays missing for the next run. Check temporary bytes before publishing
 to MediaStore and recheck local content so an earlier scan cannot create a second copy.
+Upstream's own unit test of that worker (`android/test/domain/services/background_worker_service_test.dart`) gives
+`albumSyncProvider` an `AlbumSync` with no user, which returns at once: its tests have no gallery plugin, and they
+check upstream's uploads and album linking, not ours.
 
 ## Utilities and the DCIM destination
 
