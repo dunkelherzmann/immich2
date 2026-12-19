@@ -23,3 +23,5 @@
 40f159e01714ba1973f70e2e77d0bb8bbb9cbcdf:server/src/services/passkey.service.spec.ts:generic-api-key:560
 40f159e01714ba1973f70e2e77d0bb8bbb9cbcdf:server/test/medium/specs/services/user.service.spec.ts:generic-api-key:20
 40f159e01714ba1973f70e2e77d0bb8bbb9cbcdf:web/src/routes/link/+page.ts:generic-api-key:39
+# Upstream Immich v4.0.0 test fixture (accessToken base64 "random-bytes"), not a secret.
+ca3f0e5bdbaa7579a730383209ce9de6d83213bd:server/src/services/auth.service.spec.ts:generic-api-key:1880

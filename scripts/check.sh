@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The checks before a merge: the Immich² name rule (and its self-test), then Flutter's unit tests and a debug APK build.
+# The checks before a merge: the Immich² name rule (and its self-test), the upstream merge script's test, then Flutter's unit tests and a debug APK build.
 #   scripts/check.sh           name check + flutter test + debug APK (under the "mac" slot)
 #   scripts/check.sh --quick   name check only
 set -euo pipefail
@@ -7,6 +7,7 @@ set -euo pipefail
 cd "$IMMICH2_ROOT"
 python3 scripts/immich2_name.py --test
 python3 scripts/immich2_release_check.py --test
+bash scripts/immich2-upstream-merge-test.sh
 python3 scripts/immich2_name.py check
 [ "${1:-}" = --quick ] && exit 0
 [ -f android/generated/.immich2-codegen-done ] || scripts/codegen.sh  # stamp written by codegen.sh as its last step

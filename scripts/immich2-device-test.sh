@@ -10,6 +10,9 @@
 #                          are then incremental)
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
+# Generated code from older sources (a checkout kept across an upstream merge) fails the build: regenerate first. It is
+# a quick no-op when up to date, as in the run phase after the build phase and after emulator.sh's re-exec.
+"$IMMICH2_ROOT/scripts/codegen.sh" --if-stale
 if [ "${IMMICH2_PHASE:-}" = build ]; then
   set -a
   . "$HOME/.local/share/immich2-test-server/test-account.env"
