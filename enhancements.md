@@ -45,3 +45,4 @@ Changes in chronological order. I check them off as they ship.
 - [x] 2026-12-17 (Android) **Update itself from GitHub.** "make immich2 capable of checking for updates on my github profile and to update itself using the latest newest release available on my github"
 
 - [x] 2026-12-15 (all) **Normalize the repo to /core, /windows, /linux, /macos and /android.** The app is in `android/` and the Rust library in `core/` ("Use our own coding conventions"). Git follows the move when an upstream release is merged; `docs/upstream-merge.md` says how.
+- [x] 2026-12-18 (Android) **Move Immich² onto upstream's Immich v4.** "Immich 4 is out." Immich² follows Immich v4.0.0, and the version reads 4.0.0-immich2. Tested against an Immich v3.4.2 server (the device test); a v4 server wasn't tried.

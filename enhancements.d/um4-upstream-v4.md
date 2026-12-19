@@ -1,1 +1,0 @@
-- [x] 2026-12-18 (Android) **Move Immich² onto upstream's Immich v4.** "Immich 4 is out." Immich² follows Immich v4.0.0, and the version reads 4.0.0-immich2. Tested against an Immich v3.4.2 server (the device test); a v4 server wasn't tried.
