@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds an Immich² APK. Takes the Mac's "mac" slot for the Gradle build (shared with HDM's workers; never run
 # `./gradlew --stop`); on Linux through scripts/linux.sh.
-#   scripts/build-android.sh            codegen if needed, then the debug APK (com.dnklhrzmnn.immich2.debug)
+#   scripts/build-android.sh            codegen if its inputs changed, then the debug APK (com.dnklhrzmnn.immich2.debug)
 #   scripts/build-android.sh --codegen  regenerate everything first (after changing i18n, drift, pigeon or routes)
 #   scripts/build-android.sh --release  the arm64 release APK (com.dnklhrzmnn.immich2), signed with Immich²'s own
 #                                       key: android/build/immich2-release.apk (docs/design/release.md)
@@ -31,9 +31,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if [ -n "$codegen" ] || [ ! -f android/generated/.immich2-codegen-done ]; then  # codegen.sh writes the stamp last
-  scripts/codegen.sh
-fi
+if [ -n "$codegen" ]; then scripts/codegen.sh; else scripts/codegen.sh --if-stale; fi
 python3 scripts/immich2_name.py check
 cd android
 
