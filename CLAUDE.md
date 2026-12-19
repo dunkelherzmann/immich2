@@ -84,7 +84,7 @@ scripts/immich2-update-test.sh build && scripts/emulator.sh -- scripts/immich2-u
   first. Killing the emulator process loses the phone's last seconds of writes, an Immich sync step the server already
   counts as received among them, and that step is never sent again.
 
-- Toolchain (`scripts/env.sh`): Flutter 3.47.2 (pinned by `android/mise.toml`) in `~/.local/share/flutter/3.47.2`;
+- Toolchain (`scripts/env.sh`): Flutter pinned by `android/mise.toml` (3.47.9) in `~/.local/share/flutter/<version>`, installed by `env.sh` when missing;
   JDK 21 from Homebrew (`openjdk@21`) on the Mac, `/usr/lib/jvm/java-21-openjdk-amd64` on Linux; the Android SDK in
   `~/Library/Android/sdk` on the Mac, `~/Android/Sdk` on Linux (both shared with Herb's Download Manager: never change
   their packages or AVDs); Rust from rustup (channel pinned by

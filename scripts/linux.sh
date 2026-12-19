@@ -14,7 +14,7 @@
 # (IMMICH2_PHASE=run) under "emulator-linux" alone, shared with HDM's runs there. Holding "linux" for a 40-55 minute
 # emulator run kept every other project's check waiting (2026-12-07); leaving it out altogether let the emulator run's
 # Gradle and flutter builds compete with them unannounced. Exits with the script's status; its full log (both phases)
-# is copied to android/build/linux-run.log here. Toolchain there (scripts/env.sh): Flutter 3.47.2 in ~/.local/share/flutter,
+# is copied to android/build/linux-run.log here. Toolchain there (scripts/env.sh): the Flutter android/mise.toml pins, in ~/.local/share/flutter,
 # OpenJDK 21, the Android SDK in ~/Android/Sdk, Rust from rustup (rust-toolchain.toml's channel).
 set -euo pipefail
 . "$(dirname "$0")/env.sh"
