@@ -19,9 +19,9 @@ Write project text in my voice. Describe the app directly. Use `dunkelherzmann` 
 - When updating the README, open the screenshots on GitHub and local main. Check the paths and labels
   visible in each image against the Android app. Early mockups show an obsolete download folder.
 
-- Land through `land.sh` on the local origin in ~/Git after checks and review. Keep GitHub publishing blocked
-  unless I explicitly request it. Keep upstream fetch-only.
-- Each requested Immich² GitHub push includes the latest signed Android APK as a full GitHub Release unless I ask for source only. Use the verified build for the current source or rebuild if it is stale. Keep older releases and avoid duplicating an existing release. Verify the signer, tag, uploaded APK and SHA256SUMS.txt. Include installation steps and caveats following Remixer, then refresh the profile README.
+- Land through `land.sh` on the local origin in ~/Git after checks and review. Push and publish to GitHub
+  without asking once checks and review pass (my standing release rule). Keep upstream fetch-only.
+- Each Immich² GitHub push includes the latest signed Android APK as a full GitHub Release unless I ask for source only. Use the verified build for the current source or rebuild if it is stale. Keep older releases and avoid duplicating an existing release. Verify the signer, tag, uploaded APK and SHA256SUMS.txt. Include installation steps and caveats following Remixer, then refresh the profile README.
 - In Codex, ask a fresh Reviewer to include the full reviewed commit SHA in the top-level `head` field of its first JSON verdict. `land.sh` reads that field through `review-check.py`.
 - **Licence:** AGPL-3.0, like upstream. Keep upstream's copyright, `LICENSE` and the credit on the licences page
   (`android/lib/constants/immich2.dart`, `kAppLegalese`).
