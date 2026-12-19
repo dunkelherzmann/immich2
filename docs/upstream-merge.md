@@ -37,7 +37,9 @@ At the end the script lists what is left to resolve by hand: git's own conflicts
 that three-way merge, and files upstream deleted that we had changed. Nothing is left under `mobile/` or `native/`.
 Then:
 
-1. Resolve what it lists. The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
+1. Resolve what it lists, then run `scripts/immich2-upstream-merge.sh --check-lost OLD_TAG NEW_TAG`: it lists every
+   upstream file we had edited that now reads exactly as the new tag, where our edit was lost. Put each back unless
+   upstream's change makes it moot. The upstream files we edit on purpose are listed in `docs/design/two-way-sync.md`. Keep
    the CRLF endings of upstream files that have them.
 2. If upstream changed a path that our scripts or docs name, update it. For example, a new folder under `mobile/`
    that `scripts/` builds from.
@@ -68,6 +70,6 @@ from upstream's own history: v4 branched off before v3.4.x, so they have nothing
 
 v4.0.0 was merged across the cut in commit `ca3f0e5bd` with `--from 1d90822ff=v3.4.3`. Of 272 files to resolve, 263
 were files we never changed: they took upstream's side. The other 9 kept our edits (paths under `android/` and
-`core/`, the Immich² hooks, the README). A check over every upstream file we edit found two of our edits dropped where git took upstream's line: the
-`native_core` path in `android/pubspec.yaml` and a comment. Both were put back. Run that check after every merge: a
-file whose new content equals upstream's but differed from it before has lost our edit.
+`core/`, the Immich² hooks, the README). `--check-lost v3.4.3 v4.0.0` then flagged two files: the `native_core` path in `android/pubspec.yaml`, which was put
+back, and the comment in `core/crates/native_core_ffi/rust-toolchain.toml`, where upstream's new wording is right (v4
+moved Rust to the root `mise.toml`).

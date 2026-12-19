@@ -3,6 +3,8 @@
 # android/, its native/ our core/ (docs/upstream-merge.md).
 #   scripts/immich2-upstream-merge.sh v3.4.4    fetch the tag from upstream if needed, merge it, leave it uncommitted
 #   scripts/immich2-upstream-merge.sh --from COMMIT=TAG v4.0.0   say which of our commits already holds upstream TAG
+#   scripts/immich2-upstream-merge.sh --check-lost OLD NEW   after resolving, before committing: list upstream files we
+#     had edited (HEAD differs from tag OLD) that now read exactly as tag NEW, so our edit was lost
 # Our history starts at a cut (2026-12-18) and shares no commits with upstream. The commit that last merged upstream
 # carries an "Upstream-Tag: TAG" trailer; the script grafts TAG onto it as an extra parent, under a replace-ref base only
 # this script reads, so git finds the real merge base. The graft is dropped at the end, and so is the merge state: the
@@ -12,6 +14,21 @@
 # this script merges each of those three ways into its android/ or core/ counterpart and drops the old path. It ends
 # by listing what is left to resolve by hand. It never commits: check, resolve, then `git commit`.
 set -euo pipefail
+if [ "${1:-}" = --check-lost ] && [ $# = 3 ]; then
+  cd "$(git rev-parse --show-toplevel)"
+  # One listing per tree: blob and path; the tags' mobile/ and native/ read as our android/ and core/.
+  list() { git ls-tree -r "$1" | awk -F'\t' '{split($1,m," "); p=$2; sub(/^mobile\//,"android/",p); sub(/^native\//,"core/",p); print m[3] "\t" p}'; }
+  awk -F'\t' -v new="$3" '
+    FILENAME==ARGV[1] {old[$2]=$1; next}
+    FILENAME==ARGV[2] {nw[$2]=$1; next}
+    FILENAME==ARGV[3] {ours[$2]=$1; next}
+    { split($1,m," "); idx=m[2]; p=$2
+      if ((p in old) && (p in nw) && (p in ours) && ours[p]!=old[p] && ours[p]!=nw[p] && idx==nw[p]) {
+        print "our edit lost: " p " (reads as upstream'"'"'s " new ")"; lost=1 } }
+    END { if (!lost) print "no edit of ours lost"; exit lost }' \
+    <(list "$2") <(list "$3") <(git ls-tree -r HEAD | awk -F'\t' '{split($1,m," "); print m[3] "\t" $2}') <(git ls-files -s)
+  exit $?
+fi
 from=
 if [ "${1:-}" = --from ]; then from=${2:-}; shift 2 || true; fi
 [ $# = 1 ] || { echo "usage: $0 [--from COMMIT=TAG] TAG" >&2; exit 2; }
@@ -92,7 +109,7 @@ unmerged=$(git diff --name-only --diff-filter=U)
 if [ -n "$grafted" ]; then
   # Keep the index and files, forget MERGE_HEAD: the commit gets one parent, so no upstream history comes in.
   git merge --quit
-  echo "commit with one parent and the trailer: Upstream-Tag: $tag"
+  echo "resolve, run --check-lost OLD_TAG $tag, then commit with one parent and the trailer: Upstream-Tag: $tag"
 fi
 echo "$tag merged, not committed (git's messages: $log)."
 [ -z "$(git ls-files mobile native)" ] || echo "still under mobile/ or native/: $(git ls-files mobile native | sort -u | tr '\n' ' ')"
