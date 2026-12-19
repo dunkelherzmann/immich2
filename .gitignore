@@ -29,3 +29,6 @@ vite.config.js.timestamp-*
 *.tsbuildinfo
 *.tsbuildInfo
 misc/release/notes.md
+
+# Craft Anything investigations (local study notes and pictures)
+.investigation/
