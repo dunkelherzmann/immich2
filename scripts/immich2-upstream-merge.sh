@@ -2,17 +2,45 @@
 # Merges an upstream Immich release into the current branch with Immich²'s layout in place: upstream's mobile/ is our
 # android/, its native/ our core/ (docs/upstream-merge.md).
 #   scripts/immich2-upstream-merge.sh v3.4.4    fetch the tag from upstream if needed, merge it, leave it uncommitted
+#   scripts/immich2-upstream-merge.sh --from COMMIT=TAG v4.0.0   say which of our commits already holds upstream TAG
+# Our history starts at a cut (2026-12-18) and shares no commits with upstream. The commit that last merged upstream
+# carries an "Upstream-Tag: TAG" trailer; the script grafts TAG onto it as an extra parent, under a replace-ref base only
+# this script reads, so git finds the real merge base. The graft is dropped at the end, and so is the merge state: the
+# commit gets one parent and no upstream history. Give it the trailer "Upstream-Tag: <the tag merged>".
 # Git follows the two moves itself: changes and new files under mobile/ and native/ land in android/ and core/. A file
 # that both sides changed can still be left at its old path (git loses the rename when the merge base is far back);
 # this script merges each of those three ways into its android/ or core/ counterpart and drops the old path. It ends
 # by listing what is left to resolve by hand. It never commits: check, resolve, then `git commit`.
 set -euo pipefail
-[ $# = 1 ] || { echo "usage: $0 TAG" >&2; exit 2; }
+from=
+if [ "${1:-}" = --from ]; then from=${2:-}; shift 2 || true; fi
+[ $# = 1 ] || { echo "usage: $0 [--from COMMIT=TAG] TAG" >&2; exit 2; }
 tag=$1
 cd "$(git rev-parse --show-toplevel)"
 git diff --quiet HEAD && [ -z "$(git ls-files --others --exclude-standard)" ] ||
   { echo "commit or set aside your changes first" >&2; exit 2; }
-git rev-parse -q --verify "refs/tags/$tag" >/dev/null || git fetch -q upstream "refs/tags/$tag:refs/tags/$tag"
+fetch_tag() { git rev-parse -q --verify "refs/tags/$1" >/dev/null || git fetch -q upstream "refs/tags/$1:refs/tags/$1"; }
+fetch_tag "$tag"
+
+# Graft the last upstream tag merged onto the commit that merged it, seen only through this replace-ref base.
+export GIT_REPLACE_REF_BASE=refs/immich2-upstream-graft/
+graft_refs() { git for-each-ref --format='%(refname)' "$GIT_REPLACE_REF_BASE" | while read -r r; do git update-ref -d "$r"; done; }
+graft_refs
+grafted=
+if ! git merge-base HEAD "$tag" >/dev/null; then
+  if [ -z "$from" ]; then
+    c=$(git log -1 --format=%H --grep='^Upstream-Tag: ' HEAD)
+    [ -n "$c" ] || { echo "no Upstream-Tag trailer in our history: pass --from COMMIT=TAG" >&2; exit 2; }
+    from=$c=$(git log -1 --format='%(trailers:key=Upstream-Tag,valueonly)' "$c" | head -1)
+  fi
+  commit=$(git rev-parse --verify "${from%%=*}^{commit}"); base=${from#*=}
+  fetch_tag "$base"
+  git replace --graft "$commit" $(git log -1 --format=%P "$commit") "$base^{commit}"
+  grafted=$commit
+  trap graft_refs EXIT
+  git merge-base HEAD "$tag" >/dev/null || { echo "still no merge base with $tag after grafting $base" >&2; exit 1; }
+  echo "merging against $base (grafted onto ${commit:0:9}, for this run only)"
+fi
 
 log=$(git rev-parse --git-dir)/immich2-upstream-merge.log
 git -c merge.directoryRenames=true -c merge.renameLimit=0 merge --no-ff --no-commit "$tag" >"$log" 2>&1 || true
@@ -22,7 +50,7 @@ if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
 fi
 
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+trap 'rm -rf "$work"; graft_refs' EXIT
 by_hand=()
 for old in $(git ls-files mobile native | sort -u); do
   case $old in
@@ -61,6 +89,11 @@ done
 find mobile native -type d -empty -delete 2>/dev/null || true
 
 unmerged=$(git diff --name-only --diff-filter=U)
+if [ -n "$grafted" ]; then
+  # Keep the index and files, forget MERGE_HEAD: the commit gets one parent, so no upstream history comes in.
+  git merge --quit
+  echo "commit with one parent and the trailer: Upstream-Tag: $tag"
+fi
 echo "$tag merged, not committed (git's messages: $log)."
 [ -z "$(git ls-files mobile native)" ] || echo "still under mobile/ or native/: $(git ls-files mobile native | sort -u | tr '\n' ' ')"
 if [ -n "$unmerged" ] || [ ${#by_hand[@]} -gt 0 ]; then
