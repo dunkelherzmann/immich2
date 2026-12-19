@@ -6,7 +6,7 @@
   import ServerStatisticsCard from '#lib/components/server-statistics/ServerStatisticsCard.svelte';
   import EmptyPlaceholder from '#lib/components/shared-components/EmptyPlaceholder.svelte';
   import LibraryFolderAddModal from '#lib/modals/LibraryFolderAddModal.svelte';
-  import { createPreloadedQuery } from '#lib/queries/client.ts';
+  import { createPreloadedQuery, createQuery } from '#lib/queries/client.ts';
   import { getLibraryQuery, getLibraryStatisticsQuery } from '#lib/queries/library.query.ts';
   import { Route } from '#lib/route.ts';
   import {

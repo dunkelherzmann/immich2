@@ -30,6 +30,8 @@ machine-learning/
 misc/
 android/
 
+native/target/
+
 packages/sdk/build/
 
 server/upload/
