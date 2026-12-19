@@ -1,8 +1,8 @@
 # Restore from Server
 
-How Immich²'s "Restore from Server" check fits into upstream's v3.4.3 code. The user-facing behaviour is in
-`SPECIFICATION.md` §3; this file says where the code goes and why. File references are to v3.4.2 (b6b4b80);
-v3.4.3 changed none of `android/lib/` or `android/android/app/`, so they hold for it too. Paths are under
+How Immich²'s "Restore from Server" check fits into upstream's v4.0.0 code. The user-facing behaviour is in
+`SPECIFICATION.md` §3; this file says where the code goes and why. Line numbers are from v3.4.2 (b6b4b80) and may have
+moved in v4.0.0; every hook listed here was carried into v4.0.0. Paths are under
 `android/lib/` unless they start with `android/` (from the repository's root). Upstream keeps this app in `mobile/`
 and the Rust library in `native/`; `docs/upstream-merge.md` says how its releases are merged.
 
@@ -144,7 +144,7 @@ Upstream integration points (see also §8):
 - `widgets/common/app_bar_dialog/server_update_notification.dart`: "App update is available" shows no button (upstream's
   Update opened the official app's Play Store page; Immich² has no store page); "Server update is available" keeps
   View, the Immich server's releases.
-- `android/android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 3.4.3-immich2
+- `android/android/app/build.gradle` (release build type): `versionNameSuffix '-immich2'`, so a release reports 4.0.0-immich2
   (`docs/design/release.md`).
 - `pages/common/settings.page.dart` (after What's new, in both layouts): `Immich2UpdateCard`, the Check for updates
   row ("Updating itself" below). On phones it goes in the `ListView`'s children, not through `settings.add`: that list

@@ -17,11 +17,18 @@ new names. When an upstream release is merged, git carries its changes to `mobil
 On a branch of its own, with nothing uncommitted:
 
 ```bash
-scripts/immich2-upstream-merge.sh v3.4.4
+scripts/immich2-upstream-merge.sh v4.0.1
 ```
 
 The script fetches the tag from `upstream` if it isn't here yet and merges it with directory renames turned on and no
-rename limit. It leaves the merge uncommitted. Now and then git loses track of a file that both sides changed and
+rename limit. It leaves the merge uncommitted.
+
+Our history starts at a cut made on 2026-12-18 and shares no commit with upstream, so git can't find a merge base by
+itself. The commit that last merged upstream carries an `Upstream-Tag: v4.0.0` trailer. For its own run, the script
+grafts that tag onto that commit as an extra parent, under a replace-ref base that no other git command reads. Git then
+finds the real merge base. The graft goes at the end, and so does the merge state: commit the result with one parent
+and the trailer `Upstream-Tag: <the tag merged>`, so upstream's older history stays out. Without a trailer, say which
+commit holds which tag once: `--from 1d90822ff=v3.4.3` (that commit has v3.4.3's tree). Now and then git loses track of a file that both sides changed and
 leaves upstream's version at the old `mobile/` or `native/` path. That happens most when the merge base is far back.
 The script merges each such file three ways into its `android/` or `core/` copy and drops the old path. If upstream
 deleted a file we never changed, the script deletes it too.
@@ -34,10 +41,10 @@ Then:
    the CRLF endings of upstream files that have them.
 2. If upstream changed a path that our scripts or docs name, update it. For example, a new folder under `mobile/`
    that `scripts/` builds from.
-3. `git commit`, then run `scripts/check.sh`, the device test and the release build, as for any change. Land it with
+3. `git commit` with the `Upstream-Tag:` trailer, then run `scripts/check.sh`, the device test and the release build, as for any change. Land it with
    `land.sh`.
 
-Without the script, do the same by hand:
+With a merge base in reach (before the cut, or with the graft in place), the same by hand:
 
 ```bash
 git -c merge.directoryRenames=true -c merge.renameLimit=0 merge --no-commit v3.4.4
@@ -58,3 +65,9 @@ files under `mobile/` (passkey screens, drift schemas v36 and v37 and more) land
 conflict markers to resolve by hand. Two Rust files that upstream deleted and we never changed went too. <!-- humanize: ok -->
 Nothing stayed under `mobile/` or `native/`. Most of that trial's conflicts were in `server/` and `web/`. They come
 from upstream's own history: v4 branched off before v3.4.x, so they have nothing to do with the move.
+
+v4.0.0 was merged across the cut in commit `ca3f0e5bd` with `--from 1d90822ff=v3.4.3`. Of 272 files to resolve, 263
+were files we never changed: they took upstream's side. The other 9 kept our edits (paths under `android/` and
+`core/`, the Immich² hooks, the README). A check over every upstream file we edit found two of our edits dropped where git took upstream's line: the
+`native_core` path in `android/pubspec.yaml` and a comment. Both were put back. Run that check after every merge: a
+file whose new content equals upstream's but differed from it before has lost our edit.
