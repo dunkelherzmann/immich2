@@ -9,7 +9,6 @@
   import { type ReleaseEventV1 } from '@immich/sdk';
   import { Icon, Text, modalManager } from '@immich/ui';
   import { mdiAlert, mdiNewBox } from '@mdi/js';
-  import { createQuery } from '@tanstack/svelte-query';
   import { t } from 'svelte-i18n';
 
   const { serverVersion, connected } = websocketStore;

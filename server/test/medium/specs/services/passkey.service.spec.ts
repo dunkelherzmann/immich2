@@ -79,7 +79,7 @@ beforeAll(async () => {
   });
 });
 
-describe.skip(PasskeyService.name, () => {
+describe(PasskeyService.name, () => {
   describe('startRegistration', () => {
     it('should generate registration options', async () => {
       const { sut, ctx } = setup();

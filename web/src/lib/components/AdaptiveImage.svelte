@@ -5,7 +5,6 @@
   import Thumbhash from '#lib/components/Thumbhash.svelte';
   import BrokenAsset from '#lib/components/assets/BrokenAsset.svelte';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
-  import { languageManager } from '#lib/managers/language-manager.svelte.ts';
   import { getAssetUrls } from '#lib/utils.ts';
   import { AdaptiveImageLoader, type QualityList } from '#lib/utils/adaptive-image-loader.svelte.ts';
   import { scaleToCover, scaleToFit, type Size } from '#lib/utils/container-utils.ts';

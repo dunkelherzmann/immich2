@@ -91,7 +91,7 @@ const newAuthenticationResponse = (userId?: string) => ({
   },
 });
 
-describe.skip(PasskeyService.name, () => {
+describe(PasskeyService.name, () => {
   let sut: PasskeyService;
   let mocks: ServiceMocks;
 

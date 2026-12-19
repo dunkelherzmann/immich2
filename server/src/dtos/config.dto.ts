@@ -837,7 +837,7 @@ export const defaults = Object.freeze<SystemConfig>({
     allowInsecureRequests: false,
   },
   passkey: {
-    enabled: false,
+    enabled: true,
     domain: null,
     additionalDomains: [],
   },
