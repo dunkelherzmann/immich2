@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
@@ -26,8 +27,20 @@ void main(List<String> args) async {
     if (target != null) {
       await _rustup(['target', 'add', '--toolchain', await _channel(input), target]);
     }
-    await RustBuilder(assetName: 'src/bindings.g.dart', cratePath: _crate).run(input: input, output: output);
+    await RustBuilder(
+      assetName: 'src/bindings.g.dart',
+      cratePath: _crate,
+      extraCargoBuildArgs: _remapHome(),
+    ).run(input: input, output: output);
   });
+}
+
+// Keeps the builder's home folder (cargo's registry and git checkouts, the checkout itself) out of the library's
+// panic messages and debug info: rustc writes ~ in its place.
+List<String> _remapHome() {
+  final home = Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
+  if (home == null || home.isEmpty) return const [];
+  return ['--config', 'target."cfg(all())".rustflags=${jsonEncode(['--remap-path-prefix=$home=~'])}'];
 }
 
 // mise sets RUSTUP_TOOLCHAIN, which makes rustup ignore rust-toolchain.toml and never install

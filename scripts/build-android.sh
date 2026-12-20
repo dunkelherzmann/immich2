@@ -75,7 +75,12 @@ ln -sf "$key_dir/key.jks" "$link"
 trap 'rm -f "$IMMICH2_ROOT/android/android/key.jks"' EXIT
 defines=()
 [ -z "${IMMICH2_UPDATE_URL:-}" ] || defines=(--dart-define="IMMICH2_UPDATE_URL=$IMMICH2_UPDATE_URL")
-flutter build apk --release --target-platform android-arm64 ${defines[@]+"${defines[@]}"}
+# The Dart plugin registrant lives in .dart_tool, outside lib/, so the compiled Dart names it by its file:// path,
+# which holds the builder's home folder. With android/ as the root of a multi-root file system it is named
+# org-dartlang-root:///.dart_tool/... instead. flutter build apk has no flag for it: Gradle reads the properties from
+# ORG_GRADLE_PROJECT_ variables (names with a dash, so set through env).
+env "ORG_GRADLE_PROJECT_filesystem-roots=$PWD" ORG_GRADLE_PROJECT_filesystem-scheme=org-dartlang-root \
+  flutter build apk --release --target-platform android-arm64 ${defines[@]+"${defines[@]}"}
 rm -f "$link"
 
 apk=build/app/outputs/flutter-apk/app-release.apk
