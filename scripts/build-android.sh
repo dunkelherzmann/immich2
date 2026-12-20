@@ -4,7 +4,8 @@
 #   scripts/build-android.sh            codegen if its inputs changed, then the debug APK (com.dnklhrzmnn.immich2.debug)
 #   scripts/build-android.sh --codegen  regenerate everything first (after changing i18n, drift, pigeon or routes)
 #   scripts/build-android.sh --release  the arm64 release APK (com.dnklhrzmnn.immich2), signed with Immich²'s own
-#                                       key: android/build/immich2-release.apk (docs/design/release.md)
+#                                       key: android/build/immich2-release.apk (docs/design/release.md), built from
+#                                       a checkout of HEAD outside the home folder (IMMICH2_RELEASE_TREE)
 #   scripts/build-android.sh --release --release-number 2   the same, reporting 3.4.3-immich2.2: the number of the
 #                                       release it is built for (tag v3.4.3-immich2.2); none for v3.4.3-immich2
 #   IMMICH2_UPDATE_URL=URL scripts/build-android.sh --release   a test build that asks URL, not GitHub, for updates
@@ -48,6 +49,30 @@ if [ "$IMMICH2_OS" = Darwin ] && [ -z "${SLOT_HELD:-}" ] && [ -f "$SLOT" ]; then
     ${IMMICH2_RELEASE_NUMBER:+--release-number "$IMMICH2_RELEASE_NUMBER"}
 fi
 
+# The compiled Dart names its plugin registrant (android/.dart_tool/flutter_build/dart_plugin_registrant.dart) by its
+# file:// path, and Flutter's Gradle plugin never passes a multi-root file system on to flutter assemble. So a
+# release is built from a checkout of HEAD outside the home folder (IMMICH2_RELEASE_TREE, kept between builds), and the
+# APK is copied back here. It builds committed code only: a checkout with changes is refused.
+tree="${IMMICH2_RELEASE_TREE:-$([ "$IMMICH2_OS" = Darwin ] && echo /Users/Shared/immich2-release || echo /var/tmp/immich2-release)}"
+if [ -z "${IMMICH2_UPDATE_URL:-}" ] && [ "$IMMICH2_ROOT" != "$tree" ]; then
+  case "$tree/" in "$HOME"/*) echo "release: IMMICH2_RELEASE_TREE $tree is inside the home folder" >&2; exit 1 ;; esac
+  [ -z "$(git -C "$IMMICH2_ROOT" status --porcelain)" ] || {
+    echo "release: $IMMICH2_ROOT has uncommitted changes; a release builds HEAD only" >&2
+    exit 1
+  }
+  head=$(git -C "$IMMICH2_ROOT" rev-parse HEAD)
+  if [ -e "$tree/.git" ]; then
+    git -C "$tree" checkout -q --detach --force "$head"
+  else
+    git -C "$IMMICH2_ROOT" worktree add -q --detach "$tree" "$head"
+  fi
+  "$tree/scripts/build-android.sh" --release ${IMMICH2_RELEASE_NUMBER:+--release-number "$IMMICH2_RELEASE_NUMBER"}
+  mkdir -p build
+  cp "$tree/android/build/immich2-release.apk" build/immich2-release.apk
+  echo "release: built from $tree at $head, copied to android/build/immich2-release.apk"
+  exit 0
+fi
+
 key_dir="${IMMICH2_KEY_DIR:-$HOME/.local/share/immich2-release}"
 [ -s "$key_dir/key.jks" ] && [ -s "$key_dir/key.env" ] || {
   echo "release: no signing key in $key_dir (key.jks, key.env): see docs/design/release.md" >&2
@@ -75,12 +100,7 @@ ln -sf "$key_dir/key.jks" "$link"
 trap 'rm -f "$IMMICH2_ROOT/android/android/key.jks"' EXIT
 defines=()
 [ -z "${IMMICH2_UPDATE_URL:-}" ] || defines=(--dart-define="IMMICH2_UPDATE_URL=$IMMICH2_UPDATE_URL")
-# The Dart plugin registrant lives in .dart_tool, outside lib/, so the compiled Dart names it by its file:// path,
-# which holds the builder's home folder. With android/ as the root of a multi-root file system it is named
-# org-dartlang-root:///.dart_tool/... instead. flutter build apk has no flag for it: Gradle reads the properties from
-# ORG_GRADLE_PROJECT_ variables (names with a dash, so set through env).
-env "ORG_GRADLE_PROJECT_filesystem-roots=$PWD" ORG_GRADLE_PROJECT_filesystem-scheme=org-dartlang-root \
-  flutter build apk --release --target-platform android-arm64 ${defines[@]+"${defines[@]}"}
+flutter build apk --release --target-platform android-arm64 ${defines[@]+"${defines[@]}"}
 rm -f "$link"
 
 apk=build/app/outputs/flutter-apk/app-release.apk

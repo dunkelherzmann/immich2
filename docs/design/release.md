@@ -48,8 +48,10 @@ missing. `scripts/build-android.sh --release`:
    signed with the debug key fails;
 4. refuses an APK that asks anything but GitHub's API for updates, or that holds the builder's home folder in any
    file (`scripts/immich2_release_check.py`). The Rust library's build hook remaps the home folder to `~`
-   (`--remap-path-prefix`), and the build names the Dart plugin registrant `org-dartlang-root:///.dart_tool/...`
-   rather than by its `file://` path (Gradle's `filesystem-roots` and `filesystem-scheme` properties);
+   (`--remap-path-prefix`). The compiled Dart names its plugin registrant by its `file://` path, so a release is
+   built from a checkout of HEAD outside the home folder (`/Users/Shared/immich2-release` on the Mac,
+   `/var/tmp/immich2-release` on Linux, `IMMICH2_RELEASE_TREE` to choose another; kept between builds) and the APK
+   copied back; a checkout with uncommitted changes is refused;
 5. copies the APK to `android/build/immich2-release.apk` and prints its package, version, certificate and SHA-256.
 
 A test build for `scripts/immich2-update-test.sh` (`IMMICH2_UPDATE_URL` set) asks a local mock instead. It goes to
