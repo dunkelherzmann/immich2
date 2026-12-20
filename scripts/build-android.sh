@@ -54,19 +54,25 @@ fi
 # release is built from a checkout of HEAD outside the home folder (IMMICH2_RELEASE_TREE, kept between builds), and the
 # APK is copied back here. It builds committed code only: a checkout with changes is refused.
 tree="${IMMICH2_RELEASE_TREE:-$([ "$IMMICH2_OS" = Darwin ] && echo /Users/Shared/immich2-release || echo /var/tmp/immich2-release)}"
-if [ -z "${IMMICH2_UPDATE_URL:-}" ] && [ "$IMMICH2_ROOT" != "$tree" ]; then
+if [ -z "${IMMICH2_UPDATE_URL:-}" ] && [ -z "${IMMICH2_IN_RELEASE_TREE:-}" ]; then
+  case "$tree" in /*) ;; *) echo "release: IMMICH2_RELEASE_TREE $tree is not an absolute path" >&2; exit 1 ;; esac
   case "$tree/" in "$HOME"/*) echo "release: IMMICH2_RELEASE_TREE $tree is inside the home folder" >&2; exit 1 ;; esac
   [ -z "$(git -C "$IMMICH2_ROOT" status --porcelain)" ] || {
     echo "release: $IMMICH2_ROOT has uncommitted changes; a release builds HEAD only" >&2
     exit 1
   }
   head=$(git -C "$IMMICH2_ROOT" rev-parse HEAD)
+  # A tree deleted since (/var/tmp is cleaned) is still registered: forget it, or worktree add refuses the path.
+  git -C "$IMMICH2_ROOT" worktree prune
   if [ -e "$tree/.git" ]; then
     git -C "$tree" checkout -q --detach --force "$head"
   else
     git -C "$IMMICH2_ROOT" worktree add -q --detach "$tree" "$head"
   fi
-  "$tree/scripts/build-android.sh" --release ${IMMICH2_RELEASE_NUMBER:+--release-number "$IMMICH2_RELEASE_NUMBER"}
+  # A failed build must not leave the last release's APK where the next one is picked up.
+  rm -f build/immich2-release.apk
+  IMMICH2_IN_RELEASE_TREE=1 "$tree/scripts/build-android.sh" --release \
+    ${IMMICH2_RELEASE_NUMBER:+--release-number "$IMMICH2_RELEASE_NUMBER"}
   mkdir -p build
   cp "$tree/android/build/immich2-release.apk" build/immich2-release.apk
   echo "release: built from $tree at $head, copied to android/build/immich2-release.apk"
